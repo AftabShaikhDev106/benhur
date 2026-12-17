@@ -1,6 +1,9 @@
 <?php
 
 use App\Http\Controllers\Account\ProfileController;
+use App\Http\Controllers\Admin\CollectionController as AdminCollectionController;
+use App\Http\Controllers\Admin\ImageUploadController;
+use App\Http\Controllers\Admin\ProductController as AdminProductController;
 use App\Http\Controllers\Auth\AuthenticatedSessionController;
 use App\Http\Controllers\Auth\RegisteredUserController;
 use Illuminate\Support\Facades\Route;
@@ -69,10 +72,24 @@ Route::middleware('admin')->prefix('admin')->name('admin.')->group(function () {
     Route::inertia('/products/{productId}', 'admin/AdminProductPreviewPage')->name('products.show');
     Route::inertia('/products/{productId}/edit', 'admin/AdminProductEditorPage')->name('products.edit');
 
+    Route::post('/products', [AdminProductController::class, 'store'])->name('products.store');
+    Route::put('/products/{product}', [AdminProductController::class, 'update'])->name('products.update');
+    Route::patch('/products/{product}/status', [AdminProductController::class, 'updateStatus'])->name('products.status');
+    Route::patch('/products/{product}/flags', [AdminProductController::class, 'updateFlag'])->name('products.flags');
+    Route::post('/products/{product}/duplicate', [AdminProductController::class, 'duplicate'])->name('products.duplicate');
+    Route::delete('/products/{product}', [AdminProductController::class, 'destroy'])->name('products.destroy');
+
     Route::inertia('/collections', 'admin/AdminCollectionsPage')->name('collections.index');
     Route::inertia('/collections/new', 'admin/AdminCollectionEditorPage')->name('collections.create');
     Route::inertia('/collections/{collectionId}', 'admin/AdminCollectionPreviewPage')->name('collections.show');
     Route::inertia('/collections/{collectionId}/edit', 'admin/AdminCollectionEditorPage')->name('collections.edit');
+
+    Route::post('/collections', [AdminCollectionController::class, 'store'])->name('collections.store');
+    Route::put('/collections/{collection}', [AdminCollectionController::class, 'update'])->name('collections.update');
+    Route::patch('/collections/{collection}/status', [AdminCollectionController::class, 'updateStatus'])->name('collections.status');
+    Route::delete('/collections/{collection}', [AdminCollectionController::class, 'destroy'])->name('collections.destroy');
+
+    Route::post('/uploads/images', ImageUploadController::class)->middleware('throttle:60,1')->name('uploads.images');
 
     $upcoming = [
         'orders' => ['Order Management', 'Inspect client orders and update fulfillment statuses.'],

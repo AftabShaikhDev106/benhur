@@ -12,7 +12,11 @@ import {
 } from 'lucide-react';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useForm } from 'react-hook-form';
+import { router } from '@inertiajs/react';
+import { applyServerErrors } from '@/lib/forms';
 import { useNavigate } from '@/lib/navigation';
+import { uploadImage } from '@/lib/uploadImage';
+import { useFlashFeedback } from '@/lib/useFlashFeedback';
 import { z } from 'zod';
 import { Badge } from '@/components/common/Badge';
 import { Button } from '@/components/common/Button';
@@ -26,7 +30,6 @@ import {
   isCollectionSlugUnique,
 } from '@/utils/adminCollections';
 import {
-  compressImageForLocalStorage,
   STUDIO_IMAGE_PRESETS,
   validateImageFile,
 } from '@/utils/adminProducts';
@@ -64,7 +67,9 @@ interface CollectionEditorFormProps {
 
 export function CollectionEditorForm({ mode, initialCollection }: CollectionEditorFormProps) {
   const navigate = useNavigate();
-  const { collections, products, createCollection, updateCollection } = useProductStore();
+  const { collections, products } = useProductStore();
+  const flash = useFlashFeedback();
+  const [isSaving, setIsSaving] = useState(false);
 
   const [slugManuallyEdited, setSlugManuallyEdited] = useState(mode === 'edit');
   const [imageUrlInput, setImageUrlInput] = useState('');
@@ -72,6 +77,8 @@ export function CollectionEditorForm({ mode, initialCollection }: CollectionEdit
   const [imageError, setImageError] = useState<string | null>(null);
   const [isProcessingImage, setIsProcessingImage] = useState(false);
   const [saveFeedback, setSaveFeedback] = useState<string | null>(null);
+  // Laravel reports the outcome of the last save as a flash message.
+  const shownFeedback = saveFeedback ?? (flash.tone === 'success' ? flash.message : null);
 
   // Product assignment state
   const initialAssignedIds = useMemo(() => {
@@ -157,6 +164,7 @@ export function CollectionEditorForm({ mode, initialCollection }: CollectionEdit
     watch,
     setValue,
     reset,
+    setError,
     formState: { errors, isDirty },
   } = useForm<CollectionFormValues>({
     resolver: zodResolver(schemaWithValidation),
@@ -226,8 +234,8 @@ export function CollectionEditorForm({ mode, initialCollection }: CollectionEdit
         setImageError(check.error ?? 'Invalid image file.');
         return;
       }
-      const compressed = await compressImageForLocalStorage(file);
-      setValue('heroImage', compressed, { shouldDirty: true, shouldValidate: true });
+      const uploadedUrl = await uploadImage(file, 'collections');
+      setValue('heroImage', uploadedUrl, { shouldDirty: true, shouldValidate: true });
     } catch (err) {
       setImageError(
         err instanceof Error ? err.message : 'Unable to process cover image.',
@@ -243,11 +251,10 @@ export function CollectionEditorForm({ mode, initialCollection }: CollectionEdit
     if (!trimmed) return;
     const valid =
       trimmed.startsWith('/images/') ||
-      trimmed.startsWith('http://') ||
-      trimmed.startsWith('https://') ||
-      trimmed.startsWith('data:image/');
+      trimmed.startsWith('/storage/') ||
+      trimmed.startsWith('https://');
     if (!valid) {
-      setImageError('Enter a valid /images/... path, https:// URL, or uploaded image.');
+      setImageError('Enter a valid /images/… or /storage/… path, or an https:// URL.');
       return;
     }
     setValue('heroImage', trimmed, { shouldDirty: true, shouldValidate: true });
@@ -288,34 +295,39 @@ export function CollectionEditorForm({ mode, initialCollection }: CollectionEdit
       status: targetStatus,
     };
 
-    try {
-      if (mode === 'create') {
-        const created = createCollection(payload, uniqueAssignedIds);
-        reset(values);
-        setAssignmentsDirty(false);
-        navigate(`/admin/collections/${created.id}/edit`, {
-          replace: true,
-          state: {
-            justCreated: true,
-            statusLabel: targetStatus === 'published' ? 'Published' : 'Saved as Draft',
-          },
-        });
-      } else if (initialCollection) {
-        updateCollection(initialCollection.id, payload, uniqueAssignedIds);
-        reset(values);
-        setAssignmentsDirty(false);
-        setSaveFeedback(
-          targetStatus === 'published'
-            ? `"${payload.name}" published and synchronized across storefront collections & assigned fragrances.`
-            : `"${payload.name}" saved as Draft (hidden from public storefront).`,
-        );
-      }
-    } catch (err) {
-      setImageError(
-        err instanceof Error
-          ? err.message
-          : 'Could not save to localStorage (browser storage quota may be full).',
-      );
+    setSaveFeedback(null);
+    setImageError(null);
+    const body = { ...payload, assignedProductIds: uniqueAssignedIds };
+    const options = {
+      preserveScroll: true,
+      onStart: () => setIsSaving(true),
+      onFinish: () => setIsSaving(false),
+      onSuccess: () => {
+        if (mode === 'edit') {
+          reset(values);
+          setAssignmentsDirty(false);
+        }
+      },
+      onError: (serverErrors: Record<string, string>) => {
+        const rest = applyServerErrors(serverErrors, setError, [
+          'name',
+          'slug',
+          'subtitle',
+          'description',
+          'editorialStory',
+          'heroImage',
+          'accentTone',
+          'featured',
+          'sortOrder',
+        ]);
+        setImageError(rest[0] ?? 'Please review the highlighted fields — the atelier could not save this collection.');
+      },
+    };
+
+    if (mode === 'create') {
+      router.post('/admin/collections', body, options);
+    } else if (initialCollection) {
+      router.put(`/admin/collections/${initialCollection.id}`, body, options);
     }
   };
 
@@ -371,7 +383,8 @@ export function CollectionEditorForm({ mode, initialCollection }: CollectionEdit
             type="button"
             variant="secondary"
             size="sm"
-            onClick={() => handleActionSubmit('draft')}
+            disabled={isSaving}
+              onClick={() => handleActionSubmit('draft')}
           >
             Save Draft
           </Button>
@@ -379,7 +392,8 @@ export function CollectionEditorForm({ mode, initialCollection }: CollectionEdit
             type="button"
             variant="primary"
             size="sm"
-            onClick={() => handleActionSubmit('published')}
+            disabled={isSaving}
+              onClick={() => handleActionSubmit('published')}
           >
             <Check className="h-3.5 w-3.5" />
             Publish Collection
@@ -388,14 +402,14 @@ export function CollectionEditorForm({ mode, initialCollection }: CollectionEdit
       </div>
 
       {/* Save Feedback */}
-      {saveFeedback && (
+      {shownFeedback && (
         <div
           role="status"
           className="flex flex-wrap items-center justify-between gap-3 border border-maison-emerald/35 bg-maison-emerald/10 px-4 py-3 font-sans text-xs text-ink-950"
         >
           <div className="flex items-center gap-2">
             <Sparkles className="h-4 w-4 text-maison-emerald" />
-            <span>{saveFeedback}</span>
+            <span>{shownFeedback}</span>
           </div>
           {initialCollection && (
             <button
@@ -534,9 +548,9 @@ export function CollectionEditorForm({ mode, initialCollection }: CollectionEdit
 
         <div className="mb-5 border border-sand-200 bg-ivory-200/50 px-4 py-3 font-sans text-[11px] leading-relaxed text-ink-700">
           <span className="font-medium uppercase tracking-editorial text-ink-950">
-            Phase 1 Local Persistence:
+            Cover uploads:
           </span>{' '}
-          Uploaded cover images are validated (JPG/PNG/WebP/AVIF, max 2 MB) and compressed into browser localStorage. Cloud object storage URLs will replace local persistence in Phase 2.
+          JPG, PNG or WebP up to 8 MB (min. 200 px). Files are stored by the atelier server, resized to at most 2400 px and converted to WebP with metadata removed.
         </div>
 
         <div className="grid gap-6 lg:grid-cols-12">
@@ -590,7 +604,7 @@ export function CollectionEditorForm({ mode, initialCollection }: CollectionEdit
                 <input
                   id="collection-cover-upload"
                   type="file"
-                  accept="image/jpeg,image/png,image/webp,image/avif"
+                  accept="image/jpeg,image/png,image/webp"
                   disabled={isProcessingImage}
                   onChange={(e) => {
                     void handleCoverUpload(e.target.files);
@@ -890,6 +904,7 @@ export function CollectionEditorForm({ mode, initialCollection }: CollectionEdit
               type="button"
               variant="secondary"
               size="md"
+              disabled={isSaving}
               onClick={() => handleActionSubmit('draft')}
             >
               Save Draft
@@ -898,6 +913,7 @@ export function CollectionEditorForm({ mode, initialCollection }: CollectionEdit
               type="button"
               variant="primary"
               size="md"
+              disabled={isSaving}
               onClick={() => handleActionSubmit('published')}
             >
               <Check className="h-3.5 w-3.5" />

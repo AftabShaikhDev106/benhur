@@ -56,4 +56,11 @@ class Product extends Model
     {
         return $this->status === self::STATUS_PUBLISHED;
     }
+
+    protected static function booted(): void
+    {
+        // Keep the cached storefront catalogue in step with the database.
+        static::saved(fn () => \App\Services\Catalogue::flush());
+        static::deleted(fn () => \App\Services\Catalogue::flush());
+    }
 }

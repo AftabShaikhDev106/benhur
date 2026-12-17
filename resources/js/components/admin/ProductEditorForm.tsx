@@ -14,7 +14,12 @@ import {
 } from 'lucide-react';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Controller, useFieldArray, useForm } from 'react-hook-form';
+import { router } from '@inertiajs/react';
+import type { Path } from 'react-hook-form';
 import { useNavigate } from '@/lib/navigation';
+import { uploadImage } from '@/lib/uploadImage';
+import { useFlashFeedback } from '@/lib/useFlashFeedback';
+import type { SharedProps } from '@/types/inertia';
 import { z } from 'zod';
 import { Badge } from '@/components/common/Badge';
 import { Button } from '@/components/common/Button';
@@ -23,6 +28,7 @@ import { Select } from '@/components/common/Select';
 import { settingsService } from '@/services/settingsService';
 import { useProductStore } from '@/stores/productStore';
 import type {
+  Collection,
   FragranceAudience,
   FragranceConcentration,
   FragranceFamily,
@@ -33,7 +39,6 @@ import type {
 } from '@/types';
 import {
   collectExternalSkus,
-  compressImageForLocalStorage,
   isProductSlugUnique,
   LONGEVITY_OPTIONS,
   normalizeVolumeKey,
@@ -210,9 +215,62 @@ interface ProductEditorFormProps {
   initialProduct?: Product;
 }
 
+/** Form values for a product as last returned by the server (or blank for a new fragrance). */
+function buildEditorValues(
+  initialProduct: Product | undefined,
+  collections: Collection[],
+): EditorFormValues {
+  const defaultCollectionId = initialProduct?.collectionId ?? collections[0]?.id ?? '';
+  const initialImages = initialProduct
+    ? Array.from(
+        new Set(
+          [initialProduct.mainImage, ...initialProduct.additionalImages].filter((s) =>
+            Boolean(s && s.trim()),
+          ),
+        ),
+      )
+    : [];
+
+  return {
+    name: initialProduct?.name ?? '',
+    slug: initialProduct?.slug ?? '',
+    sku: initialProduct?.sku ?? '',
+    brand: initialProduct?.brand ?? 'MAISON BENHUR',
+    collectionId: defaultCollectionId,
+    shortDescription: initialProduct?.shortDescription ?? '',
+    fullDescription: initialProduct?.fullDescription ?? '',
+    salePrice: initialProduct?.salePrice ?? '',
+    fragranceFamily: initialProduct?.fragranceFamily ?? FRAGRANCE_FAMILIES[0],
+    audience: initialProduct?.audience ?? 'Unisex',
+    concentration: initialProduct?.concentration ?? 'Eau de Parfum',
+    topNotes: initialProduct?.topNotes ?? [],
+    heartNotes: initialProduct?.heartNotes ?? [],
+    baseNotes: initialProduct?.baseNotes ?? [],
+    longevity: initialProduct?.longevity ?? 'Long-Lasting (8–10 hrs)',
+    sillage: initialProduct?.sillage ?? 'Enveloping',
+    variants:
+      initialProduct?.variants && initialProduct.variants.length > 0
+        ? initialProduct.variants.map((v) => ({ ...v }))
+        : [
+            {
+              id: `var-${Date.now()}-0`,
+              volume: '50 ml',
+              sku: '',
+              price: 12500,
+              stock: 15,
+            },
+          ],
+    images: initialImages,
+    featured: initialProduct?.featured ?? false,
+    bestseller: initialProduct?.bestseller ?? false,
+    newArrival: initialProduct?.newArrival ?? false,
+  };
+}
+
 export function ProductEditorForm({ mode, initialProduct }: ProductEditorFormProps) {
   const navigate = useNavigate();
-  const { products, collections, createProduct, updateProduct } = useProductStore();
+  const { products, collections } = useProductStore();
+  const flash = useFlashFeedback();
   const settings = useMemo(() => settingsService.get(), []);
 
   const [slugManuallyEdited, setSlugManuallyEdited] = useState(mode === 'edit');
@@ -221,8 +279,16 @@ export function ProductEditorForm({ mode, initialProduct }: ProductEditorFormPro
   const [imageError, setImageError] = useState<string | null>(null);
   const [isProcessingImage, setIsProcessingImage] = useState(false);
   const [saveFeedback, setSaveFeedback] = useState<string | null>(null);
+  // Laravel reports the outcome of the last save as a flash message.
+  const shownFeedback = saveFeedback ?? (flash.tone === 'success' ? flash.message : null);
 
   const submitStatusRef = useRef<ProductStatus>(initialProduct?.status ?? 'draft');
+  const [isSaving, setIsSaving] = useState(false);
+  // Stock as last loaded from the server, per variant id: edits are sent as deltas
+  // so units sold while this editor is open are not overwritten.
+  const loadedStockRef = useRef<Map<string, number>>(
+    new Map((initialProduct?.variants ?? []).map((v) => [v.id, v.stock])),
+  );
 
   const externalSkus = useMemo(
     () => collectExternalSkus(products, initialProduct?.id),
@@ -358,53 +424,10 @@ export function ProductEditorForm({ mode, initialProduct }: ProductEditorFormPro
     });
   }, [externalSkus, initialProduct?.id, products]);
 
-  const initialValues: EditorFormValues = useMemo(() => {
-    const defaultCollectionId = initialProduct?.collectionId ?? collections[0]?.id ?? '';
-    const initialImages = initialProduct
-      ? Array.from(
-          new Set(
-            [initialProduct.mainImage, ...initialProduct.additionalImages].filter((s) =>
-              Boolean(s && s.trim()),
-            ),
-          ),
-        )
-      : [];
-
-    return {
-      name: initialProduct?.name ?? '',
-      slug: initialProduct?.slug ?? '',
-      sku: initialProduct?.sku ?? '',
-      brand: initialProduct?.brand ?? 'MAISON BENHUR',
-      collectionId: defaultCollectionId,
-      shortDescription: initialProduct?.shortDescription ?? '',
-      fullDescription: initialProduct?.fullDescription ?? '',
-      salePrice: initialProduct?.salePrice ?? '',
-      fragranceFamily: initialProduct?.fragranceFamily ?? FRAGRANCE_FAMILIES[0],
-      audience: initialProduct?.audience ?? 'Unisex',
-      concentration: initialProduct?.concentration ?? 'Eau de Parfum',
-      topNotes: initialProduct?.topNotes ?? [],
-      heartNotes: initialProduct?.heartNotes ?? [],
-      baseNotes: initialProduct?.baseNotes ?? [],
-      longevity: initialProduct?.longevity ?? 'Long-Lasting (8–10 hrs)',
-      sillage: initialProduct?.sillage ?? 'Enveloping',
-      variants:
-        initialProduct?.variants && initialProduct.variants.length > 0
-          ? initialProduct.variants.map((v) => ({ ...v }))
-          : [
-              {
-                id: `var-${Date.now()}-0`,
-                volume: '50 ml',
-                sku: '',
-                price: 12500,
-                stock: 15,
-              },
-            ],
-      images: initialImages,
-      featured: initialProduct?.featured ?? false,
-      bestseller: initialProduct?.bestseller ?? false,
-      newArrival: initialProduct?.newArrival ?? false,
-    };
-  }, [collections, initialProduct]);
+  const initialValues: EditorFormValues = useMemo(
+    () => buildEditorValues(initialProduct, collections),
+    [collections, initialProduct],
+  );
 
   const {
     register,
@@ -413,6 +436,7 @@ export function ProductEditorForm({ mode, initialProduct }: ProductEditorFormPro
     watch,
     setValue,
     reset,
+    setError,
     formState: { errors, isDirty },
   } = useForm<EditorFormValues>({
     resolver: zodResolver(buildSchemaWithIntegrity),
@@ -484,8 +508,8 @@ export function ProductEditorForm({ mode, initialProduct }: ProductEditorFormPro
           setImageError(validation.error ?? 'Invalid image file.');
           continue;
         }
-        const compressedDataUrl = await compressImageForLocalStorage(file);
-        nextImages.push(compressedDataUrl);
+        const uploadedUrl = await uploadImage(file, 'products');
+        nextImages.push(uploadedUrl);
       }
       setValue('images', nextImages, { shouldDirty: true, shouldValidate: true });
     } catch (err) {
@@ -503,13 +527,10 @@ export function ProductEditorForm({ mode, initialProduct }: ProductEditorFormPro
     if (!trimmed) return;
     const looksValid =
       trimmed.startsWith('/images/') ||
-      trimmed.startsWith('http://') ||
-      trimmed.startsWith('https://') ||
-      trimmed.startsWith('data:image/');
+      trimmed.startsWith('/storage/') ||
+      trimmed.startsWith('https://');
     if (!looksValid) {
-      setImageError(
-        'Enter a valid /images/... local path, https:// URL, or uploaded data URI.',
-      );
+      setImageError('Enter a valid /images/… or /storage/… path, or an https:// URL.');
       return;
     }
     const current = watchedImages ?? [];
@@ -573,40 +594,17 @@ export function ProductEditorForm({ mode, initialProduct }: ProductEditorFormPro
   };
 
   const persistProduct = (values: EditorFormValues, targetStatus: ProductStatus) => {
-    const selectedCollection = collections.find((c) => c.id === values.collectionId);
-    const cleanVariants = values.variants.map((v) => ({
-      id: v.id || `var-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
-      volume: v.volume.trim(),
-      sku: v.sku.trim().toUpperCase(),
-      price: Number(v.price),
-      stock: Number(v.stock),
-    }));
-
-    const lowestVariantPrice =
-      cleanVariants.length > 0
-        ? Math.min(...cleanVariants.map((v) => v.price))
-        : initialProduct?.regularPrice ?? 0;
-    const totalVariantStock = cleanVariants.reduce((sum, v) => sum + v.stock, 0);
-
     const [mainImage = '', ...additionalImages] = values.images;
-    const normalizedSalePrice =
-      typeof values.salePrice === 'number' && values.salePrice > 0
-        ? values.salePrice
-        : undefined;
-
-    const payload: Omit<Product, 'id' | 'createdAt' | 'updatedAt'> = {
+    const payload = {
       name: values.name.trim(),
       slug: values.slug.trim().toLowerCase(),
       sku: values.sku.trim().toUpperCase(),
       brand: values.brand.trim(),
-      collectionId: values.collectionId,
-      collectionName: selectedCollection?.name ?? 'Atelier Archive',
+      collectionId: values.collectionId || null,
       shortDescription: values.shortDescription.trim(),
       fullDescription: values.fullDescription.trim(),
-      regularPrice: lowestVariantPrice,
-      salePrice: normalizedSalePrice,
-      currency: DEFAULT_CURRENCY,
-      stockQuantity: totalVariantStock,
+      salePrice:
+        typeof values.salePrice === 'number' && values.salePrice > 0 ? values.salePrice : null,
       fragranceFamily: values.fragranceFamily,
       audience: values.audience,
       concentration: values.concentration,
@@ -615,7 +613,14 @@ export function ProductEditorForm({ mode, initialProduct }: ProductEditorFormPro
       baseNotes: values.baseNotes,
       longevity: values.longevity,
       sillage: values.sillage,
-      variants: cleanVariants,
+      variants: values.variants.map((v) => ({
+        id: v.id,
+        volume: v.volume.trim(),
+        sku: v.sku.trim().toUpperCase(),
+        price: Number(v.price),
+        stock: Number(v.stock),
+        originalStock: loadedStockRef.current.get(v.id) ?? null,
+      })),
       mainImage,
       additionalImages,
       featured: values.featured,
@@ -624,32 +629,40 @@ export function ProductEditorForm({ mode, initialProduct }: ProductEditorFormPro
       status: targetStatus,
     };
 
-    try {
-      if (mode === 'create') {
-        const created = createProduct(payload);
-        reset(values);
-        navigate(`/admin/products/${created.id}/edit`, {
-          replace: true,
-          state: {
-            justCreated: true,
-            statusLabel: targetStatus === 'published' ? 'Published' : 'Saved as Draft',
-          },
-        });
-      } else if (initialProduct) {
-        updateProduct(initialProduct.id, payload);
-        reset(values);
-        setSaveFeedback(
-          targetStatus === 'published'
-            ? `"${payload.name}" published and synchronized with storefront.`
-            : `"${payload.name}" saved as Draft (hidden from public storefront).`,
-        );
-      }
-    } catch (err) {
-      setImageError(
-        err instanceof Error
-          ? err.message
-          : 'Could not save to localStorage (browser storage quota may be full).',
-      );
+    setSaveFeedback(null);
+    setImageError(null);
+    const options = {
+      preserveScroll: true,
+      onStart: () => setIsSaving(true),
+      onFinish: () => setIsSaving(false),
+      onSuccess: (page: { props: Record<string, unknown> }) => {
+        if (mode !== 'edit' || !initialProduct) return; // create redirects to the new editor
+        // Reset from the server's copy: new variants now have database ids and stock baselines.
+        const catalog = (page.props as unknown as SharedProps).catalog;
+        const saved = catalog.products.find((p) => p.id === initialProduct.id);
+        if (saved) {
+          loadedStockRef.current = new Map(saved.variants.map((v) => [v.id, v.stock]));
+          reset(buildEditorValues(saved, catalog.collections));
+        }
+      },
+      onError: (serverErrors: Record<string, string>) => {
+        const mapped: Record<string, string> = {};
+        for (const [key, message] of Object.entries(serverErrors)) {
+          if (key === 'mainImage' || key.startsWith('additionalImages')) mapped.images = message;
+          else if (key === 'collectionId') mapped.collectionId = message;
+          else mapped[key] = message;
+        }
+        for (const [key, message] of Object.entries(mapped)) {
+          setError(key as Path<EditorFormValues>, { type: 'server', message });
+        }
+        setImageError('Please review the highlighted fields — the atelier could not save this fragrance.');
+      },
+    };
+
+    if (mode === 'create') {
+      router.post('/admin/products', payload, options);
+    } else if (initialProduct) {
+      router.put(`/admin/products/${initialProduct.id}`, payload, options);
     }
   };
 
@@ -709,6 +722,7 @@ export function ProductEditorForm({ mode, initialProduct }: ProductEditorFormPro
             type="button"
             variant="secondary"
             size="sm"
+            disabled={isSaving}
             onClick={() => handleActionSubmit('draft')}
           >
             Save Draft
@@ -717,6 +731,7 @@ export function ProductEditorForm({ mode, initialProduct }: ProductEditorFormPro
             type="button"
             variant="primary"
             size="sm"
+            disabled={isSaving}
             onClick={() => handleActionSubmit('published')}
           >
             <Check className="h-3.5 w-3.5" />
@@ -726,14 +741,14 @@ export function ProductEditorForm({ mode, initialProduct }: ProductEditorFormPro
       </div>
 
       {/* Feedback & Top Validation Notice */}
-      {saveFeedback && (
+      {shownFeedback && (
         <div
           role="status"
           className="flex flex-wrap items-center justify-between gap-3 border border-maison-emerald/35 bg-maison-emerald/10 px-4 py-3 font-sans text-xs text-ink-950"
         >
           <div className="flex items-center gap-2">
             <Sparkles className="h-4 w-4 text-maison-emerald" />
-            <span>{saveFeedback}</span>
+            <span>{shownFeedback}</span>
           </div>
           {initialProduct && (
             <button
@@ -1017,9 +1032,9 @@ export function ProductEditorForm({ mode, initialProduct }: ProductEditorFormPro
 
         <div className="mb-5 border border-sand-200 bg-ivory-200/50 px-4 py-3 font-sans text-[11px] leading-relaxed text-ink-700">
           <span className="font-medium uppercase tracking-editorial text-ink-950">
-            Phase 1 Local Persistence Note:
+            Image uploads:
           </span>{' '}
-          Local file uploads are validated (JPG/PNG/WebP/AVIF, max 2 MB), previewed via browser object URLs, and compressed for localStorage demonstration. Production cloud storage uploads will be wired in Phase 2.
+          JPG, PNG or WebP up to 8 MB (min. 200 px). Files are stored by the atelier server, resized to at most 2400 px and converted to WebP with metadata removed.
         </div>
 
         <div className="grid gap-4 lg:grid-cols-3">
@@ -1034,12 +1049,12 @@ export function ProductEditorForm({ mode, initialProduct }: ProductEditorFormPro
                 {isProcessingImage ? 'Processing image...' : 'Upload Local Image'}
               </span>
               <span className="font-sans text-[11px] text-ink-500">
-                JPG, PNG, WebP or AVIF · Max 2 MB
+                JPG, PNG or WebP · Max 8 MB
               </span>
               <input
                 id="product-image-upload"
                 type="file"
-                accept="image/jpeg,image/png,image/webp,image/avif"
+                accept="image/jpeg,image/png,image/webp"
                 multiple
                 disabled={isProcessingImage}
                 onChange={(e) => {
@@ -1404,7 +1419,8 @@ export function ProductEditorForm({ mode, initialProduct }: ProductEditorFormPro
               type="button"
               variant="secondary"
               size="md"
-              onClick={() => handleActionSubmit('draft')}
+              disabled={isSaving}
+            onClick={() => handleActionSubmit('draft')}
             >
               Save Draft
             </Button>
@@ -1412,7 +1428,8 @@ export function ProductEditorForm({ mode, initialProduct }: ProductEditorFormPro
               type="button"
               variant="primary"
               size="md"
-              onClick={() => handleActionSubmit('published')}
+              disabled={isSaving}
+            onClick={() => handleActionSubmit('published')}
             >
               <Check className="h-3.5 w-3.5" />
               Publish Fragrance

@@ -40,6 +40,17 @@ class LegacyImportTest extends TestCase
         $this->assertSame('19500.00', $ambre->variants->first()->price);
     }
 
+    public function test_homepage_curated_rows_are_remapped_to_database_ids(): void
+    {
+        app(ImportLegacyStorefrontData::class)->handle($this->fixture());
+
+        $homepage = Setting::getValue('homepage');
+        $ambreId = (string) Product::where('legacy_id', 'prod-ambre-imperial')->value('id');
+        $this->assertContains($ambreId, $homepage['featuredProductIds']);
+        $this->assertNotContains('prod-ambre-imperial', $homepage['bestsellerProductIds']);
+        $this->assertSame(count($this->fixture()['homepage']['featuredProductIds']), count($homepage['featuredProductIds']));
+    }
+
     public function test_import_is_idempotent(): void
     {
         $import = app(ImportLegacyStorefrontData::class);

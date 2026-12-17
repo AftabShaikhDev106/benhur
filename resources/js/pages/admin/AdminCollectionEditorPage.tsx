@@ -1,17 +1,12 @@
-import { ArrowLeft, Sparkles } from 'lucide-react';
-import { Link, useLocation, useParams } from '@/lib/navigation';
+import { ArrowLeft } from 'lucide-react';
+import { Link, useParams } from '@/lib/navigation';
 import { CollectionEditorForm } from '@/components/admin/CollectionEditorForm';
 import { Button } from '@/components/common/Button';
 import { useProductStore } from '@/stores/productStore';
 
-interface EditorLocationState {
-  justCreated?: boolean;
-  statusLabel?: string;
-}
 
 export function AdminCollectionEditorPage() {
   const { collectionId } = useParams<{ collectionId: string }>();
-  const location = useLocation();
   const collections = useProductStore((s) => s.collections);
 
   const isEditMode = Boolean(collectionId);
@@ -19,7 +14,6 @@ export function AdminCollectionEditorPage() {
     ? collections.find((c) => c.id === collectionId)
     : undefined;
 
-  const locationState = (location.state as EditorLocationState | null) ?? null;
 
   if (isEditMode && !targetCollection) {
     return (
@@ -47,25 +41,6 @@ export function AdminCollectionEditorPage() {
 
   return (
     <div className="space-y-6">
-      {locationState?.justCreated && targetCollection && (
-        <div
-          role="status"
-          className="flex flex-wrap items-center justify-between gap-3 border border-maison-emerald/35 bg-maison-emerald/10 px-4 py-3 font-sans text-xs text-ink-950"
-        >
-          <div className="flex items-center gap-2">
-            <Sparkles className="h-4 w-4 text-maison-emerald" />
-            <span>
-              Created collection “{targetCollection.name}” ({locationState.statusLabel ?? 'Saved'}).
-            </span>
-          </div>
-          <Link
-            to={`/admin/collections/${targetCollection.id}`}
-            className="font-sans text-[10px] uppercase tracking-editorial text-ink-950 underline"
-          >
-            Preview Collection
-          </Link>
-        </div>
-      )}
 
       <CollectionEditorForm
         key={targetCollection?.id ?? 'new-collection'}

@@ -8,9 +8,9 @@ Status legend: ✅ done & verified · 🟡 in progress · ⬜ not started · ⛔
 | :-- | :--- | :--- |
 | 1 | Laravel 13 + Inertia + React/Vite foundation; React Router replaced by Laravel routes + Inertia navigation; persistent layouts | ✅ |
 | 2 | PostgreSQL schema (catalogue, customers, orders, CMS, settings) + repeatable seed from the Phase 1 dataset | ✅ |
-| 3 | Server-authoritative catalogue: storefront pages receive products/collections/homepage/settings as Inertia props | ⬜ |
+| 3 | Server-authoritative catalogue: storefront pages receive products/collections/homepage/settings as Inertia props | ✅ |
 | 4 | Session authentication (customer register/login/logout), admin role, `auth`/`admin` middleware, policies; remove simulated auth | ✅ (password reset email flow pending step 11) |
-| 5 | Admin product & collection CRUD persisted server-side with Form Requests; image uploads to `storage` disk | ⬜ |
+| 5 | Admin product & collection CRUD persisted server-side with Form Requests; image uploads to `storage` disk | ✅ |
 | 6 | Server cart & wishlist (guest session + user), merge on login | ⬜ |
 | 7 | Checkout: server-priced order creation, transactional stock reservation with row locks, price snapshots | ⬜ |
 | 8 | Payment abstraction + webhook endpoint (signature-verified), sandbox only | ⛔ provider choice |

@@ -327,6 +327,20 @@ class ImportLegacyStorefrontData
             return;
         }
         if ($key === Setting::HOMEPAGE) {
+            $productIds = Product::withTrashed()->whereNotNull('legacy_id')->pluck('id', 'legacy_id');
+            foreach (['featuredProductIds', 'bestsellerProductIds', 'newArrivalProductIds'] as $list) {
+                $mapped = [];
+                foreach ($value[$list] ?? [] as $legacyId) {
+                    $id = $productIds[$legacyId] ?? (ctype_digit((string) $legacyId) ? (int) $legacyId : null);
+                    if ($id === null) {
+                        $this->warn("homepage {$list}: product {$legacyId} not found; removed from the curated row");
+
+                        continue;
+                    }
+                    $mapped[] = (string) $id;
+                }
+                $value[$list] = $mapped;
+            }
             foreach (['hero.desktopImage', 'hero.mobileImage', 'editorialCampaign.image'] as $path) {
                 if (Arr::has($value, $path)) {
                     Arr::set($value, $path, $this->storeImage((string) Arr::get($value, $path), 'homepage'));

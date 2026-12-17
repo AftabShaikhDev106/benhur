@@ -1,17 +1,12 @@
-import { ArrowLeft, Sparkles } from 'lucide-react';
-import { Link, useLocation, useParams } from '@/lib/navigation';
+import { ArrowLeft } from 'lucide-react';
+import { Link, useParams } from '@/lib/navigation';
 import { ProductEditorForm } from '@/components/admin/ProductEditorForm';
 import { Button } from '@/components/common/Button';
 import { useProductStore } from '@/stores/productStore';
 
-interface EditorLocationState {
-  justCreated?: boolean;
-  statusLabel?: string;
-}
 
 export function AdminProductEditorPage() {
   const { productId } = useParams<{ productId: string }>();
-  const location = useLocation();
   const products = useProductStore((s) => s.products);
 
   const isEditMode = Boolean(productId);
@@ -19,7 +14,6 @@ export function AdminProductEditorPage() {
     ? products.find((p) => p.id === productId)
     : undefined;
 
-  const locationState = (location.state as EditorLocationState | null) ?? null;
 
   if (isEditMode && !targetProduct) {
     return (
@@ -31,7 +25,7 @@ export function AdminProductEditorPage() {
           Fragrance Not Found
         </h1>
         <p className="mx-auto mt-2 max-w-md font-sans text-xs text-ink-600">
-          The requested fragrance ID does not exist in the local catalogue or may have been deleted.
+          The requested fragrance ID does not exist in the catalogue or may have been deleted.
         </p>
         <div className="mt-6">
           <Link to="/admin/products">
@@ -47,25 +41,6 @@ export function AdminProductEditorPage() {
 
   return (
     <div className="space-y-6">
-      {locationState?.justCreated && targetProduct && (
-        <div
-          role="status"
-          className="flex flex-wrap items-center justify-between gap-3 border border-maison-emerald/35 bg-maison-emerald/10 px-4 py-3 font-sans text-xs text-ink-950"
-        >
-          <div className="flex items-center gap-2">
-            <Sparkles className="h-4 w-4 text-maison-emerald" />
-            <span>
-              Created “{targetProduct.name}” ({locationState.statusLabel ?? 'Saved'}).
-            </span>
-          </div>
-          <Link
-            to={`/admin/products/${targetProduct.id}`}
-            className="font-sans text-[10px] uppercase tracking-editorial text-ink-950 underline"
-          >
-            Preview Formulation
-          </Link>
-        </div>
-      )}
 
       <ProductEditorForm
         key={targetProduct?.id ?? 'new-product'}

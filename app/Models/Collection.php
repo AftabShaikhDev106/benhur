@@ -39,4 +39,11 @@ class Collection extends Model
     {
         return $query->orderBy('sort_order')->orderBy('name');
     }
+
+    protected static function booted(): void
+    {
+        // Keep the cached storefront catalogue in step with the database.
+        static::saved(fn () => \App\Services\Catalogue::flush());
+        static::deleted(fn () => \App\Services\Catalogue::flush());
+    }
 }

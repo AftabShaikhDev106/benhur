@@ -14,10 +14,10 @@ import { Badge } from '@/components/common/Badge';
 import { Button } from '@/components/common/Button';
 import { Select } from '@/components/common/Select';
 import { settingsService } from '@/services/settingsService';
+import { useFlashFeedback } from '@/lib/useFlashFeedback';
 import { useProductStore } from '@/stores/productStore';
 import type { Product } from '@/types';
 import {
-  createDuplicateProductPayload,
   filterAndSortAdminProducts,
   INITIAL_ADMIN_PRODUCT_FILTERS,
   type AdminAvailabilityFilter,
@@ -37,14 +37,16 @@ import { formatDate, formatPrice } from '@/utils/format';
 const PAGE_SIZE = 5;
 
 export function AdminProductsPage() {
-  const { products, createProduct, setProductStatus, deleteProduct } = useProductStore();
+  const { products, duplicateProduct, setProductStatus, deleteProduct } = useProductStore();
   const settings = useMemo(() => settingsService.get(), []);
 
   const [filters, setFilters] = useState<AdminProductFilters>(INITIAL_ADMIN_PRODUCT_FILTERS);
   const [sortBy, setSortBy] = useState<AdminProductSortOption>('updated-desc');
   const [visibleCount, setVisibleCount] = useState<number>(PAGE_SIZE);
   const [confirmDeleteProduct, setConfirmDeleteProduct] = useState<Product | null>(null);
-  const [statusFeedback, setStatusFeedback] = useState<string | null>(null);
+  // Feedback reflects what Laravel actually did (flash messages), not client assumptions.
+  const feedback = useFlashFeedback();
+  const statusFeedback = feedback.message;
 
   const filteredProducts = useMemo(
     () =>
@@ -99,25 +101,17 @@ export function AdminProductsPage() {
   const handleToggleStatus = (product: Product) => {
     const nextStatus = product.status === 'published' ? 'draft' : 'published';
     setProductStatus(product.id, nextStatus);
-    setStatusFeedback(
-      `"${product.name}" moved to ${nextStatus === 'published' ? 'Published' : 'Draft'}.`,
-    );
   };
 
   const handleDuplicate = (product: Product) => {
-    const payload = createDuplicateProductPayload(product, products);
-    const created = createProduct(payload);
-    setStatusFeedback(
-      `Duplicated "${product.name}" as "${created.name}" (Draft).`,
-    );
+    // Laravel creates the draft copy (fresh slug/SKUs, zero stock) and opens it in the editor.
+    duplicateProduct(product.id);
   };
 
   const handleConfirmDelete = () => {
     if (!confirmDeleteProduct) return;
-    const deletedName = confirmDeleteProduct.name;
     deleteProduct(confirmDeleteProduct.id);
     setConfirmDeleteProduct(null);
-    setStatusFeedback(`Removed "${deletedName}" from the catalogue.`);
   };
 
   const renderStockBadge = (product: Product) => {
@@ -211,7 +205,11 @@ export function AdminProductsPage() {
       {statusFeedback && (
         <div
           role="status"
-          className="flex flex-wrap items-center justify-between gap-3 border border-gold-400/50 bg-ivory-200/60 px-4 py-3"
+          className={`flex flex-wrap items-center justify-between gap-3 border px-4 py-3 ${
+            feedback.tone === 'error'
+              ? 'border-maison-burgundy/30 bg-maison-burgundy/10'
+              : 'border-gold-400/50 bg-ivory-200/60'
+          }`}
         >
           <div className="flex items-center gap-2 font-sans text-xs text-ink-900">
             <Sparkles className="h-3.5 w-3.5 text-gold-600" />
@@ -219,7 +217,7 @@ export function AdminProductsPage() {
           </div>
           <button
             type="button"
-            onClick={() => setStatusFeedback(null)}
+            onClick={feedback.dismiss}
             className="font-sans text-[10px] uppercase tracking-editorial text-ink-600 underline hover:text-ink-950"
           >
             Dismiss
@@ -662,7 +660,7 @@ export function AdminProductsPage() {
               Delete “{confirmDeleteProduct.name}”?
             </h2>
             <p className="mt-2 font-sans text-xs leading-relaxed text-ink-600">
-              This removes the creation from the active local catalogue. Historical orders retain their recorded item snapshots, and wishlist entries will show an archive notice.
+              This removes the creation from the catalogue. Historical orders retain their recorded item snapshots, and wishlist entries will show an archive notice.
             </p>
             <div className="mt-6 flex flex-wrap justify-end gap-3">
               <Button

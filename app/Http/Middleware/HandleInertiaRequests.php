@@ -2,6 +2,7 @@
 
 namespace App\Http\Middleware;
 
+use App\Services\Catalogue;
 use Illuminate\Http\Request;
 use Inertia\Middleware;
 
@@ -49,6 +50,12 @@ class HandleInertiaRequests extends Middleware
                     'isAuthenticated' => true,
                 ] : null,
             ],
+            // Drafts are only ever serialised for administrators inside the atelier.
+            'catalog' => fn () => $request->user()?->isAdmin() && $request->is('admin', 'admin/*')
+                ? app(Catalogue::class)->forAdmin()
+                : app(Catalogue::class)->forStorefront(),
+            'settings' => fn () => app(Catalogue::class)->settings(),
+            'homepage' => fn () => app(Catalogue::class)->homepage(),
             'flash' => [
                 'success' => fn () => $request->session()->get('success'),
                 'error' => fn () => $request->session()->get('error'),

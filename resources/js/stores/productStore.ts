@@ -1,159 +1,51 @@
+import { router } from '@inertiajs/react';
 import { create } from 'zustand';
-import { collectionService } from '@/services/collectionService';
-import { productService } from '@/services/productService';
 import type { Collection, Product, ProductStatus } from '@/types';
 
-const UNASSIGNED_COLLECTION_LABEL = 'Atelier Archive';
-
+/**
+ * Client mirror of the server catalogue (hydrated by <ServerStateSync /> from the
+ * shared `catalog` prop) plus admin actions that call Laravel. Every write is
+ * an Inertia visit: Laravel validates, persists and responds with fresh props,
+ * which re-hydrate this store. Nothing here is authoritative.
+ */
 interface ProductState {
   products: Product[];
   collections: Collection[];
+  setCatalog: (catalog: { products: Product[]; collections: Collection[] }) => void;
+  /** Re-fetches shared props from the server (e.g. dashboard "Refresh"). */
   hydrate: () => void;
-  createProduct: (input: Omit<Product, 'id' | 'createdAt' | 'updatedAt'>) => Product;
-  updateProduct: (id: string, patch: Partial<Product>) => Product | null;
-  deleteProduct: (id: string) => boolean;
+  deleteProduct: (id: string) => void;
+  duplicateProduct: (id: string) => void;
   setProductStatus: (id: string, status: ProductStatus) => void;
   toggleFlag: (id: string, flag: 'featured' | 'bestseller' | 'newArrival') => void;
-  createCollection: (
-    input: Omit<Collection, 'id' | 'updatedAt'>,
-    assignedProductIds?: string[],
-  ) => Collection;
-  updateCollection: (
-    id: string,
-    patch: Partial<Collection>,
-    assignedProductIds?: string[],
-  ) => Collection | null;
   setCollectionStatus: (id: string, status: ProductStatus) => void;
-  deleteCollection: (id: string) => boolean;
-  resetCatalog: () => void;
+  deleteCollection: (id: string) => void;
 }
 
-function syncCollectionProductAssignments(
-  collection: Collection,
-  assignedProductIds?: string[],
-) {
-  const allProducts = productService.getAll();
-  const desiredSet = assignedProductIds ? new Set(assignedProductIds) : null;
-
-  for (const product of allProducts) {
-    const currentlyInCollection = product.collectionId === collection.id;
-
-    if (desiredSet) {
-      const shouldBeInCollection = desiredSet.has(product.id);
-      if (shouldBeInCollection && (!currentlyInCollection || product.collectionName !== collection.name)) {
-        productService.update(product.id, {
-          collectionId: collection.id,
-          collectionName: collection.name,
-        });
-      } else if (!shouldBeInCollection && currentlyInCollection) {
-        productService.update(product.id, {
-          collectionId: '',
-          collectionName: UNASSIGNED_COLLECTION_LABEL,
-        });
-      }
-    } else if (currentlyInCollection && product.collectionName !== collection.name) {
-      productService.update(product.id, {
-        collectionName: collection.name,
-      });
-    }
-  }
-}
+const preserve = { preserveScroll: true, preserveState: true } as const;
 
 export const useProductStore = create<ProductState>((set, get) => ({
-  products: productService.getAll(),
-  collections: collectionService.getAll(),
+  products: [],
+  collections: [],
 
-  hydrate: () => {
-    set({
-      products: productService.getAll(),
-      collections: collectionService.getAll(),
-    });
-  },
+  setCatalog: ({ products, collections }) => set({ products, collections }),
 
-  createProduct: (input) => {
-    const created = productService.create(input);
-    set({ products: productService.getAll() });
-    return created;
-  },
+  hydrate: () => router.reload({ only: ['catalog', 'settings', 'homepage'] }),
 
-  updateProduct: (id, patch) => {
-    const updated = productService.update(id, patch);
-    set({ products: productService.getAll() });
-    return updated;
-  },
+  deleteProduct: (id) => router.delete(`/admin/products/${id}`, preserve),
 
-  deleteProduct: (id) => {
-    const removed = productService.remove(id);
-    if (removed) {
-      set({ products: productService.getAll() });
-    }
-    return removed;
-  },
+  duplicateProduct: (id) => router.post(`/admin/products/${id}/duplicate`),
 
-  setProductStatus: (id, status) => {
-    productService.setStatus(id, status);
-    set({ products: productService.getAll() });
-  },
+  setProductStatus: (id, status) => router.patch(`/admin/products/${id}/status`, { status }, preserve),
 
   toggleFlag: (id, flag) => {
     const current = get().products.find((p) => p.id === id);
     if (!current) return;
-    productService.update(id, { [flag]: !current[flag] });
-    set({ products: productService.getAll() });
+    router.patch(`/admin/products/${id}/flags`, { flag, value: !current[flag] }, preserve);
   },
 
-  createCollection: (input, assignedProductIds) => {
-    const created = collectionService.create(input);
-    if (assignedProductIds && assignedProductIds.length > 0) {
-      syncCollectionProductAssignments(created, assignedProductIds);
-    }
-    set({
-      collections: collectionService.getAll(),
-      products: productService.getAll(),
-    });
-    return created;
-  },
+  setCollectionStatus: (id, status) =>
+    router.patch(`/admin/collections/${id}/status`, { status }, preserve),
 
-  updateCollection: (id, patch, assignedProductIds) => {
-    const updated = collectionService.update(id, patch);
-    if (updated) {
-      syncCollectionProductAssignments(updated, assignedProductIds);
-    }
-    set({
-      collections: collectionService.getAll(),
-      products: productService.getAll(),
-    });
-    return updated;
-  },
-
-  setCollectionStatus: (id, status) => {
-    collectionService.setStatus(id, status);
-    set({ collections: collectionService.getAll() });
-  },
-
-  deleteCollection: (id) => {
-    // Delete safety: preserve all products and remove only the stale collection reference.
-    const existingProducts = productService.getAll();
-    for (const product of existingProducts) {
-      if (product.collectionId === id) {
-        productService.update(product.id, {
-          collectionId: '',
-          collectionName: UNASSIGNED_COLLECTION_LABEL,
-        });
-      }
-    }
-    const removed = collectionService.remove(id);
-    set({
-      collections: collectionService.getAll(),
-      products: productService.getAll(),
-    });
-    return removed;
-  },
-
-  resetCatalog: () => {
-    set({
-      products: productService.resetDefaults(),
-      collections: collectionService.resetDefaults(),
-    });
-  },
+  deleteCollection: (id) => router.delete(`/admin/collections/${id}`, preserve),
 }));

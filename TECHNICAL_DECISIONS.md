@@ -46,3 +46,15 @@ Hand-written controllers (`Auth\AuthenticatedSessionController`, `Auth\Registere
 
 ## TD-015 Local-only demo accounts
 The Phase 1 "Demo Customer / Demo Admin" buttons are kept only when `APP_ENV=local`; they submit the seeded development credentials through the real login endpoint. In any other environment `demoAccounts` is `null` (tested).
+
+## TD-016 Catalogue shared as Inertia props, cached server-side
+The published catalogue (products, collections), settings and homepage are shared props built by `App\Services\Catalogue`. The storefront payload is cached (`catalogue:public`) and flushed by `saved`/`deleted` hooks on Product, ProductVariant and Collection; query-builder bulk updates must call `Catalogue::flush()`. Drafts are shared only to admins on `/admin*` paths. The catalogue is small (boutique range); revisit with per-page props + pagination if it grows past a few hundred products.
+
+## TD-017 Admin stock edits are deltas
+The editor sends `originalStock` with each variant; the server applies `stock - originalStock` to the row under `lockForUpdate`, so units sold while the form was open are not overwritten. A result below zero is rejected.
+
+## TD-018 Image pipeline
+Uploads go to `POST /admin/uploads/images` (admin, throttled), are validated (JPEG/PNG/WebP, ≤ 8 MB, 200–8000 px), re-encoded with GD to WebP (≤ 2400 px, metadata stripped) and stored on the `public` disk. The endpoint returns a root-relative `/storage/…` path so references survive domain changes. Product/collection image fields accept only `/images/…`, `/storage/…` or `https://` references — never Data URLs. Orphaned uploads are not yet garbage-collected (known gap).
+
+## TD-019 Server feedback via flash + validation errors
+Admin writes redirect back with `flash.success` / `flash.error`; validation errors are mapped onto React Hook Form fields by `lib/forms.ts::applyServerErrors`.

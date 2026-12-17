@@ -1,24 +1,37 @@
 import { usePage } from '@inertiajs/react';
 import { useLayoutEffect } from 'react';
+import { setServerSnapshot } from '@/lib/serverData';
 import { useAuthStore } from '@/stores/authStore';
+import { useHomepageStore } from '@/stores/homepageStore';
+import { useProductStore } from '@/stores/productStore';
 import type { SharedProps } from '@/types/inertia';
+
+function applySharedProps(props: SharedProps) {
+  setServerSnapshot(props);
+  useAuthStore.setState({ session: props.auth.user });
+  useProductStore.setState({
+    products: props.catalog.products,
+    collections: props.catalog.collections,
+  });
+  useHomepageStore.setState({ config: props.homepage });
+}
 
 /**
  * Copies authoritative server state from shared Inertia props into the
- * client stores that existing components read. Runs before paint on every visit.
+ * client stores/services that existing components read. Runs before paint on
+ * every visit, so the UI never renders stale catalogue or session data.
  */
 export function ServerStateSync() {
-  const { auth } = usePage<SharedProps>().props;
-  const setSession = useAuthStore((s) => s.setSession);
+  const props = usePage<SharedProps>().props;
 
   useLayoutEffect(() => {
-    setSession(auth.user);
-  }, [auth.user, setSession]);
+    applySharedProps(props);
+  }, [props]);
 
   return null;
 }
 
-/** Synchronous first-render hydration so guarded UI never flashes a signed-out state. */
+/** Synchronous hydration from the initial page, before the first render. */
 export function hydrateFromInitialPage(props: SharedProps) {
-  useAuthStore.setState({ session: props.auth.user });
+  applySharedProps(props);
 }

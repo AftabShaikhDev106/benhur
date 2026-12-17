@@ -12,6 +12,7 @@ import { Link } from '@/lib/navigation';
 import { Badge } from '@/components/common/Badge';
 import { Button } from '@/components/common/Button';
 import { Select } from '@/components/common/Select';
+import { useFlashFeedback } from '@/lib/useFlashFeedback';
 import { useProductStore } from '@/stores/productStore';
 import type { Collection } from '@/types';
 import {
@@ -37,7 +38,9 @@ export function AdminCollectionsPage() {
   const [confirmDeleteCollection, setConfirmDeleteCollection] = useState<Collection | null>(
     null,
   );
-  const [statusFeedback, setStatusFeedback] = useState<string | null>(null);
+  // Feedback reflects what Laravel actually did (flash messages).
+  const feedback = useFlashFeedback();
+  const statusFeedback = feedback.message;
 
   const filteredCollections = useMemo(
     () => filterAndSortAdminCollections(collections, products, filters, sortBy),
@@ -81,22 +84,12 @@ export function AdminCollectionsPage() {
   const handleToggleStatus = (collection: Collection) => {
     const nextStatus = collection.status === 'published' ? 'draft' : 'published';
     setCollectionStatus(collection.id, nextStatus);
-    setStatusFeedback(
-      `"${collection.name}" is now ${nextStatus === 'published' ? 'Published on the storefront' : 'saved as Draft (hidden publicly)'}.`,
-    );
   };
 
   const handleConfirmDelete = () => {
     if (!confirmDeleteCollection) return;
-    const affectedCount = countProductsInCollection(products, confirmDeleteCollection.id);
-    const deletedName = confirmDeleteCollection.name;
     deleteCollection(confirmDeleteCollection.id);
     setConfirmDeleteCollection(null);
-    setStatusFeedback(
-      affectedCount > 0
-        ? `Deleted collection "${deletedName}". ${affectedCount} assigned ${affectedCount === 1 ? 'fragrance was' : 'fragrances were'} preserved cleanly under Atelier Archive.`
-        : `Deleted collection "${deletedName}".`,
-    );
   };
 
   return (
@@ -164,7 +157,7 @@ export function AdminCollectionsPage() {
           </div>
           <button
             type="button"
-            onClick={() => setStatusFeedback(null)}
+            onClick={feedback.dismiss}
             className="font-sans text-[10px] uppercase tracking-editorial text-ink-600 underline hover:text-ink-950"
           >
             Dismiss
