@@ -1,0 +1,138 @@
+@import "tailwindcss";
+
+@theme {
+  /* Typography */
+  --font-display: "Cormorant Garamond", Georgia, serif;
+  --font-serif: "Cormorant Garamond", Georgia, serif;
+  --font-sans: "Inter", system-ui, -apple-system, sans-serif;
+
+  /* Named Core Tokens */
+  --color-ivory: #FAF7F2;
+  --color-cream: #F4EFE6;
+  --color-alabaster: #FDFBF7;
+  --color-sand: #E5DBCA;
+  --color-ink: #141210;
+  --color-antique-gold: #9E7B4F;
+
+  /* Tonal Scales */
+  --color-ivory-50: #FDFBF7;
+  --color-ivory-100: #FAF7F2;
+  --color-ivory-200: #F4EFE6;
+  --color-ivory-300: #ECE4D7;
+
+  --color-sand-100: #EFE8DC;
+  --color-sand-200: #E5DBCA;
+  --color-sand-300: #D4C5AE;
+  --color-sand-400: #B8A68E;
+
+  --color-ink-950: #141210;
+  --color-ink-900: #1C1917;
+  --color-ink-800: #2E2A26;
+  --color-ink-700: #453F39;
+  --color-ink-500: #6E665E;
+  --color-ink-400: #8F877E;
+
+  --color-gold-300: #D4BC8B;
+  --color-gold-400: #B8975C;
+  --color-gold-500: #9E7B4F;
+  --color-gold-600: #7D5E38;
+
+  --color-maison-emerald: #23382F;
+  --color-maison-amber: #7B4624;
+  --color-maison-burgundy: #4B1F24;
+  --color-maison-slate: #474A4E;
+
+  /* Letter Spacing */
+  --tracking-editorial: 0.18em;
+  --tracking-widest-luxury: 0.26em;
+
+  /* Layout Container */
+  --container-editorial: 1440px;
+
+  /* Motion & Elevation */
+  --ease-luxury: cubic-bezier(0.22, 1, 0.36, 1);
+  --shadow-subtle: 0 8px 30px rgba(20, 18, 16, 0.04);
+  --shadow-drawer: 0 20px 60px rgba(20, 18, 16, 0.12);
+}
+
+@layer base {
+  :root {
+    --bg-primary: #FAF7F2;
+    --bg-secondary: #F4EFE6;
+    --bg-surface: #FFFFFF;
+    --text-primary: #1C1917;
+    --text-secondary: #453F39;
+    --text-muted: #6E665E;
+    --border-hairline: #E5DBCA;
+    --accent-gold: #9E7B4F;
+  }
+
+  html {
+    scroll-behavior: smooth;
+    background-color: #FAF7F2;
+    color: #1C1917;
+  }
+
+  body {
+    font-family: var(--font-sans);
+    background-color: #FAF7F2;
+    color: #1C1917;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  h1, h2, h3, h4, .font-editorial {
+    font-family: var(--font-serif);
+    font-weight: 400;
+    letter-spacing: -0.01em;
+  }
+}
+
+@layer components {
+  .editorial-container {
+    @apply mx-auto w-full max-w-editorial px-5 sm:px-8 lg:px-14;
+  }
+
+  .editorial-eyebrow {
+    @apply font-sans text-[11px] font-medium uppercase tracking-widest-luxury text-gold-600;
+  }
+
+  .editorial-title {
+    @apply font-serif text-3xl sm:text-4xl lg:text-5xl font-normal leading-[1.08] text-ink-950;
+  }
+
+  .editorial-link {
+    @apply relative inline-flex items-center gap-2 font-sans text-xs uppercase tracking-editorial text-ink-900 transition-colors duration-300 hover:text-gold-600;
+  }
+
+  .editorial-link::after {
+    content: '';
+    @apply absolute -bottom-1 left-0 h-px w-full origin-right scale-x-0 bg-ink-900 transition-transform duration-300 ease-luxury;
+  }
+
+  .editorial-link:hover::after {
+    @apply origin-left scale-x-100 bg-gold-600;
+  }
+
+  .hairline-border {
+    @apply border border-sand-200;
+  }
+}
+
+/* Custom subtle scrollbars for drawers & admin tables */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: #FAF7F2;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #D4C5AE;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #9E7B4F;
+}
