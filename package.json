@@ -8,7 +8,8 @@
     "build": "tsc -b && vite build",
     "lint": "tsc -b --noEmit",
     "typecheck": "tsc -b",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "data:export": "esbuild scripts/export-phase1-data.ts --bundle --platform=node --alias:@=./resources/js --outfile=storage/framework/cache/export-phase1.cjs --log-level=warning && node storage/framework/cache/export-phase1.cjs"
   },
   "dependencies": {
     "@hookform/resolvers": "^3.9.1",

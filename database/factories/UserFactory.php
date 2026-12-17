@@ -22,10 +22,16 @@ class UserFactory extends Factory
      *
      * @return array<string, mixed>
      */
+    public function admin(): static
+    {
+        return $this->afterMaking(fn (\App\Models\User $user) => $user->role = \App\Models\User::ROLE_ADMIN);
+    }
+
     public function definition(): array
     {
         return [
-            'name' => fake()->name(),
+            'first_name' => fake()->firstName(),
+            'last_name' => fake()->lastName(),
             'email' => fake()->unique()->safeEmail(),
             'email_verified_at' => now(),
             'password' => static::$password ??= Hash::make('password'),

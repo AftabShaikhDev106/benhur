@@ -22,3 +22,18 @@ All original URLs are preserved and every Laravel route is named (`route('fragra
 
 ## TD-007 Zustand keeps UI state only (target)
 Zustand remains for UI state (drawer open, filters, optimistic cart UI). Products, inventory, orders and accounts become server props; stores holding them are hydrated from Inertia props and are never the source of truth.
+
+## TD-008 Variants are the sellable unit
+Price and stock live only on `product_variants` (unique SKU, unique volume per product, `CHECK stock >= 0`, `CHECK price >= 0`). The frontend's product-level `regularPrice` (= lowest variant price) and `stockQuantity` (= sum of variant stock) are derived when serialising. `products.sale_price` is kept as the Phase 1 product-level promotional figure for display only; it is **not** applied to charged prices until discount rules are confirmed. Phase 1 products without variants are imported with a synthesised "Standard" variant.
+
+## TD-009 Money columns are `decimal(12,2)`
+All amounts are `numeric(12,2)` in PostgreSQL (INR, whole rupees in current data). Arithmetic for totals is done server-side; floats are only used at the JSON boundary for the existing frontend types.
+
+## TD-010 Legacy IDs and idempotent import
+Every imported table has a nullable unique `legacy_id` holding the Phase 1 string ID (`prod-ambre-imperial`, `cust-01`, …). `App\Actions\Legacy\ImportLegacyStorefrontData` upserts on it, so the seeder and `php artisan benhur:import-legacy` are repeatable. Records failing validation are reported (`skipped`), never silently dropped. Data-URL images are content-addressed into `storage/app/public/legacy/...`. Imported historical orders keep their recorded totals/tax and get `payment_status = legacy`. Store settings and homepage CMS are not overwritten on re-seed unless `--overwrite-settings`.
+
+## TD-011 Settings and homepage CMS as JSON documents
+`settings` is a key/value table with `jsonb` values (`store`, `homepage`) matching the existing `StoreSettings` and `HomepageConfig` TypeScript shapes, keeping the homepage section registry intact. Validation is applied by Form Requests when the admin editors move server-side.
+
+## TD-012 Users: single table with a non-fillable `role`
+Customers and admins share `users`; `role` (`customer`/`admin`) and `tier` are excluded from mass assignment. Imported Phase 1 customers have no password (nullable) and must set one via password reset. Development credentials are seeded only in `local`/`testing`.

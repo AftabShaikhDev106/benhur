@@ -7,7 +7,7 @@ Status legend: ✅ done & verified · 🟡 in progress · ⬜ not started · ⛔
 | # | Step | Status |
 | :-- | :--- | :--- |
 | 1 | Laravel 13 + Inertia + React/Vite foundation; React Router replaced by Laravel routes + Inertia navigation; persistent layouts | ✅ |
-| 2 | PostgreSQL schema (catalogue, customers, orders, CMS, settings) + repeatable seed from the Phase 1 dataset | ⬜ |
+| 2 | PostgreSQL schema (catalogue, customers, orders, CMS, settings) + repeatable seed from the Phase 1 dataset | ✅ |
 | 3 | Server-authoritative catalogue: storefront pages receive products/collections/homepage/settings as Inertia props | ⬜ |
 | 4 | Session authentication (customer register/login/logout), admin role, `auth`/`admin` middleware, policies; remove simulated auth | ⬜ |
 | 5 | Admin product & collection CRUD persisted server-side with Form Requests; image uploads to `storage` disk | ⬜ |
@@ -18,7 +18,7 @@ Status legend: ✅ done & verified · 🟡 in progress · ⬜ not started · ⛔
 | 10 | Admin orders, customers, inventory ledger, homepage studio, storefront settings | ⬜ |
 | 11 | Newsletter persistence, transactional emails (queued notifications) | ⬜ |
 | 12 | Analytics via server-side SQL aggregation; audit log | ⬜ |
-| 13 | Legacy localStorage import command (Data URLs → files) | ⬜ |
+| 13 | Legacy localStorage import command (Data URLs → files) | ✅ `benhur:import-legacy` (cart/wishlist dumps pending step 6) |
 | 14 | Shipping integration | ⛔ provider choice |
 | 15 | GST/tax engine & invoices | ⛔ business/tax confirmation |
 | 16 | Browser E2E suite in CI, deployment runbook | ⬜ |

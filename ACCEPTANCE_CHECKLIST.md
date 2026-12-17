@@ -15,6 +15,6 @@ Tick only with evidence (test name, command output or screenshot noted in `TEST_
 - [ ] GST/tax rules confirmed and implemented — blocked on business confirmation
 - [ ] Customer account workflows (profile, addresses, orders) on DB data
 - [ ] Admin workflows (products, collections, orders, customers, inventory, homepage, settings) on DB data
-- [ ] Data migration from Phase 1 dataset tested and repeatable
+- [x] Data migration from Phase 1 dataset tested and repeatable (`LegacyImportTest`; cart/wishlist dumps pending)
 - [ ] Automated feature tests + browser tests pass
 - [ ] Setup and deployment procedures documented
