@@ -39,3 +39,33 @@
 | `npm run build` | ✅ (main chunk size warning unchanged) |
 | Playwright `catalogue.cjs` (Chromium) | ✅ demo admin edits Ambre Impérial name, uploads a JPEG (stored as WebP), publishes; storefront PDP shows the new name and the uploaded image; no console errors |
 | Bugs found & fixed | upload endpoint returned an absolute `APP_URL` URL that the image-reference rule rejected (the fake test disk hid it) — uploads now return root-relative `/storage/…` paths; stale "AVIF · Max 2 MB" upload copy corrected to the server's real limits |
+
+## 2026-12-18 — Session 2: inherited-baseline verification
+
+Environment: fresh container, branch `claude/amazing-thompson-ztirde` fast-forwarded to `f44e3e2`. `composer install` (≈ 8 min, git-clone fallback), `npm ci`, PostgreSQL 16 started, role/DBs created, `php artisan migrate --seed`.
+
+| Check | Result |
+| :--- | :--- |
+| `php artisan test` on fresh clone | ❌ aborted: `Test directory "tests/Unit" not found` (empty dir not tracked) |
+| `php artisan test --testsuite=Feature` before `npm run build` | ❌ 41/61 — `ViteManifestNotFoundException` (tests depended on built assets) |
+| `npm run build` | ✅ |
+| `php artisan test --testsuite=Feature` after build | ✅ 61 tests, 461 assertions |
+| Playwright baseline (home, catalogue → PDP, `/admin` guard) | ✅ 0 console errors |
+
+Both fresh-clone failures fixed this session (TD-025).
+
+## 2026-12-18 — Steps 6, 7, 9: bag & wishlist, checkout, customer account
+
+| Check | Result |
+| :--- | :--- |
+| `php artisan test` | ✅ **95 tests, 926 assertions** (Unit + Feature, PostgreSQL `benhur_test`) |
+| `MoneyTest` (unit, 3) | decimal ↔ paise conversion, invalid input rejected |
+| `CartTest` (14) | guest add + server-priced summary; client prices ignored; live price after admin change; stock clamping on add/update; sold-out/draft/unknown variants refused; unpublished / stock-drop lines flagged and only reducible; account bag persisted; guest bag + wishlist merged on login (clamped) and on registration; bags isolated between customers; wishlist idempotent + published-only; Phase 1 localStorage import by legacy id; guest rows stored in DB (not session payload) and isolated; prune command keeps account bags |
+| `CheckoutTest` (11) | guest → login, empty bag → bag; checkout page props; server-priced order with snapshot, stock decrement, bag emptied, address saved, confirmation page; shipping fee below threshold; refusal on changed total (no side effects); refusal on insufficient stock / unpublished (no side effects); second submit can't duplicate; last unit can't be sold twice (sequential, locked path); own saved address only; address validation incl. Indian PIN; confirmation private to buyer |
+| `AccountTest` (6) | overview counts; order history/detail scoped to account (by number and id; others' orders not disclosed); address CRUD keeps exactly one default; validation; cross-account address writes → 404; guest redirect |
+| `npx tsc -b` | ✅ 0 errors |
+| `npm run build` | ✅ (main chunk size warning unchanged) |
+| Playwright `tests/browser/checkout.cjs` | ✅ legacy localStorage wishlist consumed; PDP add-to-bag → drawer; bag page server lines, no tax line; quantity persisted across reload; guest checkout → login → back to `/checkout` with merged bag; client PIN validation; order placed → `/checkout/confirmation/MB-2026-…`; unpaid notice; bag emptied; 0 console errors |
+| Playwright `tests/browser/account.cjs` | ✅ overview, order history → detail, unknown order → not found, address add (persists across reload), set default, remove, one default remains; 0 console errors |
+| Playwright `tests/browser/admin.cjs` | ✅ admin guard → login → dashboard, product list from DB, storefront for admin; 0 console errors |
+| Bugs found & fixed | (1) guest bag lines lost when two requests overlapped (session payload overwrite) → DB rows + guest token; (2) checkout form name/phone empty right after login (store not yet re-synced) → read `usePage().props`; (3) wrong expectation in a new test (₹16,000 qualifies for free shipping) |

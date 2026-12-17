@@ -2,21 +2,18 @@ import { ArrowLeft } from 'lucide-react';
 import { Link, useParams } from '@/lib/navigation';
 import { Badge } from '@/components/common/Badge';
 import { Button } from '@/components/common/Button';
-import { accountService } from '@/services/accountService';
 import { settingsService } from '@/services/settingsService';
 import { useAuthStore } from '@/stores/authStore';
+import type { Order } from '@/types';
 import { formatDate, formatPrice } from '@/utils/format';
 
-export function AccountOrderDetailPage() {
+export function AccountOrderDetailPage({ order }: { order: (Order & { paymentStatus?: string }) | null }) {
   const { orderId } = useParams();
   const session = useAuthStore((s) => s.session);
   const settings = settingsService.get();
 
   if (!session) return null;
 
-  const order = orderId
-    ? accountService.getCustomerOrderById(session.id, session.email, orderId)
-    : undefined;
 
   if (!order) {
     return (
@@ -157,12 +154,22 @@ export function AccountOrderDetailPage() {
                     : formatPrice(order.shippingFee, settings.currency)}
                 </dd>
               </div>
-              <div className="flex justify-between">
-                <dt className="text-ink-600">Tax Estimate (Demo)</dt>
-                <dd className="font-medium text-ink-950">
-                  {formatPrice(order.tax, settings.currency)}
-                </dd>
-              </div>
+              {order.tax > 0 && (
+                <div className="flex justify-between">
+                  <dt className="text-ink-600">Tax</dt>
+                  <dd className="font-medium text-ink-950">
+                    {formatPrice(order.tax, settings.currency)}
+                  </dd>
+                </div>
+              )}
+              {order.paymentStatus && (
+                <div className="flex justify-between">
+                  <dt className="text-ink-600">Payment</dt>
+                  <dd className="font-medium text-ink-950">
+                    {order.paymentStatus === 'paid' ? 'Received' : 'Pending'}
+                  </dd>
+                </div>
+              )}
             </dl>
             <div className="mt-4 flex items-baseline justify-between">
               <span className="font-sans text-xs uppercase tracking-editorial text-ink-700">

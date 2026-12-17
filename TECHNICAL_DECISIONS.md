@@ -58,3 +58,22 @@ Uploads go to `POST /admin/uploads/images` (admin, throttled), are validated (JP
 
 ## TD-019 Server feedback via flash + validation errors
 Admin writes redirect back with `flash.success` / `flash.error`; validation errors are mapped onto React Hook Form fields by `lib/forms.ts::applyServerErrors`.
+
+## TD-020 Bag & wishlist storage: database rows owned by a user or a guest token
+`cart_items` / `wishlist_items` rows belong to exactly one owner (`CHECK ((user_id IS NULL) <> (guest_token IS NULL))`). Guests get a random token in their session on first page view (`App\Services\Shopper`); only the token lives in the session. Storing guest lines in the session payload itself was tried first and rejected: concurrent requests from one browser each rewrite the whole session, so a bag line could be lost (reproduced in Playwright). On `Illuminate\Auth\Events\Login` (login and registration) guest rows are merged into the account (quantities added, clamped to stock) and deleted. `benhur:prune-guest-carts` (scheduled daily) removes guest rows untouched for 30 days. Rows hold references and quantities only — never prices.
+
+## TD-021 Money in integer minor units
+`App\Support\Money` converts DECIMAL strings to paise and back; all order arithmetic (`App\Services\Pricing`, `PlaceOrder`) is done on integers, so totals are exact. No bcmath dependency.
+
+## TD-022 Pricing rules (until owner confirms GST)
+`Pricing::totalsMinor()` is the single place computing shipping, tax and total: shipping = `standardShippingFee` below `complimentaryShippingThreshold` (store settings), else 0; **tax = 0 and no tax line is shown** (prices treated as final); discounts = 0. The Phase 1 client-side 8 % estimate is gone. When GST is confirmed, implement it here (and invoices in step 15).
+
+## TD-023 Checkout transaction
+`App\Actions\Checkout\PlaceOrder`: locks the client's `cart_items` rows (a second submit waits, then sees an empty bag) and the variant rows in id order (consistent lock order avoids deadlocks), re-validates publication and stock, prices from the locked rows, and refuses if the computed total differs from the `expectedTotal` the client was shown (`CheckoutException` → redirect to the bag with a message). It then writes the order and immutable `order_items` snapshots, decrements stock (DB `CHECK (stock >= 0)` as last defence), flushes the catalogue cache and deletes the bag lines — one transaction. Order numbers are `MB-YYYY-XXXXXX` from an unambiguous 32-char alphabet (not sequential → not enumerable). Checkout requires sign-in (see roadmap decision 6). Orders are created `Pending` / `unpaid` and hold stock until a payment provider exists (decision 7).
+
+## TD-024 Account data ownership
+Account pages load orders/addresses by `user_id` only — never by email match — so a changed or reused email can't expose another client's orders. Order detail accepts the order number or (for old links) the numeric id, scoped to the account; anything else renders "Order Not Found" without disclosing existence. The address book keeps exactly one default per client inside a transaction on every write (max 20 addresses). Address validation is shared by checkout and the address book (`App\Support\AddressRules`; Indian PIN = 6 digits when country is India).
+
+## TD-025 Tests don't depend on built assets
+`Tests\TestCase::setUp()` calls `withoutVite()`, so `php artisan test` works on a fresh clone without `npm run build`. `tests/Unit` now contains tests, so the Unit suite directory is tracked (previously empty and dropped by git, which made `php artisan test` fail on a fresh clone).
+

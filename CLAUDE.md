@@ -22,16 +22,25 @@ Read `PROJECT_STATUS.md`, `IMPLEMENTATION_ROADMAP.md` and `TECHNICAL_DECISIONS.m
 ## Commands
 ```bash
 service postgresql start            # Postgres is stopped by default in the sandbox
+# fresh sandbox only: create role + DBs (password goes in .env, never in git)
+#   sudo -u postgres psql -c "CREATE ROLE benhur LOGIN CREATEDB PASSWORD '<pw>'" \
+#     -c "CREATE DATABASE benhur OWNER benhur" -c "CREATE DATABASE benhur_test OWNER benhur"
+#   cp .env.example .env && set DB_PASSWORD && php artisan key:generate
 composer install && npm ci
 php artisan migrate --seed
 npm run build                       # tsc -b && vite build
 php artisan serve                   # + `npm run dev` for HMR
 php artisan test                    # PHPUnit on PostgreSQL db `benhur_test`
 npx tsc -b                          # typecheck
+node tests/browser/checkout.cjs     # Playwright flows (also account.cjs, admin.cjs) against
+                                    # a running `php artisan serve` on a freshly seeded DB
 ```
 Composer: GitHub dist downloads fail auth via the sandbox proxy and fall back to git clones — slow on a cold cache. Don't wrap Composer in short timeouts.
 
 ## Conventions
 - New pages: add route in `routes/web.php` (named), page in `resources/js/pages/...`, feature test asserting the Inertia component.
 - Business rules live in `app/Actions` / `app/Services` with Form Requests for validation and DB transactions for writes.
+- Money: integer minor units via `App\Support\Money`; shipping/tax/total only in `App\Services\Pricing`.
+- Bag/wishlist: `App\Services\Cart` / `Wishlist` (owner = user or guest token, `Shopper`). Never store or accept client prices.
+- Pages that need data right after an Inertia visit (e.g. after login) should read `usePage().props`, not stores — stores re-sync in a layout effect after the first render.
 - Update `PROJECT_STATUS.md`, `IMPLEMENTATION_ROADMAP.md`, `TEST_RESULTS.md` when finishing a step.

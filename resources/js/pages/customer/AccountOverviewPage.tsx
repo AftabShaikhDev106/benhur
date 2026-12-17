@@ -1,14 +1,28 @@
 import { ArrowRight } from 'lucide-react';
 import { Link } from '@/lib/navigation';
 import { Badge } from '@/components/common/Badge';
-import { accountService } from '@/services/accountService';
 import { settingsService } from '@/services/settingsService';
 import { useAuthStore } from '@/stores/authStore';
 import { useCartStore } from '@/stores/cartStore';
 import { useWishlistStore } from '@/stores/wishlistStore';
+import type { Order, SavedAddress } from '@/types';
 import { formatDate, formatPrice } from '@/utils/format';
 
-export function AccountOverviewPage() {
+interface AccountOverviewPageProps {
+  recentOrders: Order[];
+  orderCount: number;
+  addressCount: number;
+  defaultAddress: SavedAddress | null;
+  preferredLanguage: string | null;
+}
+
+export function AccountOverviewPage({
+  recentOrders,
+  orderCount,
+  addressCount,
+  defaultAddress,
+  preferredLanguage,
+}: AccountOverviewPageProps) {
   const session = useAuthStore((s) => s.session);
   const wishlistCount = useWishlistStore((s) => s.productIds.length);
   const cartCount = useCartStore((s) => s.getItemCount());
@@ -16,11 +30,6 @@ export function AccountOverviewPage() {
 
   if (!session) return null;
 
-  const customer = accountService.getCustomerProfile(session.id, session.email);
-  const orders = accountService.getCustomerOrders(session.id, session.email);
-  const recentOrders = orders.slice(0, 3);
-  const addresses = accountService.getAddresses(session.id);
-  const defaultAddress = addresses.find((a) => a.isDefault) ?? addresses[0];
 
   return (
     <div className="space-y-10">
@@ -43,7 +52,7 @@ export function AccountOverviewPage() {
             <p className="font-sans text-[10px] uppercase tracking-editorial text-ink-500">
               Orders
             </p>
-            <p className="mt-1.5 font-serif text-3xl text-ink-950">{orders.length}</p>
+            <p className="mt-1.5 font-serif text-3xl text-ink-950">{orderCount}</p>
           </Link>
 
           <Link
@@ -73,7 +82,7 @@ export function AccountOverviewPage() {
             <p className="font-sans text-[10px] uppercase tracking-editorial text-ink-500">
               Addresses
             </p>
-            <p className="mt-1.5 font-serif text-3xl text-ink-950">{addresses.length}</p>
+            <p className="mt-1.5 font-serif text-3xl text-ink-950">{addressCount}</p>
           </Link>
         </div>
       </div>
@@ -136,7 +145,7 @@ export function AccountOverviewPage() {
                     {formatPrice(order.total, settings.currency)}
                   </span>
                   <Link
-                    to={`/account/orders/${order.id}`}
+                    to={`/account/orders/${order.orderNumber}`}
                     className="editorial-link"
                   >
                     View Order
@@ -166,16 +175,16 @@ export function AccountOverviewPage() {
                 <dt className="text-ink-500">Email</dt>
                 <dd className="text-ink-900">{session.email}</dd>
               </div>
-              {(customer?.phone || session.phone) && (
+              {session.phone && (
                 <div className="flex justify-between gap-2">
                   <dt className="text-ink-500">Phone</dt>
-                  <dd className="text-ink-900">{customer?.phone ?? session.phone}</dd>
+                  <dd className="text-ink-900">{session.phone}</dd>
                 </div>
               )}
-              {customer?.preferredLanguage && (
+              {preferredLanguage && (
                 <div className="flex justify-between gap-2">
                   <dt className="text-ink-500">Preferred Language</dt>
-                  <dd className="text-ink-900">{customer.preferredLanguage}</dd>
+                  <dd className="text-ink-900">{preferredLanguage}</dd>
                 </div>
               )}
             </dl>

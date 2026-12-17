@@ -1,5 +1,8 @@
 <?php
 
+use App\Http\Controllers\Account\AddressController;
+use App\Http\Controllers\Account\OrderController as AccountOrderController;
+use App\Http\Controllers\Account\OverviewController;
 use App\Http\Controllers\Account\ProfileController;
 use App\Http\Controllers\Admin\CollectionController as AdminCollectionController;
 use App\Http\Controllers\Admin\ImageUploadController;
@@ -86,12 +89,16 @@ Route::redirect('/account/register', '/register')->name('account.register');
 */
 
 Route::middleware('auth')->prefix('account')->name('account.')->group(function () {
-    Route::inertia('/', 'customer/AccountOverviewPage')->name('overview');
+    Route::get('/', OverviewController::class)->name('overview');
     Route::get('/profile', [ProfileController::class, 'edit'])->name('profile');
     Route::put('/profile', [ProfileController::class, 'update'])->name('profile.update');
-    Route::inertia('/orders', 'customer/AccountOrdersPage')->name('orders.index');
-    Route::inertia('/orders/{orderId}', 'customer/AccountOrderDetailPage')->name('orders.show');
-    Route::inertia('/addresses', 'customer/AccountAddressesPage')->name('addresses');
+    Route::get('/orders', [AccountOrderController::class, 'index'])->name('orders.index');
+    Route::get('/orders/{orderId}', [AccountOrderController::class, 'show'])->name('orders.show');
+    Route::get('/addresses', [AddressController::class, 'index'])->name('addresses');
+    Route::post('/addresses', [AddressController::class, 'store'])->name('addresses.store');
+    Route::put('/addresses/{address}', [AddressController::class, 'update'])->whereNumber('address')->name('addresses.update');
+    Route::delete('/addresses/{address}', [AddressController::class, 'destroy'])->whereNumber('address')->name('addresses.destroy');
+    Route::patch('/addresses/{address}/default', [AddressController::class, 'makeDefault'])->whereNumber('address')->name('addresses.default');
 });
 
 /*

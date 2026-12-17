@@ -1,6 +1,6 @@
 # PROJECT STATUS — MAISON BENHUR
 
-_Last updated: 2026-12-17 (session 1)_
+_Last updated: 2026-12-18 (session 2 — scheduled run on `claude/amazing-thompson-ztirde`)_
 
 ## Current state (summary)
 
@@ -11,6 +11,30 @@ _Last updated: 2026-12-17 (session 1)_
 | Frontend | Original React UI preserved, moved to `resources/js` (git history kept via `git mv`) |
 | Business data | See per-step status in `IMPLEMENTATION_ROADMAP.md` |
 | Tests | PHPUnit feature tests on PostgreSQL + Playwright smoke script (see `TEST_RESULTS.md`) |
+
+## Branches
+
+- `claude/amazing-thompson-ztirde` — **active development branch** for the scheduled routine. Fast-forwarded (no rewrite) onto `claude/youthful-lamport-md30nz@f44e3e2` on 2026-12-18 with owner authorisation, then continued.
+- `claude/youthful-lamport-md30nz` — session 1 work (steps 1–5); left untouched as a checkpoint. Treat as frozen.
+- `main` — initial commit only. Nothing merged yet (owner decision).
+
+## Session 2 (2026-12-18) — what changed
+
+1. **Baseline verified on the inherited branch:** 61/61 feature tests, production build, Playwright smoke (home, catalogue → PDP, admin guard) with 0 console errors. Two fresh-clone defects found and fixed: `tests/Unit` was an empty directory not tracked by git (`php artisan test` aborted), and feature tests required a prior `npm run build` (Vite manifest) — now `withoutVite()`.
+2. **Step 6 — server bag & wishlist:** PostgreSQL rows owned by a user or a guest token; merged on login/registration; live prices/stock/availability in the shared `cart` prop; one-time import of Phase 1 localStorage bags/wishlists; daily prune of abandoned guest rows. A session-storage design was tried first and dropped after Playwright reproduced lost bag lines under concurrent requests (TD-020).
+3. **Step 7 — checkout:** `/checkout` (sign-in required) → `PlaceOrder` transaction with row locks, live re-pricing, changed-total refusal, stock decrement, line snapshots; `/checkout/confirmation/{orderNumber}`. Orders are **Pending / unpaid**; no payment is taken (provider not chosen). The fake 8 % tax line is removed everywhere.
+4. **Step 9 — customer account on DB data:** overview, order history, order detail (by order number, scoped to the account), and a server address book (add/edit/remove/default, one-default invariant).
+5. **Browser tests committed** in `tests/browser/` (`checkout.cjs`, `account.cjs`, `admin.cjs`).
+
+## Known gaps / risks (current)
+
+- **Admin dashboard still reads Phase 1 mock orders/customers** (`orderService`, `customerService` in `resources/js/services`). Orders placed at checkout are in PostgreSQL but **not visible in the admin yet** → step 10 is the next priority.
+- **Unpaid orders hold stock indefinitely** until the owner decides the unpaid-order process / expiry (roadmap decision 7).
+- No order confirmation email yet (step 11).
+- Imported Phase 1 customers have no password and there is no password-reset flow yet (step 11).
+- The concurrency test for the last unit runs the two checkouts sequentially against the locked path; true parallel load has not been exercised.
+- `npm audit`: `zod <4.6.6` high advisory still open (upgrade to v4 needs form-schema review).
+- Orphaned image uploads are not garbage-collected (TD-018).
 
 ## Initial audit (2026-12-17)
 

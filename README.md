@@ -31,6 +31,7 @@ php artisan migrate --seed
 npm run build                   # or `npm run dev` for HMR
 php artisan serve               # http://127.0.0.1:8000
 php artisan test                # PHPUnit (uses PostgreSQL database `benhur_test`)
+node tests/browser/checkout.cjs # Playwright browser flows (needs a running server + seeded DB)
 ```
 
 ## Milestone Progress

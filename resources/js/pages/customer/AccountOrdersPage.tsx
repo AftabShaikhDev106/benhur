@@ -2,10 +2,9 @@ import { ArrowRight, Package } from 'lucide-react';
 import { Link } from '@/lib/navigation';
 import { Badge } from '@/components/common/Badge';
 import { Button } from '@/components/common/Button';
-import { accountService } from '@/services/accountService';
 import { settingsService } from '@/services/settingsService';
 import { useAuthStore } from '@/stores/authStore';
-import type { OrderStatus } from '@/types';
+import type { Order, OrderStatus } from '@/types';
 import { formatDate, formatPrice } from '@/utils/format';
 
 function getStatusBadgeVariant(status: OrderStatus): 'emerald' | 'burgundy' | 'gold' | 'neutral' {
@@ -22,13 +21,11 @@ function getStatusBadgeVariant(status: OrderStatus): 'emerald' | 'burgundy' | 'g
   }
 }
 
-export function AccountOrdersPage() {
+export function AccountOrdersPage({ orders }: { orders: Order[] }) {
   const session = useAuthStore((s) => s.session);
   const settings = settingsService.get();
 
   if (!session) return null;
-
-  const orders = accountService.getCustomerOrders(session.id, session.email);
 
   return (
     <div className="border border-sand-200 bg-ivory-100 p-7 sm:p-10">
@@ -36,7 +33,7 @@ export function AccountOrdersPage() {
         <p className="editorial-eyebrow">Client Dossier</p>
         <h2 className="mt-1 font-serif text-3xl text-ink-950">Order History</h2>
         <p className="mt-2 font-sans text-xs text-ink-500">
-          Review orders associated with your Maison Benhur demonstration profile.
+          Review every order recorded under your Maison Benhur account.
         </p>
       </div>
 
@@ -90,7 +87,7 @@ export function AccountOrdersPage() {
                         {formatPrice(order.total, settings.currency)}
                       </span>
                     </div>
-                    <Link to={`/account/orders/${order.id}`}>
+                    <Link to={`/account/orders/${order.orderNumber}`}>
                       <Button variant="outline" size="sm">
                         View Order
                         <ArrowRight className="h-3.5 w-3.5" />

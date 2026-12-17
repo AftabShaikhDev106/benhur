@@ -7,13 +7,13 @@ Tick only with evidence (test name, command output or screenshot noted in `TEST_
 - [x] Laravel session authentication (customer) works; simulated auth removed (`AuthenticationTest`, Playwright `auth.cjs`)
 - [x] Admin authorisation enforced server-side (`admin` middleware; 403 for customers), with tests — policies to be added with admin write endpoints
 - [ ] Business data persisted in PostgreSQL (catalogue, customers, orders, CMS, settings)
-- [~] Products, prices and inventory are server-authoritative — catalogue, variant prices and stock served from PostgreSQL and edited only via validated admin endpoints (`CatalogueTest`); checkout-side enforcement pending (step 7)
-- [ ] Cart and wishlist persisted server-side
-- [ ] Checkout creates orders transactionally with concurrency-safe stock decrements and price snapshots
+- [x] Products, prices and inventory are server-authoritative — catalogue, variant prices and stock served from PostgreSQL and edited only via validated admin endpoints (`CatalogueTest`); bag and checkout price from live variant rows and ignore client prices (`CartTest`, `CheckoutTest`)
+- [x] Cart and wishlist persisted server-side (guest token + account, merged on sign-in) — `CartTest`, Playwright `tests/browser/checkout.cjs`
+- [x] Checkout creates orders transactionally with concurrency-safe stock decrements and price snapshots — `CheckoutTest` (row locks, changed-total refusal, double-submit, last-unit), Playwright `checkout.cjs`. Payment pending (step 8)
 - [ ] Payment integration (sandbox) with verified webhooks — blocked on provider choice
 - [ ] Shipping integration — blocked on provider choice
 - [ ] GST/tax rules confirmed and implemented — blocked on business confirmation
-- [ ] Customer account workflows (profile, addresses, orders) on DB data
+- [x] Customer account workflows (profile, addresses, orders) on DB data — `AccountTest`, `AuthenticationTest`, Playwright `tests/browser/account.cjs`
 - [~] Admin workflows: products, collections and image uploads done (`CatalogueTest`, Playwright `catalogue.cjs`); remaining on DB data: orders, customers, inventory, homepage, settings) on DB data
 - [x] Data migration from Phase 1 dataset tested and repeatable (`LegacyImportTest`; cart/wishlist dumps pending)
 - [ ] Automated feature tests + browser tests pass
