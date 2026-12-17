@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
 import { Heart, LogOut, MapPin, Package, User, LayoutGrid } from 'lucide-react';
-import { Link, NavLink, useNavigate } from '@/lib/navigation';
+import { Link, NavLink } from '@/lib/navigation';
 import { Badge } from '@/components/common/Badge';
 import { useAuthStore } from '@/stores/authStore';
 
@@ -14,11 +14,10 @@ const ACCOUNT_NAV_ITEMS = [
 export function AccountLayout({ children }: { children?: ReactNode }) {
   const session = useAuthStore((s) => s.session);
   const logout = useAuthStore((s) => s.logout);
-  const navigate = useNavigate();
 
+  // Laravel ends the session and redirects (POST /logout).
   const handleSignOut = () => {
     logout();
-    navigate('/account/login', { replace: true });
   };
 
   return (
@@ -30,7 +29,6 @@ export function AccountLayout({ children }: { children?: ReactNode }) {
             <div className="flex flex-wrap items-center gap-3">
               <p className="editorial-eyebrow">Private Client Salon</p>
               <Badge variant="gold">{session?.tier ?? 'Private Client'}</Badge>
-              <Badge variant="neutral">Phase 1 Demo Session</Badge>
             </div>
             <h1 className="mt-3 font-serif text-4xl font-normal text-ink-950 sm:text-5xl">
               {session ? `${session.firstName} ${session.lastName}` : 'Client Account'}

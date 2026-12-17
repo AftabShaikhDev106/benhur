@@ -5,7 +5,8 @@ import { createRoot } from 'react-dom/client';
 import { AccountLayout } from '@/components/customer/AccountLayout';
 import { AdminLayout } from '@/layouts/AdminLayout/AdminLayout';
 import { StorefrontLayout } from '@/layouts/StorefrontLayout/StorefrontLayout';
-import { RequireAdminAuth, RequireCustomerAuth } from '@/lib/ClientGuards';
+import { hydrateFromInitialPage, ServerStateSync } from '@/lib/ServerStateSync';
+import type { SharedProps } from '@/types/inertia';
 
 type PageModule = Record<string, unknown>;
 type PageComponent = ComponentType<Record<string, unknown>> & {
@@ -18,24 +19,26 @@ const pages = import.meta.glob<PageModule>('./pages/**/*.tsx');
  * Persistent layouts are chosen by page namespace so that chrome (header, cart
  * drawer, admin sidebar) survives Inertia visits, as it did under React Router.
  */
+// Access control is enforced by Laravel middleware (`auth`, `admin`); layouts only render.
 function layoutFor(name: string): ((page: ReactNode) => ReactNode) | undefined {
+  const withSync = (node: ReactNode) => (
+    <>
+      <ServerStateSync />
+      {node}
+    </>
+  );
   if (name.startsWith('admin/')) {
-    return (page) => (
-      <RequireAdminAuth>
-        <AdminLayout>{page}</AdminLayout>
-      </RequireAdminAuth>
-    );
+    return (page) => withSync(<AdminLayout>{page}</AdminLayout>);
   }
   if (name.startsWith('customer/')) {
-    return (page) => (
-      <StorefrontLayout>
-        <RequireCustomerAuth>
+    return (page) =>
+      withSync(
+        <StorefrontLayout>
           <AccountLayout>{page}</AccountLayout>
-        </RequireCustomerAuth>
-      </StorefrontLayout>
-    );
+        </StorefrontLayout>,
+      );
   }
-  return (page) => <StorefrontLayout>{page}</StorefrontLayout>;
+  return (page) => withSync(<StorefrontLayout>{page}</StorefrontLayout>);
 }
 
 createInertiaApp({
@@ -55,6 +58,7 @@ createInertiaApp({
     return component;
   },
   setup({ el, App, props }) {
+    hydrateFromInitialPage(props.initialPage.props as unknown as SharedProps);
     createRoot(el).render(
       <StrictMode>
         <App {...props} />

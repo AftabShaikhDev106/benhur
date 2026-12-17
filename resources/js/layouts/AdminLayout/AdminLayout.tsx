@@ -15,7 +15,7 @@ import {
   type LucideIcon,
 } from 'lucide-react';
 import { useState } from 'react';
-import { Link, NavLink, useNavigate } from '@/lib/navigation';
+import { Link, NavLink } from '@/lib/navigation';
 import { BrandMark } from '@/components/common/BrandMark';
 import { useAuthStore } from '@/stores/authStore';
 
@@ -109,11 +109,9 @@ export function AdminLayout({ children }: { children?: ReactNode }) {
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const session = useAuthStore((s) => s.session);
   const logout = useAuthStore((s) => s.logout);
-  const navigate = useNavigate();
 
   const handleLogout = () => {
     logout();
-    navigate('/login?mode=admin');
   };
 
   return (
@@ -208,7 +206,7 @@ export function AdminLayout({ children }: { children?: ReactNode }) {
               <Menu className="h-5 w-5" />
             </button>
             <span className="truncate font-sans text-[11px] uppercase tracking-editorial text-ink-500">
-              <span className="hidden sm:inline">Demo Atelier Admin · Local Persistence</span>
+              <span className="hidden sm:inline">Maison Atelier Console</span>
               <span className="sm:hidden">Atelier Admin</span>
             </span>
           </div>
@@ -225,7 +223,7 @@ export function AdminLayout({ children }: { children?: ReactNode }) {
               <p className="font-sans text-xs font-medium text-ink-950">
                 {session ? `${session.firstName} ${session.lastName}` : 'Atelier Admin'}
               </p>
-              <p className="font-sans text-[10px] text-gold-600">Simulated Admin Session</p>
+              <p className="font-sans text-[10px] text-gold-600">{session?.email ?? "Atelier Admin"}</p>
             </div>
           </div>
         </header>

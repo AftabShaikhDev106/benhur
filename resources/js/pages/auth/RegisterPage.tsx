@@ -2,13 +2,13 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { Eye, EyeOff } from 'lucide-react';
 import { useState } from 'react';
 import { useForm } from 'react-hook-form';
-import { Link, useNavigate } from '@/lib/navigation';
+import { router } from '@inertiajs/react';
+import { Link } from '@/lib/navigation';
 import { z } from 'zod';
-import { Badge } from '@/components/common/Badge';
 import { Button } from '@/components/common/Button';
 import { EditorialHeading } from '@/components/common/EditorialHeading';
 import { Input } from '@/components/common/Input';
-import { useAuthStore } from '@/stores/authStore';
+import { applyServerErrors } from '@/lib/forms';
 
 const registerSchema = z
   .object({
@@ -19,10 +19,10 @@ const registerSchema = z
       .string()
       .trim()
       .regex(/^[+()\-\s0-9]{7,20}$/, 'Please provide a valid phone number.'),
-    password: z.string().min(6, 'Password must be at least 6 characters.'),
-    confirmPassword: z.string().min(6, 'Please confirm your password.'),
+    password: z.string().min(8, 'Password must be at least 8 characters.'),
+    confirmPassword: z.string().min(8, 'Please confirm your password.'),
     acceptTerms: z.boolean().refine((val) => val === true, {
-      message: 'Please acknowledge the Phase 1 demo terms to continue.',
+      message: 'Please accept the terms of sale and privacy policy to continue.',
     }),
   })
   .refine((data) => data.password === data.confirmPassword, {
@@ -33,13 +33,14 @@ const registerSchema = z
 type RegisterFormValues = z.infer<typeof registerSchema>;
 
 export function RegisterPage() {
-  const navigate = useNavigate();
-  const registerCustomer = useAuthStore((s) => s.registerCustomer);
   const [showPassword, setShowPassword] = useState(false);
+  const [submitting, setSubmitting] = useState(false);
+  const [formError, setFormError] = useState<string | null>(null);
 
   const {
     register,
     handleSubmit,
+    setError,
     formState: { errors },
   } = useForm<RegisterFormValues>({
     resolver: zodResolver(registerSchema),
@@ -49,31 +50,43 @@ export function RegisterPage() {
   });
 
   const onSubmit = (values: RegisterFormValues) => {
-    const result = registerCustomer({
-      firstName: values.firstName,
-      lastName: values.lastName,
-      email: values.email,
-      phone: values.phone,
-      password: values.password,
-    });
-    if (result.success) {
-      navigate('/account', { replace: true });
-    }
+    setFormError(null);
+    router.post(
+      '/register',
+      {
+        firstName: values.firstName,
+        lastName: values.lastName,
+        email: values.email,
+        phone: values.phone,
+        password: values.password,
+        password_confirmation: values.confirmPassword,
+        acceptTerms: values.acceptTerms,
+      },
+      {
+        onStart: () => setSubmitting(true),
+        onFinish: () => setSubmitting(false),
+        onError: (serverErrors) => {
+          const rest = applyServerErrors(
+            { ...serverErrors, ...(serverErrors.password_confirmation ? { confirmPassword: serverErrors.password_confirmation } : {}) },
+            setError,
+            ['firstName', 'lastName', 'email', 'phone', 'password', 'confirmPassword', 'acceptTerms'],
+          );
+          setFormError(rest.filter((m) => m !== serverErrors.password_confirmation)[0] ?? null);
+        },
+      },
+    );
   };
 
   return (
     <section className="py-16 lg:py-24">
       <div className="editorial-container">
         <div className="mx-auto max-w-lg border border-sand-200 bg-ivory-50 p-8 sm:p-12">
-          <div className="mb-4 flex justify-center">
-            <Badge variant="gold">Phase 1 Frontend Demo</Badge>
-          </div>
 
           <EditorialHeading
             align="center"
             eyebrow="Private Client Registry"
-            title="Create Demo Profile"
-            description="Creates a simulated local client profile for exploring account pages. Passwords are validated in-memory only and are never saved or sent to any server."
+            title="Create Your Profile"
+            description="Create a private client account to track orders, save addresses and keep your wishlist across devices."
           />
 
           <form onSubmit={handleSubmit(onSubmit)} className="mt-8 space-y-5" noValidate>
@@ -161,7 +174,7 @@ export function RegisterPage() {
                   {...register('acceptTerms')}
                 />
                 <span>
-                  I understand this is a simulated Phase 1 frontend demonstration and does not create a real authenticated account or store passwords.
+                  I accept the Maison Benhur terms of sale and privacy policy.
                 </span>
               </label>
               {errors.acceptTerms && (
@@ -171,15 +184,24 @@ export function RegisterPage() {
               )}
             </div>
 
-            <Button type="submit" variant="primary" fullWidth size="lg">
-              Create Simulated Profile
+            {formError && (
+              <div
+                role="alert"
+                className="border border-maison-burgundy/30 bg-maison-burgundy/10 px-4 py-2.5 font-sans text-xs text-maison-burgundy"
+              >
+                {formError}
+              </div>
+            )}
+
+            <Button type="submit" variant="primary" fullWidth size="lg" disabled={submitting}>
+              {submitting ? 'Creating Profile…' : 'Create Profile'}
             </Button>
           </form>
 
           <p className="mt-8 text-center font-sans text-xs text-ink-500">
-            Already have a demo profile?{' '}
+            Already have an account?{' '}
             <Link
-              to="/account/login"
+              to="/login"
               className="text-ink-950 underline underline-offset-4 hover:text-gold-600"
             >
               Sign In

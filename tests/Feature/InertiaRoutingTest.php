@@ -8,6 +8,8 @@ use Tests\TestCase;
 
 class InertiaRoutingTest extends TestCase
 {
+    use \Illuminate\Foundation\Testing\RefreshDatabase;
+
     public static function storefrontPages(): array
     {
         return [
@@ -43,7 +45,12 @@ class InertiaRoutingTest extends TestCase
     {
         $this->get('/account/login')->assertRedirect('/login');
         $this->get('/account/register')->assertRedirect('/register');
-        $this->get('/admin/dashboard')->assertRedirect('/admin');
+    }
+
+    public function test_admin_dashboard_alias_redirects_for_admins(): void
+    {
+        $admin = \App\Models\User::factory()->admin()->create();
+        $this->actingAs($admin)->get('/admin/dashboard')->assertRedirect('/admin');
     }
 
     public function test_unknown_urls_fall_back_to_home(): void

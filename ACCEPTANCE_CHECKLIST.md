@@ -4,8 +4,8 @@ Tick only with evidence (test name, command output or screenshot noted in `TEST_
 
 - [x] Runs as an integrated Laravel + React + Inertia application
 - [x] Approved design and storefront functionality preserved after the routing migration (Playwright smoke + screenshots)
-- [ ] Laravel session authentication (customer) works; simulated auth removed
-- [ ] Admin authorisation enforced server-side (middleware + policies), with tests
+- [x] Laravel session authentication (customer) works; simulated auth removed (`AuthenticationTest`, Playwright `auth.cjs`)
+- [x] Admin authorisation enforced server-side (`admin` middleware; 403 for customers), with tests — policies to be added with admin write endpoints
 - [ ] Business data persisted in PostgreSQL (catalogue, customers, orders, CMS, settings)
 - [ ] Products, prices and inventory are server-authoritative
 - [ ] Cart and wishlist persisted server-side

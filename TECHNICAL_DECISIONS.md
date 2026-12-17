@@ -37,3 +37,12 @@ Every imported table has a nullable unique `legacy_id` holding the Phase 1 strin
 
 ## TD-012 Users: single table with a non-fillable `role`
 Customers and admins share `users`; `role` (`customer`/`admin`) and `tier` are excluded from mass assignment. Imported Phase 1 customers have no password (nullable) and must set one via password reset. Development credentials are seeded only in `local`/`testing`.
+
+## TD-013 Session authentication without a starter kit
+Hand-written controllers (`Auth\AuthenticatedSessionController`, `Auth\RegisteredUserController`) over Laravel's `web` session guard — no Breeze/Fortify/Sanctum, keeping the existing React login/register pages. Login accepts **email or phone** (phone compared on digits via `regexp_replace`; an ambiguous phone never authenticates), is rate-limited (5 attempts/min per identifier+IP), regenerates the session, and lets Laravel choose the destination: admins return only to intended `/admin` URLs, customers only to non-admin URLs. The `admin` middleware (`EnsureUserIsAdmin`) redirects guests to `/login?mode=admin` and returns 403 for customers. Sanctum is not installed; it will only be added if a mobile/external API needs token auth.
+
+## TD-014 Server state reaches existing components via store hydration
+`auth.user` (a `UserSession`-shaped array, no secrets) and `flash` are shared props. `<ServerStateSync />` (rendered inside every persistent layout) copies shared props into the Zustand stores the existing components already read, and `hydrateFromInitialPage` does the same synchronously before first render. Stores expose actions that call Laravel (`logout` → `POST /logout`). Server validation errors are mapped onto React Hook Form fields with `applyServerErrors`, so Zod remains the instant client check and Laravel the authority.
+
+## TD-015 Local-only demo accounts
+The Phase 1 "Demo Customer / Demo Admin" buttons are kept only when `APP_ENV=local`; they submit the seeded development credentials through the real login endpoint. In any other environment `demoAccounts` is `null` (tested).

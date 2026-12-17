@@ -1,4 +1,5 @@
 import { zodResolver } from '@hookform/resolvers/zod';
+import { router } from '@inertiajs/react';
 import { Check } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { useForm } from 'react-hook-form';
@@ -6,8 +7,7 @@ import { z } from 'zod';
 import { Button } from '@/components/common/Button';
 import { Input } from '@/components/common/Input';
 import { Select } from '@/components/common/Select';
-import { accountService } from '@/services/accountService';
-import { useAuthStore } from '@/stores/authStore';
+import { applyServerErrors } from '@/lib/forms';
 
 const profileSchema = z.object({
   firstName: z.string().trim().min(2, 'First name must be at least 2 characters.'),
@@ -33,66 +33,53 @@ const profileSchema = z.object({
 
 type ProfileFormValues = z.infer<typeof profileSchema>;
 
-export function AccountProfilePage() {
-  const session = useAuthStore((s) => s.session);
-  const updateSessionProfile = useAuthStore((s) => s.updateProfile);
+interface AccountProfilePageProps {
+  profile: ProfileFormValues;
+}
 
+export function AccountProfilePage({ profile }: AccountProfilePageProps) {
   const [savedFeedback, setSavedFeedback] = useState(false);
   const [saveError, setSaveError] = useState<string | null>(null);
 
-  const customer = session
-    ? accountService.getCustomerProfile(session.id, session.email)
-    : undefined;
-
-  const getDefaults = (): ProfileFormValues => ({
-    firstName: customer?.firstName ?? session?.firstName ?? '',
-    lastName: customer?.lastName ?? session?.lastName ?? '',
-    email: customer?.email ?? session?.email ?? '',
-    phone: customer?.phone ?? session?.phone ?? '',
-    dateOfBirth: customer?.dateOfBirth ?? '',
-    preferredLanguage: customer?.preferredLanguage ?? 'English',
-  });
+  const getDefaults = (): ProfileFormValues => ({ ...profile });
 
   const {
     register,
     handleSubmit,
     reset,
-    formState: { errors, isDirty },
+    setError,
+    formState: { errors, isDirty, isSubmitting },
   } = useForm<ProfileFormValues>({
     resolver: zodResolver(profileSchema),
     defaultValues: getDefaults(),
   });
 
+  // Re-sync the form whenever the server returns a fresh profile (after save).
   useEffect(() => {
     reset(getDefaults());
-  }, [session?.id]);
+  }, [profile]);
 
-  if (!session) return null;
-
-  const onSubmit = (values: ProfileFormValues) => {
-    setSaveError(null);
-    setSavedFeedback(false);
-    try {
-      accountService.updateCustomerProfile(session.id, {
-        firstName: values.firstName,
-        lastName: values.lastName,
-        email: values.email,
-        phone: values.phone || undefined,
-        dateOfBirth: values.dateOfBirth || undefined,
-        preferredLanguage: values.preferredLanguage,
+  const onSubmit = (values: ProfileFormValues) =>
+    new Promise<void>((resolve) => {
+      setSaveError(null);
+      setSavedFeedback(false);
+      router.put('/account/profile', values, {
+        preserveScroll: true,
+        onSuccess: () => setSavedFeedback(true),
+        onError: (serverErrors) => {
+          const rest = applyServerErrors(serverErrors, setError, [
+            'firstName',
+            'lastName',
+            'email',
+            'phone',
+            'dateOfBirth',
+            'preferredLanguage',
+          ]);
+          if (rest.length > 0) setSaveError(rest[0]);
+        },
+        onFinish: () => resolve(),
       });
-      updateSessionProfile({
-        firstName: values.firstName,
-        lastName: values.lastName,
-        email: values.email,
-        phone: values.phone || undefined,
-      });
-      reset(values);
-      setSavedFeedback(true);
-    } catch {
-      setSaveError('Unable to save profile updates locally.');
-    }
-  };
+    });
 
   const handleCancelReset = () => {
     setSavedFeedback(false);
@@ -106,7 +93,7 @@ export function AccountProfilePage() {
         <p className="editorial-eyebrow">Identity & Preferences</p>
         <h2 className="mt-1 font-serif text-3xl text-ink-950">Personal Profile</h2>
         <p className="mt-2 font-sans text-xs text-ink-500">
-          Updates are saved locally in your browser for this Phase 1 prototype.
+          Your details are kept securely with your Maison Benhur account.
         </p>
       </div>
 
@@ -172,7 +159,7 @@ export function AccountProfilePage() {
         )}
 
         <div className="flex flex-wrap items-center gap-3 border-t border-sand-200 pt-6">
-          <Button type="submit" variant="primary" size="lg">
+          <Button type="submit" variant="primary" size="lg" disabled={isSubmitting}>
             Save Changes
           </Button>
           <Button

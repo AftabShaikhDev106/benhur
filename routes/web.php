@@ -1,5 +1,8 @@
 <?php
 
+use App\Http\Controllers\Account\ProfileController;
+use App\Http\Controllers\Auth\AuthenticatedSessionController;
+use App\Http\Controllers\Auth\RegisteredUserController;
 use Illuminate\Support\Facades\Route;
 use Inertia\Inertia;
 
@@ -26,8 +29,13 @@ Route::inertia('/wishlist', 'storefront/WishlistPage')->name('wishlist');
 |--------------------------------------------------------------------------
 */
 
-Route::inertia('/login', 'auth/LoginPage')->name('login');
-Route::inertia('/register', 'auth/RegisterPage')->name('register');
+Route::middleware('guest')->group(function () {
+    Route::get('/login', [AuthenticatedSessionController::class, 'create'])->name('login');
+    Route::post('/login', [AuthenticatedSessionController::class, 'store'])->name('login.store');
+    Route::get('/register', [RegisteredUserController::class, 'create'])->name('register');
+    Route::post('/register', [RegisteredUserController::class, 'store'])->name('register.store');
+});
+Route::post('/logout', [AuthenticatedSessionController::class, 'destroy'])->middleware('auth')->name('logout');
 Route::redirect('/account/login', '/login')->name('account.login');
 Route::redirect('/account/register', '/register')->name('account.register');
 
@@ -37,9 +45,10 @@ Route::redirect('/account/register', '/register')->name('account.register');
 |--------------------------------------------------------------------------
 */
 
-Route::prefix('account')->name('account.')->group(function () {
+Route::middleware('auth')->prefix('account')->name('account.')->group(function () {
     Route::inertia('/', 'customer/AccountOverviewPage')->name('overview');
-    Route::inertia('/profile', 'customer/AccountProfilePage')->name('profile');
+    Route::get('/profile', [ProfileController::class, 'edit'])->name('profile');
+    Route::put('/profile', [ProfileController::class, 'update'])->name('profile.update');
     Route::inertia('/orders', 'customer/AccountOrdersPage')->name('orders.index');
     Route::inertia('/orders/{orderId}', 'customer/AccountOrderDetailPage')->name('orders.show');
     Route::inertia('/addresses', 'customer/AccountAddressesPage')->name('addresses');
@@ -51,7 +60,7 @@ Route::prefix('account')->name('account.')->group(function () {
 |--------------------------------------------------------------------------
 */
 
-Route::prefix('admin')->name('admin.')->group(function () {
+Route::middleware('admin')->prefix('admin')->name('admin.')->group(function () {
     Route::inertia('/', 'admin/AdminDashboardPage')->name('dashboard');
     Route::redirect('/dashboard', '/admin');
 

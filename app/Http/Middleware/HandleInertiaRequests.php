@@ -37,6 +37,22 @@ class HandleInertiaRequests extends Middleware
     {
         return [
             ...parent::share($request),
+            'auth' => [
+                'user' => fn () => $request->user() ? [
+                    'id' => (string) $request->user()->id,
+                    'firstName' => $request->user()->first_name,
+                    'lastName' => $request->user()->last_name,
+                    'email' => $request->user()->email,
+                    'phone' => $request->user()->phone,
+                    'role' => $request->user()->role,
+                    'tier' => $request->user()->tier,
+                    'isAuthenticated' => true,
+                ] : null,
+            ],
+            'flash' => [
+                'success' => fn () => $request->session()->get('success'),
+                'error' => fn () => $request->session()->get('error'),
+            ],
             // Route parameters for the useParams() navigation helper.
             'routeParams' => function () use ($request): array {
                 $route = $request->route();

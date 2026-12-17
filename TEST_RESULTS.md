@@ -20,3 +20,12 @@
 | `php artisan test` | ✅ 19 tests, 140 assertions |
 | New tests (`LegacyImportTest`) | full import, idempotency, order snapshot + original timestamps, settings not clobbered, invalid records reported, variant-less product → Standard variant, Data-URL → storage (dedup, invalid rejected), raw localStorage dump via command incl. `--dry-run` |
 | Bug found & fixed | import backups written in the same second overwrote each other → microsecond file names |
+
+## 2026-12-17 — Step 4: session authentication & admin authorisation
+
+| Check | Result |
+| :--- | :--- |
+| `php artisan test` | ✅ 40 tests, 266 assertions |
+| `AuthenticationTest` (21 cases) | guest redirects (account → `/login`, admin → `/login?mode=admin`), customer 403 on admin, admin access, email login (case/space-insensitive), phone login (any format), ambiguous phone rejected, wrong password, password-less imported accounts blocked, rate limiting, intended-URL rules for admins/customers, registration ignores `role`/`tier`, validation, guest-only pages, logout, no secrets in shared props, demo accounts hidden outside local, profile view/update/validation |
+| Playwright `auth.cjs` (Chromium) | ✅ guest → login, wrong-password message, phone login returns to intended `/account/orders`, profile edit persists across reload, customer `/admin` → 403, sign-out, demo admin → `/admin`; no unexpected console errors |
+| Bugs found & fixed | in-memory `User` had `role = null` before refresh (added model attribute defaults); admin login honoured a stale storefront intended URL (intended URLs now filtered by area) |

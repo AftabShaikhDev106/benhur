@@ -35,6 +35,12 @@ class User extends Authenticatable
         ];
     }
 
+    /** Mirrors the database defaults so new in-memory models are consistent. */
+    protected $attributes = [
+        'role' => 'customer',
+        'tier' => 'Private Client',
+    ];
+
     public const ROLE_CUSTOMER = 'customer';
 
     public const ROLE_ADMIN = 'admin';

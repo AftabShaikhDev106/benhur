@@ -1,14 +1,14 @@
 import { zodResolver } from '@hookform/resolvers/zod';
 import { Eye, EyeOff, Lock, ShieldCheck } from 'lucide-react';
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { useForm } from 'react-hook-form';
-import { Link, useLocation, useNavigate, useSearchParams } from '@/lib/navigation';
+import { router } from '@inertiajs/react';
+import { Link, useSearchParams } from '@/lib/navigation';
 import { z } from 'zod';
-import { Badge } from '@/components/common/Badge';
 import { Button } from '@/components/common/Button';
 import { EditorialHeading } from '@/components/common/EditorialHeading';
 import { Input } from '@/components/common/Input';
-import { useAuthStore } from '@/stores/authStore';
+import { applyServerErrors } from '@/lib/forms';
 
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const PHONE_REGEX = /^[+()\-\s0-9]{7,20}$/;
@@ -21,89 +21,79 @@ const loginSchema = z.object({
       (val) => EMAIL_REGEX.test(val) || PHONE_REGEX.test(val),
       'Please enter a valid email address or phone number.',
     ),
-  password: z.string().min(4, 'Password must contain at least 4 characters.'),
+  password: z.string().min(1, 'Please enter your password.'),
   rememberMe: z.boolean().default(true),
 });
 
 type LoginFormValues = z.infer<typeof loginSchema>;
 
-export function LoginPage() {
-  const [searchParams] = useSearchParams();
-  const isAdminMode = searchParams.get('mode') === 'admin';
-  const navigate = useNavigate();
-  const location = useLocation();
-  const fromPath = (location.state as { from?: string } | null)?.from;
+interface DemoAccount {
+  identifier: string;
+  password: string;
+}
 
-  const { session, loginCustomer, loginDemoCustomer, loginDemoAdmin } = useAuthStore();
+interface LoginPageProps {
+  adminMode?: boolean;
+  /** Present only in the `local` environment (seeded development accounts). */
+  demoAccounts?: { customer: DemoAccount; admin: DemoAccount } | null;
+}
+
+export function LoginPage({ adminMode = false, demoAccounts = null }: LoginPageProps) {
+  const [searchParams] = useSearchParams();
+  const isAdminMode = adminMode || searchParams.get('mode') === 'admin';
+
   const [showPassword, setShowPassword] = useState(false);
   const [authError, setAuthError] = useState<string | null>(null);
-  const [authSuccess, setAuthSuccess] = useState<string | null>(null);
+  const [submitting, setSubmitting] = useState(false);
 
   const {
     register,
     handleSubmit,
+    setError,
     formState: { errors },
   } = useForm<LoginFormValues>({
     resolver: zodResolver(loginSchema),
     defaultValues: {
-      identifier: isAdminMode
-        ? 'atelier-admin@maisonbenhur.example'
-        : 'camille.laurent@example.com',
+      identifier: '',
       password: '',
       rememberMe: true,
     },
   });
 
-  useEffect(() => {
-    if (session?.isAuthenticated) {
-      if (session.role === 'admin') {
-        navigate(fromPath && fromPath.startsWith('/admin') ? fromPath : '/admin/dashboard', {
-          replace: true,
-        });
-      } else if (!isAdminMode) {
-        navigate(fromPath && !fromPath.startsWith('/admin') ? fromPath : '/account', {
-          replace: true,
-        });
-      }
-    }
-  }, [session, isAdminMode, fromPath, navigate]);
-
-  const onSubmit = (values: LoginFormValues) => {
+  // Laravel decides the destination (intended URL, account or atelier) after authenticating.
+  const submitCredentials = (identifier: string, password: string, remember: boolean) => {
     setAuthError(null);
-    setAuthSuccess(null);
-
-    if (isAdminMode) {
-      loginDemoAdmin();
-      setAuthSuccess('Simulated admin session activated.');
-      navigate('/admin/dashboard', { replace: true });
-      return;
-    }
-
-    const result = loginCustomer(values.identifier, values.password);
-    if (!result.success) {
-      setAuthError(result.error ?? 'Unable to initiate simulated client session.');
-      return;
-    }
-
-    setAuthSuccess('Simulated client session active.');
-    navigate(fromPath && !fromPath.startsWith('/admin') ? fromPath : '/account', {
-      replace: true,
-    });
+    router.post(
+      '/login',
+      { identifier, password, remember },
+      {
+        onStart: () => setSubmitting(true),
+        onFinish: () => setSubmitting(false),
+        onError: (serverErrors) => {
+          const rest = applyServerErrors(serverErrors, setError, ['identifier', 'password']);
+          if (rest.length > 0) setAuthError(rest[0]);
+        },
+      },
+    );
   };
+
+  const onSubmit = (values: LoginFormValues) =>
+    submitCredentials(values.identifier, values.password, values.rememberMe);
 
   return (
     <section className="py-16 lg:py-24">
       <div className="editorial-container">
         <div className="mx-auto max-w-lg border border-sand-200 bg-ivory-50 p-8 sm:p-12">
-          <div className="mb-4 flex justify-center">
-            <Badge variant="gold">Phase 1 Demo Authentication</Badge>
-          </div>
 
           <EditorialHeading
             align="center"
             eyebrow={isAdminMode ? 'Maison Atelier Console' : 'Private Client Salon'}
-            title={isAdminMode ? 'Admin Demonstration Access' : 'Sign In to Your Account'}
-            description="Frontend demonstration only: no real password verification, JWT, or server session is used. Passwords entered here are never stored."
+            title={isAdminMode ? 'Atelier Console Access' : 'Sign In to Your Account'}
+            description={
+              isAdminMode
+                ? 'Restricted to Maison Benhur atelier staff.'
+                : 'Access your orders, saved addresses and private client services.'
+            }
           />
 
           <form onSubmit={handleSubmit(onSubmit)} className="mt-8 space-y-5" noValidate>
@@ -120,13 +110,14 @@ export function LoginPage() {
                 htmlFor="login-password"
                 className="mb-1.5 block font-sans text-[11px] font-medium uppercase tracking-editorial text-ink-700"
               >
-                Password (Demo Only)
+                Password
               </label>
               <div className="relative">
                 <input
                   id="login-password"
                   type={showPassword ? 'text' : 'password'}
-                  placeholder="Enter any 4+ characters"
+                  placeholder="Your password"
+                  autoComplete="current-password"
                   className={`w-full border bg-ivory-50 px-3.5 py-2.5 pr-11 font-sans text-sm text-ink-950 placeholder:text-ink-400 focus:border-ink-950 focus:outline-none transition-colors ${
                     errors.password ? 'border-maison-burgundy' : 'border-sand-200'
                   }`}
@@ -159,9 +150,8 @@ export function LoginPage() {
                   className="h-4 w-4 accent-ink-950"
                   {...register('rememberMe')}
                 />
-                <span>Remember demo preference</span>
+                <span>Keep me signed in</span>
               </label>
-              <span className="font-sans text-[11px] text-ink-400">Local Browser Mode</span>
             </div>
 
             {authError && (
@@ -170,55 +160,51 @@ export function LoginPage() {
               </div>
             )}
 
-            {authSuccess && (
-              <div className="border border-maison-emerald/30 bg-maison-emerald/10 px-4 py-2.5 font-sans text-xs text-maison-emerald">
-                {authSuccess}
-              </div>
-            )}
-
-            <Button type="submit" variant="primary" fullWidth size="lg">
+            <Button type="submit" variant="primary" fullWidth size="lg" disabled={submitting}>
               <Lock className="h-3.5 w-3.5" />
-              {isAdminMode ? 'Enter Atelier Console' : 'Sign In (Demo)'}
+              {submitting ? 'Signing In…' : isAdminMode ? 'Enter Atelier Console' : 'Sign In'}
             </Button>
           </form>
 
-          {/* One-click simulation actions */}
-          <div className="mt-8 border-t border-sand-200 pt-6">
-            <p className="mb-3 text-center font-sans text-[10px] uppercase tracking-editorial text-ink-500">
-              Instant Demo Profiles
-            </p>
-            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-              <Button
-                type="button"
-                variant="outline"
-                onClick={() => {
-                  loginDemoCustomer();
-                  navigate('/account', { replace: true });
-                }}
-              >
-                Demo Customer
-              </Button>
-              <Button
-                type="button"
-                variant="gold"
-                onClick={() => {
-                  loginDemoAdmin();
-                  navigate('/admin/dashboard', { replace: true });
-                }}
-              >
-                <ShieldCheck className="h-3.5 w-3.5" />
-                Demo Admin
-              </Button>
+          {/* One-click development accounts (local environment only) */}
+          {demoAccounts && (
+            <div className="mt-8 border-t border-sand-200 pt-6">
+              <p className="mb-3 text-center font-sans text-[10px] uppercase tracking-editorial text-ink-500">
+                Local Development Accounts
+              </p>
+              <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                <Button
+                  type="button"
+                  variant="outline"
+                  disabled={submitting}
+                  onClick={() =>
+                    submitCredentials(demoAccounts.customer.identifier, demoAccounts.customer.password, false)
+                  }
+                >
+                  Demo Customer
+                </Button>
+                <Button
+                  type="button"
+                  variant="gold"
+                  disabled={submitting}
+                  onClick={() =>
+                    submitCredentials(demoAccounts.admin.identifier, demoAccounts.admin.password, false)
+                  }
+                >
+                  <ShieldCheck className="h-3.5 w-3.5" />
+                  Demo Admin
+                </Button>
+              </div>
             </div>
-          </div>
+          )}
 
           <p className="mt-8 text-center font-sans text-xs text-ink-500">
             New to Maison Benhur?{' '}
             <Link
-              to="/account/register"
+              to="/register"
               className="text-ink-950 underline underline-offset-4 hover:text-gold-600"
             >
-              Create a Demo Client Profile
+              Create an Account
             </Link>
           </p>
         </div>
