@@ -1,12 +1,19 @@
+import { router } from '@inertiajs/react';
 import { create } from 'zustand';
-import { productService } from '@/services/productService';
-import { settingsService } from '@/services/settingsService';
-import type { CartItem, Product, ProductVariant } from '@/types';
-import { readFromStorage, STORAGE_KEYS, writeToStorage } from '@/utils/storage';
+import type { CartSummary, Product, ProductVariant, ServerCartItem } from '@/types';
 
+/**
+ * Client mirror of the server bag (shared `cart` prop, hydrated by
+ * <ServerStateSync />). Laravel owns prices, stock and totals; actions send
+ * only a variant id and a quantity. Quantity edits are applied optimistically
+ * so rapid +/- clicks feel instant, then replaced by the server's answer.
+ */
 interface CartState {
-  items: CartItem[];
+  items: ServerCartItem[];
+  summary: CartSummary;
   isDrawerOpen: boolean;
+  isSyncing: boolean;
+  setSummary: (summary: CartSummary) => void;
   openDrawer: () => void;
   closeDrawer: () => void;
   addItem: (product: Product, variant?: ProductVariant, quantity?: number) => void;
@@ -20,124 +27,77 @@ interface CartState {
   getItemCount: () => number;
 }
 
-function resolveAvailableStock(productId: string, variantId: string): number {
-  const product = productService.getById(productId);
-  if (!product || product.status !== 'published') return 0;
-  if (product.variants.length > 0) {
-    const matched = product.variants.find((v) => v.id === variantId);
-    return matched ? matched.stock : 0;
-  }
-  return product.stockQuantity;
-}
+const EMPTY: CartSummary = {
+  items: [],
+  itemCount: 0,
+  subtotal: 0,
+  shippingFee: 0,
+  tax: 0,
+  total: 0,
+  hasUnavailableItems: false,
+};
 
-export const useCartStore = create<CartState>((set, get) => ({
-  items: readFromStorage<CartItem[]>(STORAGE_KEYS.CART, []),
-  isDrawerOpen: false,
+const visit = { preserveScroll: true, preserveState: true } as const;
 
-  openDrawer: () => set({ isDrawerOpen: true }),
-  closeDrawer: () => set({ isDrawerOpen: false }),
+export const useCartStore = create<CartState>((set, get) => {
+  const track = {
+    onStart: () => set({ isSyncing: true }),
+    onFinish: () => set({ isSyncing: false }),
+  };
 
-  addItem: (product, variant, quantity = 1) => {
-    if (product.status !== 'published') return;
+  return {
+    items: [],
+    summary: EMPTY,
+    isDrawerOpen: false,
+    isSyncing: false,
 
-    const fallbackPrice =
-      product.salePrice && product.salePrice > 0 ? product.salePrice : product.regularPrice;
-    const selectedVariant: ProductVariant = variant ??
-      product.variants[0] ?? {
-        id: `${product.id}-default`,
-        volume: 'Standard',
-        sku: product.sku,
-        price: fallbackPrice,
-        stock: product.stockQuantity,
-      };
+    setSummary: (summary) => set({ summary, items: summary.items }),
 
-    const maxStock = selectedVariant.stock;
-    if (maxStock <= 0) return;
+    openDrawer: () => set({ isDrawerOpen: true }),
+    closeDrawer: () => set({ isDrawerOpen: false }),
 
-    const safeIncrement = Math.max(1, Math.floor(quantity));
-    const unitPrice = selectedVariant.price ?? fallbackPrice;
+    addItem: (product, variant, quantity = 1) => {
+      const selected = variant ?? product.variants[0];
+      if (!selected || product.status !== 'published') return;
+      router.post(
+        '/cart/items',
+        { variantId: Number(selected.id), quantity: Math.max(1, Math.floor(quantity)) },
+        { ...visit, ...track },
+      );
+    },
 
-    const existing = get().items;
-    const existingItem = existing.find((item) => item.variantId === selectedVariant.id);
+    removeItem: (variantId) => {
+      set({ items: get().items.filter((i) => i.variantId !== variantId) });
+      router.delete(`/cart/items/${variantId}`, { ...visit, ...track });
+    },
 
-    const nextItems = existingItem
-      ? existing.map((item) =>
-          item.variantId === selectedVariant.id
-            ? { ...item, quantity: Math.min(maxStock, item.quantity + safeIncrement) }
-            : item,
-        )
-      : [
-          ...existing,
-          {
-            productId: product.id,
-            variantId: selectedVariant.id,
-            name: product.name,
-            slug: product.slug,
-            collectionName: product.collectionName,
-            concentration: product.concentration,
-            volume: selectedVariant.volume,
-            sku: selectedVariant.sku,
-            unitPrice,
-            quantity: Math.min(maxStock, safeIncrement),
-            image: product.mainImage,
-          },
-        ];
+    updateQuantity: (variantId, quantity) => {
+      const next = Math.max(0, Math.floor(quantity));
+      if (next === 0) {
+        get().removeItem(variantId);
+        return;
+      }
+      set({
+        items: get().items.map((i) =>
+          i.variantId === variantId
+            ? { ...i, quantity: i.isAvailable ? Math.min(next, i.availableStock) : Math.min(next, i.quantity) }
+            : i,
+        ),
+      });
+      router.patch(`/cart/items/${variantId}`, { quantity: next }, { ...visit, ...track });
+    },
 
-    writeToStorage(STORAGE_KEYS.CART, nextItems);
-    set({ items: nextItems });
-  },
+    clearCart: () => {
+      set({ items: [] });
+      router.delete('/cart', { ...visit, ...track });
+    },
 
-  removeItem: (variantId) => {
-    const nextItems = get().items.filter((item) => item.variantId !== variantId);
-    writeToStorage(STORAGE_KEYS.CART, nextItems);
-    set({ items: nextItems });
-  },
-
-  updateQuantity: (variantId, quantity) => {
-    if (quantity <= 0) {
-      get().removeItem(variantId);
-      return;
-    }
-
-    const currentItem = get().items.find((item) => item.variantId === variantId);
-    if (!currentItem) return;
-
-    const maxStock = resolveAvailableStock(currentItem.productId, variantId);
-    const clampedQuantity =
-      maxStock > 0
-        ? Math.min(Math.floor(quantity), maxStock)
-        : Math.min(Math.floor(quantity), currentItem.quantity);
-
-    const nextItems = get().items.map((item) =>
-      item.variantId === variantId ? { ...item, quantity: clampedQuantity } : item,
-    );
-    writeToStorage(STORAGE_KEYS.CART, nextItems);
-    set({ items: nextItems });
-  },
-
-  clearCart: () => {
-    writeToStorage(STORAGE_KEYS.CART, []);
-    set({ items: [] });
-  },
-
-  getSubtotal: () =>
-    get().items.reduce((sum, item) => sum + item.unitPrice * item.quantity, 0),
-
-  getShippingFee: () => {
-    const subtotal = get().getSubtotal();
-    if (subtotal === 0) return 0;
-    const settings = settingsService.get();
-    return subtotal >= settings.complimentaryShippingThreshold ? 0 : settings.standardShippingFee;
-  },
-
-  getEstimatedTax: () => {
-    const subtotal = get().getSubtotal();
-    return Number((subtotal * 0.08).toFixed(2));
-  },
-
-  getTotal: () => {
-    return Number((get().getSubtotal() + get().getShippingFee() + get().getEstimatedTax()).toFixed(2));
-  },
-
-  getItemCount: () => get().items.reduce((sum, item) => sum + item.quantity, 0),
-}));
+    // Totals are always Laravel's. While an optimistic edit is in flight the
+    // previous server totals are shown until the response arrives.
+    getSubtotal: () => get().summary.subtotal,
+    getShippingFee: () => get().summary.shippingFee,
+    getEstimatedTax: () => get().summary.tax,
+    getTotal: () => get().summary.total,
+    getItemCount: () => get().items.reduce((sum, item) => sum + item.quantity, 0),
+  };
+});

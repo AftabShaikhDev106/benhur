@@ -2,7 +2,10 @@
 
 namespace App\Http\Middleware;
 
+use App\Services\Cart;
+use App\Services\Shopper;
 use App\Services\Catalogue;
+use App\Services\Wishlist;
 use Illuminate\Http\Request;
 use Inertia\Middleware;
 
@@ -36,6 +39,12 @@ class HandleInertiaRequests extends Middleware
      */
     public function share(Request $request): array
     {
+        // Give guests their bag token on the first page view, so later
+        // concurrent bag writes can never race to create two different tokens.
+        if (! $request->user() && $request->hasSession()) {
+            (new Shopper(null, $request->session()))->guestToken(true);
+        }
+
         return [
             ...parent::share($request),
             'auth' => [
@@ -56,6 +65,10 @@ class HandleInertiaRequests extends Middleware
                 : app(Catalogue::class)->forStorefront(),
             'settings' => fn () => app(Catalogue::class)->settings(),
             'homepage' => fn () => app(Catalogue::class)->homepage(),
+            // Bag and wishlist are server-authoritative; shared so the header,
+            // drawer and pages always show live prices and stock.
+            'cart' => fn () => Cart::for($request->user(), $request->session())->summary(),
+            'wishlist' => fn () => Wishlist::for($request->user(), $request->session())->visibleIds(),
             'flash' => [
                 'success' => fn () => $request->session()->get('success'),
                 'error' => fn () => $request->session()->get('error'),

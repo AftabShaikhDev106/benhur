@@ -156,6 +156,26 @@ export interface CartItem {
   image: string;
 }
 
+/** A bag line as served by Laravel (`cart` shared prop), with live availability. */
+export interface ServerCartItem extends CartItem {
+  availableStock: number;
+  isPublished: boolean;
+  isAvailable: boolean;
+  exceedsStock: boolean;
+  unavailableReason: string | null;
+}
+
+/** Server-priced bag summary (App\\Services\\Cart::summary). */
+export interface CartSummary {
+  items: ServerCartItem[];
+  itemCount: number;
+  subtotal: number;
+  shippingFee: number;
+  tax: number;
+  total: number;
+  hasUnavailableItems: boolean;
+}
+
 export type OrderStatus = 'Pending' | 'Processing' | 'Dispatched' | 'Delivered' | 'Cancelled';
 
 export interface OrderItem {

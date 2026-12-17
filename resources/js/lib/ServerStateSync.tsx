@@ -1,9 +1,12 @@
 import { usePage } from '@inertiajs/react';
-import { useLayoutEffect } from 'react';
+import { useEffect, useLayoutEffect } from 'react';
+import { importLegacyBagAndWishlist } from '@/lib/legacyStorageImport';
 import { setServerSnapshot } from '@/lib/serverData';
 import { useAuthStore } from '@/stores/authStore';
+import { useCartStore } from '@/stores/cartStore';
 import { useHomepageStore } from '@/stores/homepageStore';
 import { useProductStore } from '@/stores/productStore';
+import { useWishlistStore } from '@/stores/wishlistStore';
 import type { SharedProps } from '@/types/inertia';
 
 function applySharedProps(props: SharedProps) {
@@ -14,6 +17,8 @@ function applySharedProps(props: SharedProps) {
     collections: props.catalog.collections,
   });
   useHomepageStore.setState({ config: props.homepage });
+  useCartStore.getState().setSummary(props.cart);
+  useWishlistStore.getState().setProductIds(props.wishlist);
 }
 
 /**
@@ -27,6 +32,11 @@ export function ServerStateSync() {
   useLayoutEffect(() => {
     applySharedProps(props);
   }, [props]);
+
+  // Hand any Phase 1 browser-stored bag/wishlist to Laravel once.
+  useEffect(() => {
+    importLegacyBagAndWishlist();
+  }, []);
 
   return null;
 }

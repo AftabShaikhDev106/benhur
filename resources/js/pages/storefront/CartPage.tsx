@@ -1,12 +1,10 @@
 import { ArrowLeft, ArrowRight, AlertCircle, Minus, Plus, ShoppingBag, Trash2 } from 'lucide-react';
-import { useMemo, useState } from 'react';
-import { Link } from '@/lib/navigation';
+import { useState } from 'react';
+import { Link, useNavigate } from '@/lib/navigation';
 import { Button } from '@/components/common/Button';
 import { EditorialHeading } from '@/components/common/EditorialHeading';
 import { settingsService } from '@/services/settingsService';
 import { useCartStore } from '@/stores/cartStore';
-import { useProductStore } from '@/stores/productStore';
-import { resolveCartItemAvailability } from '@/utils/catalogue';
 import { formatPrice } from '@/utils/format';
 
 export function CartPage() {
@@ -17,19 +15,17 @@ export function CartPage() {
     clearCart,
     getSubtotal,
     getShippingFee,
-    getEstimatedTax,
     getTotal,
     getItemCount,
+    isSyncing,
   } = useCartStore();
-  const products = useProductStore((s) => s.products);
+  const navigate = useNavigate();
 
   const [confirmClear, setConfirmClear] = useState(false);
-  const [checkoutNoticeOpen, setCheckoutNoticeOpen] = useState(false);
 
   const settings = settingsService.get();
   const subtotal = getSubtotal();
   const shippingFee = getShippingFee();
-  const estimatedTax = getEstimatedTax();
   const total = getTotal();
   const itemCount = getItemCount();
 
@@ -39,14 +35,8 @@ export function CartPage() {
     (subtotal / settings.complimentaryShippingThreshold) * 100,
   );
 
-  const enrichedItems = useMemo(
-    () =>
-      items.map((item) => ({
-        item,
-        availability: resolveCartItemAvailability(item, products),
-      })),
-    [items, products],
-  );
+  // Availability is computed by Laravel against live stock for every line.
+  const enrichedItems = items.map((item) => ({ item, availability: item }));
 
   const hasUnavailableItems = enrichedItems.some(
     ({ availability }) => !availability.isAvailable || availability.exceedsStock,
@@ -262,7 +252,7 @@ export function CartPage() {
                 {/* Clear Bag with Inline Confirmation */}
                 <div className="flex flex-wrap items-center justify-between gap-4 border border-sand-200 bg-ivory-100 px-5 py-4">
                   <span className="font-sans text-xs text-ink-500">
-                    All selections are saved locally in your browser.
+                    Your bag is kept securely with the Maison — prices and availability are confirmed live.
                   </span>
 
                   {confirmClear ? (
@@ -275,7 +265,6 @@ export function CartPage() {
                         onClick={() => {
                           clearCart();
                           setConfirmClear(false);
-                          setCheckoutNoticeOpen(false);
                         }}
                       >
                         Confirm Clear Bag
@@ -326,23 +315,11 @@ export function CartPage() {
                         )}
                       </dd>
                     </div>
-
-                    <div className="flex items-start justify-between gap-3">
-                      <dt className="text-ink-600">
-                        Estimated Tax
-                        <span className="block text-[10px] text-ink-400">
-                          Phase 1 demo estimate (not an official GST calculation)
-                        </span>
-                      </dt>
-                      <dd className="font-medium text-ink-950">
-                        {formatPrice(estimatedTax, settings.currency)}
-                      </dd>
-                    </div>
                   </dl>
 
                   <div className="mt-5 flex items-baseline justify-between">
                     <span className="font-sans text-xs uppercase tracking-editorial text-ink-700">
-                      Estimated Total
+                      Total
                     </span>
                     <span className="font-serif text-3xl text-ink-950">
                       {formatPrice(total, settings.currency)}
@@ -365,24 +342,16 @@ export function CartPage() {
                       variant="primary"
                       size="lg"
                       fullWidth
-                      disabled={hasUnavailableItems}
-                      onClick={() => setCheckoutNoticeOpen((prev) => !prev)}
+                      disabled={hasUnavailableItems || isSyncing}
+                      onClick={() => navigate('/checkout')}
                     >
                       Proceed to Checkout
                       <ArrowRight className="h-3.5 w-3.5" />
                     </Button>
                   </div>
-
-                  {checkoutNoticeOpen && !hasUnavailableItems && (
-                    <div className="mt-4 border border-gold-400/50 bg-ivory-50 p-4">
-                      <p className="font-sans text-[10px] font-medium uppercase tracking-editorial text-gold-600">
-                        Phase 1 Frontend Preview
-                      </p>
-                      <p className="mt-1.5 font-sans text-xs leading-relaxed text-ink-700">
-                        Online payment gateways and live order submission are not enabled in Phase 1. Your bag and variant selections remain safely preserved locally.
-                      </p>
-                    </div>
-                  )}
+                  <p className="mt-4 font-sans text-[11px] leading-relaxed text-ink-500">
+                    Final totals are calculated and confirmed by the Maison at checkout.
+                  </p>
                 </div>
               </div>
             </div>

@@ -6,6 +6,9 @@ use App\Http\Controllers\Admin\ImageUploadController;
 use App\Http\Controllers\Admin\ProductController as AdminProductController;
 use App\Http\Controllers\Auth\AuthenticatedSessionController;
 use App\Http\Controllers\Auth\RegisteredUserController;
+use App\Http\Controllers\Checkout\CheckoutController;
+use App\Http\Controllers\Storefront\CartController;
+use App\Http\Controllers\Storefront\WishlistController;
 use Illuminate\Support\Facades\Route;
 use Inertia\Inertia;
 
@@ -25,6 +28,40 @@ Route::inertia('/collections/{slug}', 'storefront/CollectionDetailPage')->name('
 Route::inertia('/search', 'storefront/SearchPage')->name('search');
 Route::inertia('/cart', 'storefront/CartPage')->name('cart');
 Route::inertia('/wishlist', 'storefront/WishlistPage')->name('wishlist');
+
+/*
+|--------------------------------------------------------------------------
+| Bag & wishlist (guest session or account; see App\Services\Cart)
+|--------------------------------------------------------------------------
+| Rows are stored in the database for guests too (keyed by a token held in
+| the session), so concurrent requests cannot lose a line.
+*/
+
+Route::middleware('throttle:120,1')->group(function () {
+    Route::post('/cart/items', [CartController::class, 'store'])->name('cart.items.store');
+    Route::patch('/cart/items/{variant}', [CartController::class, 'update'])->whereNumber('variant')->name('cart.items.update');
+    Route::delete('/cart/items/{variant}', [CartController::class, 'destroy'])->whereNumber('variant')->name('cart.items.destroy');
+    Route::delete('/cart', [CartController::class, 'clear'])->name('cart.clear');
+    Route::post('/cart/import', [CartController::class, 'import'])->name('cart.import');
+
+    Route::post('/wishlist/{product}', [WishlistController::class, 'store'])->whereNumber('product')->name('wishlist.store');
+    Route::delete('/wishlist/{product}', [WishlistController::class, 'destroy'])->whereNumber('product')->name('wishlist.destroy');
+    Route::delete('/wishlist', [WishlistController::class, 'clear'])->name('wishlist.clear');
+    Route::post('/wishlist/import', [WishlistController::class, 'import'])->name('wishlist.import');
+});
+
+/*
+|--------------------------------------------------------------------------
+| Checkout (signed-in clients; payment provider pending — orders are
+| created Pending / unpaid with stock held)
+|--------------------------------------------------------------------------
+*/
+
+Route::middleware('auth')->group(function () {
+    Route::get('/checkout', [CheckoutController::class, 'create'])->name('checkout');
+    Route::post('/checkout', [CheckoutController::class, 'store'])->middleware('throttle:10,1')->name('checkout.store');
+    Route::get('/checkout/confirmation/{orderNumber}', [CheckoutController::class, 'confirmation'])->name('checkout.confirmation');
+});
 
 /*
 |--------------------------------------------------------------------------

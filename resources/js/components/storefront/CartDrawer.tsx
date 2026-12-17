@@ -4,14 +4,11 @@ import { Button } from '@/components/common/Button';
 import { Drawer } from '@/components/common/Drawer';
 import { settingsService } from '@/services/settingsService';
 import { useCartStore } from '@/stores/cartStore';
-import { useProductStore } from '@/stores/productStore';
-import { resolveCartItemAvailability } from '@/utils/catalogue';
 import { formatPrice } from '@/utils/format';
 
 export function CartDrawer() {
   const { items, isDrawerOpen, closeDrawer, updateQuantity, removeItem, getSubtotal } =
     useCartStore();
-  const products = useProductStore((s) => s.products);
   const settings = settingsService.get();
   const subtotal = getSubtotal();
   const remainingForFreeShipping = Math.max(0, settings.complimentaryShippingThreshold - subtotal);
@@ -53,7 +50,7 @@ export function CartDrawer() {
           ) : (
             <ul className="divide-y divide-sand-200">
               {items.map((item) => {
-                const status = resolveCartItemAvailability(item, products);
+                const status = item;
                 const maxReached = !status.isAvailable || item.quantity >= status.availableStock;
                 return (
                 <li key={item.variantId} className="flex gap-4 py-5">

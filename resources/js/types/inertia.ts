@@ -1,4 +1,11 @@
-import type { Collection, HomepageConfig, Product, StoreSettings, UserSession } from '@/types';
+import type {
+  CartSummary,
+  Collection,
+  HomepageConfig,
+  Product,
+  StoreSettings,
+  UserSession,
+} from '@/types';
 
 /** Props shared on every Inertia response by App\Http\Middleware\HandleInertiaRequests. */
 export interface SharedProps {
@@ -9,4 +16,7 @@ export interface SharedProps {
   catalog: { products: Product[]; collections: Collection[] };
   settings: StoreSettings;
   homepage: HomepageConfig;
+  cart: CartSummary;
+  /** Saved (published) product ids, most recent first. */
+  wishlist: string[];
 }
