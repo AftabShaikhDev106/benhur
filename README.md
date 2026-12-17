@@ -1,8 +1,8 @@
-# MAISON BENHUR — Luxury Perfume E-Commerce Platform (Phase 1: Frontend)
+# MAISON BENHUR — Luxury Perfume E-Commerce Platform
 
 An original luxury haute parfumerie storefront and atelier admin platform built with React, TypeScript, Vite, Tailwind CSS, Framer Motion, Zustand, React Hook Form, Zod, Recharts, and Lucide React.
 
-> **Phase 1 Notice:** This phase is strictly frontend-only. All catalog, homepage, cart, wishlist, order, and authentication workflows run on realistic mock data with `localStorage` persistence. No backend server, database, real authentication, or real payment processing is included.
+> **Phase 2 (in progress):** migrating to an integrated **Laravel 13 + Inertia + React 18 + TypeScript + PostgreSQL** application. See `PROJECT_STATUS.md` for what is server-backed so far; areas not yet migrated still use the Phase 1 `localStorage` mock services.
 
 ## Brand Identity
 
@@ -20,9 +20,17 @@ An original luxury haute parfumerie storefront and atelier admin platform built 
 
 ## Running Locally
 
+Requirements: PHP 8.3+ (pdo_pgsql), Composer 2, Node 22, PostgreSQL 16.
+
 ```bash
-npm install
-npm run dev
+cp .env.example .env            # set DB_CONNECTION=pgsql and DB_* credentials
+composer install
+npm ci
+php artisan key:generate
+php artisan migrate --seed
+npm run build                   # or `npm run dev` for HMR
+php artisan serve               # http://127.0.0.1:8000
+php artisan test                # PHPUnit (uses PostgreSQL database `benhur_test`)
 ```
 
 ## Milestone Progress
@@ -42,7 +50,7 @@ npm run dev
 ## Admin Dashboard Analytics Rules (Milestone 4A)
 
 - **Route:** `/admin` (with `/admin/dashboard` redirecting to `/admin`).
-- **Analytics Service:** `src/services/adminAnalyticsService.ts` computes pure derived metrics from `orderService`, `customerService`, `productStore`, and `settingsService`.
+- **Analytics Service:** `resources/js/services/adminAnalyticsService.ts` computes pure derived metrics from `orderService`, `customerService`, `productStore`, and `settingsService`.
 - **Revenue Qualification Rule:** `Total Revenue`, `Average Order Value`, the Revenue chart, and Top-Selling Fragrances count non-cancelled orders (`Pending`, `Processing`, `Dispatched`, `Delivered`) and exclude `Cancelled` orders.
 - **Mock Data Limitations:** Default mock orders are dated Nov–Dec 2026 (`MB-2026-0841`, `MB-2026-0879`, `MB-2026-0884`), so narrower ranges such as `Today` or `Last 7 days` intentionally display empty states rather than fabricated activity, and ranges without prior-period orders display `"No prior-period baseline"` instead of invented growth percentages.
 - [ ] **Milestone 4:** Admin Dashboard overview (Recharts revenue/orders), low-stock alerts, and full Product CRUD + validated creation/edit forms.

@@ -4,7 +4,7 @@
 
 Maison Benhur translates the stillness and craft of a Parisian haute parfumerie salon into a digital experience. Every screen prioritizes **editorial restraint, generous negative space, crisp typographic contrast, and tactile material tones** over noisy promotional banners or generic SaaS cards.
 
-## Color Tokens (`src/styles/index.css` `@theme`)
+## Color Tokens (`resources/js/styles/index.css` `@theme`)
 
 | Token | Hex | Usage |
 | :--- | :--- | :--- |
