@@ -61,7 +61,6 @@ _Last updated: 2026-12-19 (session 5 — `claude/amazing-thompson-ooufzn`)_
 - Audit trail starts with this release; earlier admin changes are not recorded.
 - Inventory ledger starts with this release (no historical movements); seed/import stock changes are not recorded.
 - Production email needs a mail provider and a running queue worker + scheduler (owner/infra decision); development uses the log mailer.
-- Reset email uses Laravel's default notification layout (branded templates pending).
 - The concurrency test for the last unit runs the two checkouts sequentially against the locked path; true parallel load has not been exercised.
 - `npm audit`: `zod <4.6.6` high advisory still open — client-side only; v4 upgrade planned as its own task (TD-036). `composer audit`: clean.
 - Orphaned image uploads are not garbage-collected (TD-018).

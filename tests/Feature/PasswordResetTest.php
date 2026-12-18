@@ -122,4 +122,22 @@ class PasswordResetTest extends TestCase
             return str_contains($url, '/reset-password/'.$n->token) && str_contains($url, 'email='.urlencode($this->user->email));
         });
     }
+
+    public function test_reset_email_is_branded_and_escapes_the_name(): void
+    {
+        $this->user->forceFill(['first_name' => '<b>Camille</b>'])->save();
+        Notification::fake();
+        $this->post('/forgot-password', ['email' => $this->user->email]);
+        Notification::assertSentTo($this->user, ResetPassword::class, function (ResetPassword $n) {
+            $mail = $n->toMail($this->user);
+            $html = (string) $mail->render();
+
+            return $mail->subject === 'Reset your Maison Benhur password'
+                && str_contains($html, 'Choose a new password')
+                && str_contains($html, 'valid for 60 minutes')
+                && str_contains($html, e($mail->actionUrl))
+                && str_contains($html, '&lt;b&gt;Camille&lt;/b&gt;')
+                && ! str_contains($html, '<b>Camille</b>');
+        });
+    }
 }

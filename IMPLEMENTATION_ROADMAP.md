@@ -16,14 +16,14 @@ Status legend: ✅ done & verified · 🟡 in progress · ⬜ not started · ⛔
 | 8 | Payment abstraction + webhook endpoint (signature-verified), sandbox only | ⛔ provider choice |
 | 9 | Customer account: profile, addresses, orders from DB | ✅ |
 | 10 | Admin orders, customers, inventory ledger, homepage studio, storefront settings | ✅ orders, clients (read-only), dashboard on DB records, inventory ledger, storefront settings, Homepage Editorial Studio |
-| 11 | Newsletter persistence, transactional emails (queued notifications) | ✅ password reset, order-confirmation email (queued, after-commit, idempotent), newsletter persistence with signed unsubscribe + admin list/CSV (TD-037). Branded reset-email template still pending; marketing dispatch ⛔ provider |
+| 11 | Newsletter persistence, transactional emails (queued notifications) | ✅ password reset, order-confirmation email (queued, after-commit, idempotent), newsletter persistence with signed unsubscribe + admin list/CSV (TD-037). Branded reset email ✅. Marketing dispatch ⛔ provider |
 | 12 | Analytics via server-side SQL aggregation; audit log | ✅ dashboard aggregated in PostgreSQL on the Asia/Kolkata calendar (TD-038); audit trail for settings/homepage/products/collections (TD-039) |
 | 13 | Legacy localStorage import command (Data URLs → files) | ✅ `benhur:import-legacy`; bags/wishlists imported from the browser on first visit (step 6) |
 | 14 | Shipping integration | ⛔ provider choice |
 | 15 | GST/tax engine & invoices | ⛔ business/tax confirmation |
 | 16 | Browser E2E suite in CI, deployment runbook | 🟡 Playwright scripts in `tests/browser/` (manual run); CI + runbook pending |
 
-**Next priority:** Phase 3 hardening — index/query review (EXPLAIN on order list/search, cart, customer directory, dashboard), inventory/order consistency check command, upload/XSS/CSRF/sensitive-data review, branded reset-password email, `zod` v4 upgrade (TD-036). Done: dashboard SQL aggregation (TD-038), audit trail (TD-039), newsletter (TD-037), admin authorization sweep (TD-035), dependency audit (TD-036). Owner review needed on decisions 5, 7 and 8 below.
+**Next priority:** Phase 3 hardening — index/query review (EXPLAIN on order list/search, cart, customer directory, dashboard), inventory/order consistency check command, upload/XSS/CSRF/sensitive-data review, `zod` v4 upgrade (TD-036). Done: dashboard SQL aggregation (TD-038), audit trail (TD-039), newsletter (TD-037), admin authorization sweep (TD-035), dependency audit (TD-036). Owner review needed on decisions 5, 7 and 8 below.
 
 ## Open business decisions (owner input needed)
 

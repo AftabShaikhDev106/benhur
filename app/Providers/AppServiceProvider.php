@@ -5,6 +5,8 @@ namespace App\Providers;
 use App\Services\Cart;
 use App\Services\Wishlist;
 use Illuminate\Auth\Events\Login;
+use Illuminate\Auth\Notifications\ResetPassword;
+use Illuminate\Notifications\Messages\MailMessage;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\ServiceProvider;
 
@@ -23,6 +25,25 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
+        // Branded password-reset email (same layout as the order confirmation).
+        ResetPassword::toMailUsing(function ($user, string $token) {
+            $url = url(route('password.reset', ['token' => $token, 'email' => $user->getEmailForPasswordReset()], false));
+            $settings = app(\App\Services\Catalogue::class)->settings();
+            $brand = $settings['brandName'] ?? 'Maison Benhur';
+
+            return (new MailMessage)
+                ->subject("Reset your {$brand} password")
+                ->action('Choose a New Password', $url)
+                ->view('mail.reset-password', [
+                    'url' => $url,
+                    'brand' => $brand,
+                    'tagline' => $settings['tagline'] ?? '',
+                    'concierge' => $settings['contactEmail'] ?? null,
+                    'firstName' => $user->first_name ?? null,
+                    'expires' => (int) config('auth.passwords.'.config('auth.defaults.passwords').'.expire', 60),
+                ]);
+        });
+
         // A guest's bag and wishlist follow them into their account on sign-in
         // (login and registration both fire Login). Runs before the session is
         // regenerated, while the guest session data is still present.
