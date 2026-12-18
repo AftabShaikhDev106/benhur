@@ -56,6 +56,7 @@ _Last updated: 2026-12-19 (session 5 — `claude/amazing-thompson-ooufzn`)_
 7. **Branded password-reset email** (TD-033 updated).
 8. **zod 4.6.7 + @hookform/resolvers 5.9.2** — high npm advisory closed (TD-036).
 10. **CI workflow + browser-suite runner + deployment runbook + `benhur:create-admin`** (step 16 prepared; nothing deployed; workflow not yet run on GitHub).
+11. **SEO metadata** rendered by Laravel (title, description, canonical, OG, robots) + `SeoHead` on client visits, `/sitemap.xml`, dynamic `/robots.txt` (TD-043). Bundle measured (TD-044).
 9. **Security review + baseline security headers** (global middleware; no-store on private areas). CSP deferred to the payment step (TD-042).
 
 ## Known gaps / risks (current)

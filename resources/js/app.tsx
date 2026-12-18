@@ -5,6 +5,7 @@ import { createRoot } from 'react-dom/client';
 import { AccountLayout } from '@/components/customer/AccountLayout';
 import { AdminLayout } from '@/layouts/AdminLayout/AdminLayout';
 import { StorefrontLayout } from '@/layouts/StorefrontLayout/StorefrontLayout';
+import { SeoHead } from '@/lib/SeoHead';
 import { hydrateFromInitialPage, ServerStateSync } from '@/lib/ServerStateSync';
 import type { SharedProps } from '@/types/inertia';
 
@@ -24,6 +25,7 @@ function layoutFor(name: string): ((page: ReactNode) => ReactNode) | undefined {
   const withSync = (node: ReactNode) => (
     <>
       <ServerStateSync />
+      <SeoHead />
       {node}
     </>
   );
@@ -42,7 +44,8 @@ function layoutFor(name: string): ((page: ReactNode) => ReactNode) | undefined {
 }
 
 createInertiaApp({
-  title: (title) => (title ? `${title} — MAISON BENHUR` : 'MAISON BENHUR — Haute Parfumerie · Paris & Grasse'),
+  // SeoHead passes the complete title from the server (App\Services\Seo).
+  title: (title) => title || 'MAISON BENHUR — Haute Parfumerie · Paris & Grasse',
   resolve: async (name) => {
     const importer = pages[`./pages/${name}.tsx`];
     if (!importer) {

@@ -188,3 +188,12 @@ Fresh sandbox (PostgreSQL 16 started, role + `benhur`/`benhur_test` DBs created,
 | `scripts/browser-tests.sh` (new) | ✅ all 8 flows, exit 0 (checkout 12, admin-orders 13, account 9, admin 10, admin-editors 8, homepage-studio 8, password-reset 7, newsletter-dashboard 17 checks) |
 | `.github/workflows/ci.yml` (new) | YAML parsed; **not executed** — it runs only on pull requests into `main` / manual dispatch, and none was triggered from this session |
 | `php artisan test` | ✅ **164 tests, 1782 assertions** |
+
+## 2026-12-19 — Session 5: SEO metadata + sitemap
+
+| Check | Result |
+| :--- | :--- |
+| `SeoTest` (4, new) | fragrance HTML has its own `<title inertia>`, description, canonical without query string, `og:type=product`, `index, follow`; customer text with `<script>` escaped; `seo` prop on Inertia pages; bag/login/admin/draft/unknown slug → `noindex, nofollow`; sitemap is valid XML with 3 + published collections + published fragrances (draft excluded); robots disallows private areas and points to the sitemap |
+| `php artisan test` | ✅ **168 tests, 1875 assertions** |
+| Playwright `seo.cjs` (new) | home title; client visit to a fragrance updates title/canonical; exactly one title/description/canonical after the visit; bag noindex; sitemap served; 0 console errors |
+| `scripts/browser-tests.sh` | ✅ all 9 flows exit 0 |

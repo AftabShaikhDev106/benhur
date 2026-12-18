@@ -21,6 +21,7 @@ use App\Http\Controllers\Auth\RegisteredUserController;
 use App\Http\Controllers\Checkout\CheckoutController;
 use App\Http\Controllers\Newsletter\NewsletterController;
 use App\Http\Controllers\Storefront\CartController;
+use App\Http\Controllers\Storefront\SitemapController;
 use App\Http\Controllers\Storefront\WishlistController;
 use Illuminate\Support\Facades\Route;
 use Inertia\Inertia;
@@ -41,6 +42,8 @@ Route::inertia('/collections/{slug}', 'storefront/CollectionDetailPage')->name('
 Route::inertia('/search', 'storefront/SearchPage')->name('search');
 Route::inertia('/cart', 'storefront/CartPage')->name('cart');
 Route::inertia('/wishlist', 'storefront/WishlistPage')->name('wishlist');
+Route::get('/sitemap.xml', [SitemapController::class, 'sitemap'])->name('sitemap');
+Route::get('/robots.txt', [SitemapController::class, 'robots'])->name('robots');
 
 /*
 |--------------------------------------------------------------------------
