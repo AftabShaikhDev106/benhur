@@ -229,5 +229,5 @@ Fresh sandbox (PostgreSQL 16 started, role + `benhur`/`benhur_test` DBs created,
 | Check | Result |
 | :--- | :--- |
 | `OrphanedImagesTest` (new) | references kept: product main + additional, soft-deleted product, collection hero, homepage document, order-line snapshot, file younger than grace period, files outside upload folders; the single orphan is reported, not deleted without `--force`, deleted with `--force`; second run reports none |
-| Dev sandbox dry run | lists the uploads left behind by earlier Playwright runs after DB re-seeds; nothing deleted |
+| Dev sandbox dry run | `--grace-hours=1`: "No orphaned uploads found" (the Playwright uploads were < 1 h old, inside the grace period); `--grace-hours=0` is clamped to 1 h by the command, so the same result; nothing deleted |
 | `php artisan test` | ✅ 175 tests |
