@@ -46,7 +46,7 @@ class AuditTrail
         foreach (array_unique([...array_keys($before), ...array_keys($after)]) as $key) {
             $from = $before[$key] ?? null;
             $to = $after[$key] ?? null;
-            if (self::normalise($from) !== self::normalise($to)) {
+            if (! self::same($from, $to)) {
                 $changes[$key] = ['from' => self::clip($from), 'to' => self::clip($to)];
             }
         }
@@ -54,13 +54,22 @@ class AuditTrail
         return $changes;
     }
 
-    private static function normalise(mixed $v): mixed
+    /**
+     * Equal values, ignoring numeric formatting between a stored decimal and a
+     * submitted number ("450.00" vs 450). Two strings are compared exactly, so
+     * a SKU change such as "0012" → "12" is still recorded.
+     */
+    private static function same(mixed $a, mixed $b): bool
     {
-        if (is_numeric($v) && ! is_bool($v)) {
-            return (string) (float) $v;
+        if (is_array($a) || is_array($b)) {
+            return json_encode($a) === json_encode($b);
+        }
+        $numeric = fn ($v) => is_int($v) || is_float($v) || (is_string($v) && is_numeric($v));
+        if ($numeric($a) && $numeric($b) && ! (is_string($a) && is_string($b) && ! str_contains($a.$b, '.'))) {
+            return (float) $a === (float) $b;
         }
 
-        return is_array($v) ? json_encode($v) : $v;
+        return $a === $b;
     }
 
     private static function clip(mixed $v): mixed

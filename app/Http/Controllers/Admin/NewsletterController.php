@@ -47,7 +47,9 @@ class NewsletterController extends Controller
 
     public function export(Request $request): StreamedResponse
     {
-        $query = $this->query($this->filters($request));
+        // chunkById needs an id-only order: under the listing's subscribed_at
+        // order its id cursor would skip and repeat rows past the first chunk.
+        $query = $this->query($this->filters($request))->reorder();
 
         return response()->streamDownload(function () use ($query) {
             $out = fopen('php://output', 'w');
@@ -65,12 +67,12 @@ class NewsletterController extends Controller
         }, 'maison-benhur-salon-'.now()->format('Y-m-d').'.csv', ['Content-Type' => 'text/csv; charset=UTF-8']);
     }
 
-    /** Neutralise spreadsheet formula injection (=, +, -, @, tab, CR at the start of a cell). */
+    /** Neutralise spreadsheet formula injection (=, +, -, @, |, tab, CR at the start of a cell, after optional spaces). */
     public static function csvCell(?string $value): string
     {
         $value = (string) $value;
 
-        return preg_match('/^[=+\-@\t\r]/', $value) ? "'".$value : $value;
+        return preg_match('/^\s*[=+\-@|\t\r]/', $value) ? "'".$value : $value;
     }
 
     private function filters(Request $request): array

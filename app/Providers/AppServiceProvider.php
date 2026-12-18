@@ -34,7 +34,7 @@ class AppServiceProvider extends ServiceProvider
             return (new MailMessage)
                 ->subject("Reset your {$brand} password")
                 ->action('Choose a New Password', $url)
-                ->view('mail.reset-password', [
+                ->view(['html' => 'mail.reset-password', 'text' => 'mail.reset-password-text'], [
                     'url' => $url,
                     'brand' => $brand,
                     'tagline' => $settings['tagline'] ?? '',

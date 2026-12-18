@@ -58,7 +58,16 @@ class NewsletterTest extends TestCase
         $this->assertSame(6, NewsletterSubscriber::count());
     }
 
-    public function test_signed_unsubscribe_requires_confirmation_and_resubscribe_works(): void
+    public function test_newsletter_limit_is_not_consumed_by_other_throttled_routes(): void
+    {
+        for ($i = 0; $i < 8; $i++) {
+            $this->delete('/wishlist'); // throttled bag/wishlist group
+        }
+        $this->post('/newsletter', ['email' => 'separate@example.com'])->assertRedirect()->assertSessionHasNoErrors();
+        $this->assertSame(1, NewsletterSubscriber::count());
+    }
+
+    public function test_signed_unsubscribe_requires_confirmation_and_is_not_overridden_by_the_form(): void
     {
         $this->post('/newsletter', ['email' => 'leave@example.com']);
         $subscriber = NewsletterSubscriber::sole();
@@ -75,11 +84,11 @@ class NewsletterTest extends TestCase
         $this->assertNotNull($subscriber->fresh()->unsubscribed_at);
         $this->get($url)->assertInertia(fn (Assert $page) => $page->where('unsubscribed', true));
 
-        // Subscribing again from the storefront re-subscribes the same row.
-        $this->post('/newsletter', ['email' => 'leave@example.com']);
+        // The public form cannot override an opt-out (anyone could type the address).
+        $this->from('/')->post('/newsletter', ['email' => 'leave@example.com'])->assertRedirect('/')->assertSessionHasNoErrors();
         $this->assertSame(1, NewsletterSubscriber::count());
-        $this->assertSame('subscribed', $subscriber->fresh()->status);
-        $this->assertNull($subscriber->fresh()->unsubscribed_at);
+        $this->assertSame('unsubscribed', $subscriber->fresh()->status);
+        $this->assertNotNull($subscriber->fresh()->unsubscribed_at);
     }
 
     public function test_unsubscribe_link_cannot_be_forged(): void
@@ -132,9 +141,29 @@ class NewsletterTest extends TestCase
         $this->assertStringNotContainsString('gone@example.com', $body);
     }
 
+    public function test_csv_export_includes_every_row_beyond_one_chunk(): void
+    {
+        $now = now();
+        $rows = [];
+        for ($i = 1; $i <= 1203; $i++) {
+            // Shuffled subscribed_at so id order and date order differ.
+            $rows[] = ['email' => "bulk{$i}@example.com", 'status' => 'subscribed', 'source' => 'homepage',
+                'subscribed_at' => $now->copy()->subMinutes(($i * 37) % 1203), 'created_at' => $now, 'updated_at' => $now];
+        }
+        foreach (array_chunk($rows, 400) as $chunk) {
+            NewsletterSubscriber::insert($chunk);
+        }
+
+        $admin = User::where('role', 'admin')->firstOrFail();
+        $body = $this->actingAs($admin)->get('/admin/newsletter/export')->streamedContent();
+        $emails = array_map(fn ($l) => str_getcsv($l)[0], array_slice(array_values(array_filter(explode("\n", trim($body)))), 1));
+        $this->assertCount(1203, $emails);
+        $this->assertCount(1203, array_unique($emails), 'no duplicates');
+    }
+
     public function test_csv_cell_neutralises_formula_prefixes(): void
     {
-        foreach (['=1+1', '+1', '-1', '@SUM(A1)', "\tx", "\rx"] as $v) {
+        foreach (['=1+1', '+1', '-1', '@SUM(A1)', "\tx", "\rx", '|cmd', ' =1+1'] as $v) {
             $this->assertSame("'".$v, NewsletterController::csvCell($v));
         }
         $this->assertSame('plain@example.com', NewsletterController::csvCell('plain@example.com'));

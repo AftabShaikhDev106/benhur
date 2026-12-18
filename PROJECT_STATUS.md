@@ -61,6 +61,7 @@ _Last updated: 2026-12-19 (session 5 — `claude/amazing-thompson-ooufzn`)_
 13. **Change password** from the account profile (other devices signed out) (TD-046).
 14. **Client dossier** `/admin/customers/{id}` (read-only: contact, addresses, order history, lifetime value, wishlist/bag size), linked from the directory.
 15. **Orphaned upload report/prune command** (dry-run by default) (TD-047).
+16. **Independent code review** of the session: CSV export row loss (>500), shared rate-limit counter, opt-out override, remember-me on password change, audit numeric-string diff, plain-text reset email — all fixed with tests (TD-048).
 9. **Security review + baseline security headers** (global middleware; no-store on private areas). CSP deferred to the payment step (TD-042).
 
 ## Known gaps / risks (current)

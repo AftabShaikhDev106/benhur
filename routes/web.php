@@ -54,7 +54,7 @@ Route::get('/robots.txt', [SitemapController::class, 'robots'])->name('robots');
 | the session), so concurrent requests cannot lose a line.
 */
 
-Route::middleware('throttle:120,1')->group(function () {
+Route::middleware('throttle:120,1,bag')->group(function () {
     Route::post('/cart/items', [CartController::class, 'store'])->name('cart.items.store');
     Route::patch('/cart/items/{variant}', [CartController::class, 'update'])->whereNumber('variant')->name('cart.items.update');
     Route::delete('/cart/items/{variant}', [CartController::class, 'destroy'])->whereNumber('variant')->name('cart.items.destroy');
@@ -73,11 +73,11 @@ Route::middleware('throttle:120,1')->group(function () {
 |--------------------------------------------------------------------------
 */
 
-Route::post('/newsletter', [NewsletterController::class, 'store'])->middleware('throttle:6,1')->name('newsletter.subscribe');
+Route::post('/newsletter', [NewsletterController::class, 'store'])->middleware('throttle:6,1,newsletter')->name('newsletter.subscribe');
 Route::get('/newsletter/unsubscribe/{subscriber}', [NewsletterController::class, 'confirmUnsubscribe'])
     ->middleware('signed')->whereNumber('subscriber')->name('newsletter.unsubscribe');
 Route::post('/newsletter/unsubscribe/{subscriber}', [NewsletterController::class, 'unsubscribe'])
-    ->middleware(['signed', 'throttle:20,1'])->whereNumber('subscriber')->name('newsletter.unsubscribe.store');
+    ->middleware(['signed', 'throttle:20,1,unsubscribe'])->whereNumber('subscriber')->name('newsletter.unsubscribe.store');
 
 /*
 |--------------------------------------------------------------------------
@@ -88,7 +88,7 @@ Route::post('/newsletter/unsubscribe/{subscriber}', [NewsletterController::class
 
 Route::middleware('auth')->group(function () {
     Route::get('/checkout', [CheckoutController::class, 'create'])->name('checkout');
-    Route::post('/checkout', [CheckoutController::class, 'store'])->middleware('throttle:10,1')->name('checkout.store');
+    Route::post('/checkout', [CheckoutController::class, 'store'])->middleware('throttle:10,1,checkout')->name('checkout.store');
     Route::get('/checkout/confirmation/{orderNumber}', [CheckoutController::class, 'confirmation'])->name('checkout.confirmation');
 });
 
@@ -104,9 +104,9 @@ Route::middleware('guest')->group(function () {
     Route::get('/register', [RegisteredUserController::class, 'create'])->name('register');
     Route::post('/register', [RegisteredUserController::class, 'store'])->name('register.store');
     Route::get('/forgot-password', [PasswordResetController::class, 'create'])->name('password.request');
-    Route::post('/forgot-password', [PasswordResetController::class, 'store'])->middleware('throttle:5,1')->name('password.email');
+    Route::post('/forgot-password', [PasswordResetController::class, 'store'])->middleware('throttle:5,1,password-email')->name('password.email');
     Route::get('/reset-password/{token}', [PasswordResetController::class, 'edit'])->name('password.reset');
-    Route::post('/reset-password', [PasswordResetController::class, 'update'])->middleware('throttle:5,1')->name('password.store');
+    Route::post('/reset-password', [PasswordResetController::class, 'update'])->middleware('throttle:5,1,password-reset')->name('password.store');
 });
 Route::post('/logout', [AuthenticatedSessionController::class, 'destroy'])->middleware('auth')->name('logout');
 Route::redirect('/account/login', '/login')->name('account.login');
@@ -122,7 +122,7 @@ Route::middleware('auth')->prefix('account')->name('account.')->group(function (
     Route::get('/', OverviewController::class)->name('overview');
     Route::get('/profile', [ProfileController::class, 'edit'])->name('profile');
     Route::put('/profile', [ProfileController::class, 'update'])->name('profile.update');
-    Route::put('/password', [PasswordController::class, 'update'])->middleware('throttle:6,1')->name('password.update');
+    Route::put('/password', [PasswordController::class, 'update'])->middleware('throttle:6,1,account-password')->name('password.update');
     Route::get('/orders', [AccountOrderController::class, 'index'])->name('orders.index');
     Route::get('/orders/{orderId}', [AccountOrderController::class, 'show'])->name('orders.show');
     Route::get('/addresses', [AddressController::class, 'index'])->name('addresses');
@@ -164,7 +164,7 @@ Route::middleware('admin')->prefix('admin')->name('admin.')->group(function () {
     Route::patch('/collections/{collection}/status', [AdminCollectionController::class, 'updateStatus'])->name('collections.status');
     Route::delete('/collections/{collection}', [AdminCollectionController::class, 'destroy'])->name('collections.destroy');
 
-    Route::post('/uploads/images', ImageUploadController::class)->middleware('throttle:60,1')->name('uploads.images');
+    Route::post('/uploads/images', ImageUploadController::class)->middleware('throttle:60,1,uploads')->name('uploads.images');
 
     Route::get('/orders', [AdminOrderController::class, 'index'])->name('orders.index');
     Route::get('/orders/{order:order_number}', [AdminOrderController::class, 'show'])->name('orders.show');

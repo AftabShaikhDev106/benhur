@@ -155,6 +155,9 @@ class AuditTrailTest extends TestCase
     public function test_diff_ignores_numeric_formatting_and_clips_long_values(): void
     {
         $this->assertSame([], AuditTrail::diff(['fee' => '450.00', 'on' => true], ['fee' => 450, 'on' => true]));
+        $this->assertSame([], AuditTrail::diff(['price' => '24500.00'], ['price' => '24500.0']));
+        $this->assertArrayHasKey('sku', AuditTrail::diff(['sku' => '0012'], ['sku' => '12']), 'string identifiers compared exactly');
+        $this->assertArrayHasKey('fee', AuditTrail::diff(['fee' => '450.00'], ['fee' => 451]));
         $diff = AuditTrail::diff(['text' => 'a'], ['text' => str_repeat('x', 500)]);
         $this->assertSame(AuditTrail::MAX_VALUE_LENGTH + 1, mb_strlen($diff['text']['to']));
         $this->assertSame(['added' => ['from' => null, 'to' => 'y']], AuditTrail::diff([], ['added' => 'y']));

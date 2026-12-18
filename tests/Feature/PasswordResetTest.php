@@ -131,13 +131,15 @@ class PasswordResetTest extends TestCase
         Notification::assertSentTo($this->user, ResetPassword::class, function (ResetPassword $n) {
             $mail = $n->toMail($this->user);
             $html = (string) $mail->render();
+            $text = view($mail->view['text'], $mail->viewData)->render();
 
             return $mail->subject === 'Reset your Maison Benhur password'
                 && str_contains($html, 'Choose a new password')
                 && str_contains($html, 'valid for 60 minutes')
                 && str_contains($html, e($mail->actionUrl))
                 && str_contains($html, '&lt;b&gt;Camille&lt;/b&gt;')
-                && ! str_contains($html, '<b>Camille</b>');
+                && ! str_contains($html, '<b>Camille</b>')
+                && str_contains($text, $mail->actionUrl) && ! str_contains($text, '<table');
         });
     }
 }

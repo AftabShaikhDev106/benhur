@@ -231,3 +231,16 @@ Fresh sandbox (PostgreSQL 16 started, role + `benhur`/`benhur_test` DBs created,
 | `OrphanedImagesTest` (new) | references kept: product main + additional, soft-deleted product, collection hero, homepage document, order-line snapshot, file younger than grace period, files outside upload folders; the single orphan is reported, not deleted without `--force`, deleted with `--force`; second run reports none |
 | Dev sandbox dry run | `--grace-hours=1`: "No orphaned uploads found" (the Playwright uploads were < 1 h old, inside the grace period); `--grace-hours=0` is clamped to 1 h by the command, so the same result; nothing deleted |
 | `php artisan test` | ✅ 175 tests |
+
+## 2026-12-19 — Session 5: fixes from independent code review
+
+| Check | Result |
+| :--- | :--- |
+| `NewsletterTest::test_csv_export_includes_every_row_beyond_one_chunk` (new) | 1,203 rows with shuffled dates → 1,203 unique rows. **Verified it fails without the fix** (1,504 rows, duplicates) |
+| `NewsletterTest::test_newsletter_limit_is_not_consumed_by_other_throttled_routes` (new) | 8 wishlist requests then newsletter succeeds. **Verified it fails with the old unprefixed throttles** |
+| `NewsletterTest` (updated) | unsubscribed address stays unsubscribed when re-entered in the form; `|cmd` and ` =1+1` CSV cells neutralised |
+| `AuditTrailTest` (updated) | `"24500.00"` vs `"24500.0"` equal; `"0012"` → `"12"` recorded; `"450.00"` → 451 recorded |
+| `PasswordResetTest` (updated) | plain-text part contains the action URL and no HTML |
+| `php artisan test` | ✅ **177 tests, 1977 assertions** |
+| `npx tsc -b` / `npm run build` | ✅ / ✅ |
+| `scripts/browser-tests.sh` | ✅ all 10 flows exit 0 |
