@@ -29,6 +29,7 @@ const head = (p) => p.evaluate(() => ({
   const missing = await p.goto(B + '/fragrances/no-such-fragrance');
   ok(missing.status() === 404 && await p.locator('text=Composition Unavailable').count() === 1, 'unknown fragrance: HTTP 404 with the not-found page');
   h = await head(p); ok(h.robots === 'noindex, nofollow', 'unknown fragrance is noindex');
+  errs.splice(0, errs.length, ...errs.filter((e) => !/status of 404/.test(e))); // the intentional 404 above
   const r = await p.request.get(B + '/sitemap.xml'); const xml = await r.text();
   ok(r.ok() && xml.includes('<urlset') && xml.includes('/fragrances/'), 'sitemap served');
   ok(errs.length === 0, 'no console errors: ' + JSON.stringify(errs)); await b.close();
