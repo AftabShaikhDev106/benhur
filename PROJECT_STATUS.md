@@ -60,6 +60,7 @@ _Last updated: 2026-12-19 (session 5 — `claude/amazing-thompson-ooufzn`)_
 12. **Accessibility**: axe WCAG 2.1 AA scan of 24 pages + overlays now clean; gold button contrast, header button names, secondary-text contrast fixed; skip link added (TD-045). The gold button is slightly darker (gold-600) — owner review.
 13. **Change password** from the account profile (other devices signed out) (TD-046).
 14. **Client dossier** `/admin/customers/{id}` (read-only: contact, addresses, order history, lifetime value, wishlist/bag size), linked from the directory.
+15. **Orphaned upload report/prune command** (dry-run by default) (TD-047).
 9. **Security review + baseline security headers** (global middleware; no-store on private areas). CSP deferred to the payment step (TD-042).
 
 ## Known gaps / risks (current)
@@ -73,7 +74,7 @@ _Last updated: 2026-12-19 (session 5 — `claude/amazing-thompson-ooufzn`)_
 - Production email needs a mail provider and a running queue worker + scheduler (owner/infra decision); development uses the log mailer.
 - The concurrency test for the last unit runs the two checkouts sequentially against the locked path; true parallel load has not been exercised.
 - `npm audit --omit=dev` and `composer audit`: clean (zod 4 upgrade done 2026-12-19).
-- Orphaned image uploads are not garbage-collected (TD-018).
+- Orphaned uploads: report/prune command exists (`--force` to delete), not scheduled (TD-047).
 
 ## Initial audit (2026-12-17)
 

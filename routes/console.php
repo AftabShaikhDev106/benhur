@@ -119,3 +119,28 @@ Artisan::command('benhur:create-admin {email} {--first-name=} {--last-name=}', f
 
     return 0;
 })->purpose('Create or promote an atelier administrator (password asked interactively)');
+
+/*
+| Lists uploaded images that nothing references (older than --grace-hours,
+| default 7 days). Deletes only with --force. See TD-047.
+*/
+Artisan::command('benhur:prune-orphaned-images {--grace-hours=168} {--force : Delete the files (default: report only)}', function (\App\Services\OrphanedImages $images) {
+    $orphans = $images->find(max(1, (int) $this->option('grace-hours')));
+    if ($orphans === []) {
+        $this->info('No orphaned uploads found.');
+
+        return 0;
+    }
+    foreach ($orphans as $path) {
+        $this->line("  {$path}");
+    }
+    if (! $this->option('force')) {
+        $this->warn(count($orphans).' orphaned upload(s). Nothing deleted — re-run with --force to delete them.');
+
+        return 0;
+    }
+    \Illuminate\Support\Facades\Storage::disk('public')->delete($orphans);
+    $this->info('Deleted '.count($orphans).' orphaned upload(s).');
+
+    return 0;
+})->purpose('Report (or with --force delete) uploaded images no longer referenced');

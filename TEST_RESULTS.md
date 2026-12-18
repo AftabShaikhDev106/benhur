@@ -223,3 +223,11 @@ Fresh sandbox (PostgreSQL 16 started, role + `benhur`/`benhur_test` DBs created,
 | `AdminInsightsTest::test_client_dossier_shows_profile_addresses_and_orders` (new) | guest → login, client → 403; admin sees profile (no password field), all orders, summary count and lifetime value (revenue statuses), addresses; admin id and unknown id → 404. Authorization sweep covers the new route |
 | `php artisan test` | ✅ **174 tests, 1948 assertions** |
 | Playwright `admin.cjs` (+ dossier step), `a11y.cjs` (+ dossier page) | ✅ |
+
+## 2026-12-19 — Session 5: orphaned uploads
+
+| Check | Result |
+| :--- | :--- |
+| `OrphanedImagesTest` (new) | references kept: product main + additional, soft-deleted product, collection hero, homepage document, order-line snapshot, file younger than grace period, files outside upload folders; the single orphan is reported, not deleted without `--force`, deleted with `--force`; second run reports none |
+| Dev sandbox dry run | lists the uploads left behind by earlier Playwright runs after DB re-seeds; nothing deleted |
+| `php artisan test` | ✅ 175 tests |

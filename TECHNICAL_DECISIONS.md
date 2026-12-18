@@ -54,7 +54,7 @@ The published catalogue (products, collections), settings and homepage are share
 The editor sends `originalStock` with each variant; the server applies `stock - originalStock` to the row under `lockForUpdate`, so units sold while the form was open are not overwritten. A result below zero is rejected.
 
 ## TD-018 Image pipeline
-Uploads go to `POST /admin/uploads/images` (admin, throttled), are validated (JPEG/PNG/WebP, ≤ 8 MB, 200–8000 px), re-encoded with GD to WebP (≤ 2400 px, metadata stripped) and stored on the `public` disk. The endpoint returns a root-relative `/storage/…` path so references survive domain changes. Product/collection image fields accept only `/images/…`, `/storage/…` or `https://` references — never Data URLs. Orphaned uploads are not yet garbage-collected (known gap).
+Uploads go to `POST /admin/uploads/images` (admin, throttled), are validated (JPEG/PNG/WebP, ≤ 8 MB, 200–8000 px), re-encoded with GD to WebP (≤ 2400 px, metadata stripped) and stored on the `public` disk. The endpoint returns a root-relative `/storage/…` path so references survive domain changes. Product/collection image fields accept only `/images/…`, `/storage/…` or `https://` references — never Data URLs. Orphaned uploads: see TD-047.
 
 ## TD-019 Server feedback via flash + validation errors
 Admin writes redirect back with `flash.success` / `flash.error`; validation errors are mapped onto React Hook Form fields by `lib/forms.ts::applyServerErrors`.
@@ -136,6 +136,9 @@ There is no Inertia SSR, so crawlers that do not run JavaScript only see the Bla
 
 ## TD-046 Change password while signed in
 `PUT /account/password` (`throttle:6,1`, error bag `password`): current password required (`current_password` rule) unless the account has none (imported Phase 1 clients may set a first one); new password min 8 + confirmed (same rule as registration and reset) and different from the current one. On success: new hash, rotated `remember_token` (other devices' remember-me cookies stop working), every other database session of the user deleted, this session re-authenticated and regenerated. UI: "Change Password" / "Set a Password" card on `/account/profile`. Also fixed stale Phase 1 copy "Personal profile saved locally." → "Personal profile saved." Admins change their password through the reset flow (or the same `/account/profile` page).
+
+## TD-047 Orphaned upload clean-up
+`php artisan benhur:prune-orphaned-images` (`App\Services\OrphanedImages`) lists files under `products/`, `collections/`, `homepage/` on the public disk that no stored value references — references are collected from products **including soft-deleted ones** (main + additional images), collection hero images, every `settings` JSON document (homepage, store) and **order-line image snapshots** (so order history keeps its pictures). Files modified within `--grace-hours` (default 168 = 7 days) are skipped, because an editor may have uploaded an image and not yet saved the form. **Report-only by default; deletes only with `--force`.** Not scheduled: running it with `--force` is an operator decision (it is irreversible without backups).
 
 ## TD-036 Dependency advisories (2026-12-18)
 `composer audit`: no advisories. `npm audit --omit=dev`: 1 high — `zod < 4.6.6` (GHSA-mrhx-c7xc-m3w5, memory exhaustion validating oversized constrained collections). Zod runs only in the browser for form hints; all business validation is server-side (Laravel), so the practical impact is limited to a user's own tab. Fix requires the breaking v3 → v4 upgrade (schemas + `@hookform/resolvers`); scheduled as its own task with full form regression rather than `npm audit fix --force`.
