@@ -16,6 +16,9 @@ return Application::configure(basePath: dirname(__DIR__))
             \App\Http\Middleware\HandleInertiaRequests::class,
             \Illuminate\Http\Middleware\AddLinkHeadersForPreloadedAssets::class,
         ]);
+        // Global (not in the web group): the admin guard is sorted ahead of the
+        // web group (see below), and errors/redirects must carry the headers too.
+        $middleware->append(\App\Http\Middleware\SecurityHeaders::class);
         $middleware->alias(['admin' => \App\Http\Middleware\EnsureUserIsAdmin::class]);
         // Authorise before route-model binding: otherwise a guest gets 404 for a
         // non-existent /admin/orders/{number} but a login redirect for a real one,

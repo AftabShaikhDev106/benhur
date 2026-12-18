@@ -171,3 +171,11 @@ Fresh sandbox (PostgreSQL 16 started, role + `benhur`/`benhur_test` DBs created,
 | `php artisan test` | ✅ **158 tests, 1739 assertions** |
 | Playwright full set, fresh seed each (exit codes) | checkout 0, admin-orders 0, account 0, admin 0, admin-editors 0, homepage-studio 0, password-reset 0, newsletter-dashboard 0 — 0 console errors |
 | `npm audit --omit=dev` / `composer audit` | ✅ 0 vulnerabilities / ✅ no advisories |
+
+## 2026-12-19 — Session 5: security review / headers
+
+| Check | Result |
+| :--- | :--- |
+| `SecurityHeadersTest` (3, new) | storefront: nosniff, SAMEORIGIN, referrer policy, permissions policy, no HSTS over HTTP, cacheable; `/admin`, `/account`, guest redirect from `/admin/orders` all `no-store` + headers; unknown URL carries headers; password hash / `"password":` / `"remember_token"` absent from account page HTML. **First run failed**: the guest admin redirect had no headers (admin guard sorted ahead of the web group) → middleware made global |
+| `php artisan test` | ✅ **161 tests, 1761 assertions** |
+| Playwright full set (fresh seed each) | all 8 scripts exit 0 |

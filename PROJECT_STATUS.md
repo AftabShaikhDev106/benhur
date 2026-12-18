@@ -55,6 +55,7 @@ _Last updated: 2026-12-19 (session 5 — `claude/amazing-thompson-ooufzn`)_
 6. **Index review** with EXPLAIN on 60k synthetic orders; FK indexes added (TD-041).
 7. **Branded password-reset email** (TD-033 updated).
 8. **zod 4.6.7 + @hookform/resolvers 5.9.2** — high npm advisory closed (TD-036).
+9. **Security review + baseline security headers** (global middleware; no-store on private areas). CSP deferred to the payment step (TD-042).
 
 ## Known gaps / risks (current)
 
