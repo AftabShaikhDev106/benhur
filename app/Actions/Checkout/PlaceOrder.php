@@ -3,6 +3,7 @@
 namespace App\Actions\Checkout;
 
 use App\Exceptions\CheckoutException;
+use App\Jobs\SendOrderConfirmation;
 use App\Models\CartItem;
 use App\Models\Order;
 use App\Models\Product;
@@ -114,6 +115,9 @@ class PlaceOrder
             \App\Services\Catalogue::flush();
 
             CartItem::query()->whereKey($lines->pluck('id'))->delete();
+
+            // Queued only once this transaction commits; never for a rolled-back order.
+            SendOrderConfirmation::dispatch($order->id)->afterCommit();
 
             return $order;
         });

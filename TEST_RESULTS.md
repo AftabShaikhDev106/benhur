@@ -121,3 +121,12 @@ Both fresh-clone failures fixed this session (TD-025).
 | `PasswordResetTest` (8) | guest-only pages with token/email props; identical response for known/unknown email, one notification only to the real account; token stored hashed (not plaintext, `Hash::check` matches); valid token resets once, revokes DB sessions, sign-in with new password; reuse, wrong token, other email and 61-minute-old token refused; password rules; password-less imported client can set one; request endpoint rate-limited (6th → 429); mailed link targets `/reset-password/{token}?email=…` |
 | Playwright `password-reset.cjs` (new) | ✅ login → "Forgot your password?" → generic confirmation → link read from the log mailer → new password → success notice → sign in with new password → reused link refused; 0 console errors |
 | Playwright `admin.cjs`, `account.cjs`, `checkout.cjs` | ✅ 0 console errors |
+
+## 2026-12-18 — Session 4: order-confirmation email (step 11B)
+
+| Check | Result |
+| :--- | :--- |
+| `php artisan test` | ✅ **131 tests, 1320 assertions** |
+| `OrderConfirmationEmailTest` (4) | checkout queues exactly one job for the new order; refused checkout queues nothing (and `PlaceOrder` throws); email sent once, `confirmation_sent_at` stamped, two extra job runs send nothing; rendered email has order number in subject/body, product, "× 2", ₹16,000, address, gift note, "no payment has been taken", never "payment received"; customer-supplied `<script>`/`<img onerror>` escaped |
+| Dev end-to-end (database queue + log mailer) | Playwright checkout → 1 row in `jobs` → `queue:work` ran `SendOrderConfirmation` once → email for the order number in `laravel.log` (count 1), `confirmation_sent_at` set → second worker run: still 1 email |
+| Email rendering | Rendered HTML screenshotted in Chromium: Maison header, unpaid notice, line, totals, address, gift note, CTA |

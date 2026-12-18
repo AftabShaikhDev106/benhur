@@ -16,14 +16,14 @@ Status legend: ✅ done & verified · 🟡 in progress · ⬜ not started · ⛔
 | 8 | Payment abstraction + webhook endpoint (signature-verified), sandbox only | ⛔ provider choice |
 | 9 | Customer account: profile, addresses, orders from DB | ✅ |
 | 10 | Admin orders, customers, inventory ledger, homepage studio, storefront settings | ✅ orders, clients (read-only), dashboard on DB records, inventory ledger, storefront settings, Homepage Editorial Studio |
-| 11 | Newsletter persistence, transactional emails (queued notifications) | 🟡 password reset ✅; order-confirmation email, newsletter ⬜ |
+| 11 | Newsletter persistence, transactional emails (queued notifications) | 🟡 password reset ✅, order-confirmation email ✅ (queued, after-commit, idempotent); newsletter persistence ⬜ |
 | 12 | Analytics via server-side SQL aggregation; audit log | ⬜ |
 | 13 | Legacy localStorage import command (Data URLs → files) | ✅ `benhur:import-legacy`; bags/wishlists imported from the browser on first visit (step 6) |
 | 14 | Shipping integration | ⛔ provider choice |
 | 15 | GST/tax engine & invoices | ⛔ business/tax confirmation |
 | 16 | Browser E2E suite in CI, deployment runbook | 🟡 Playwright scripts in `tests/browser/` (manual run); CI + runbook pending |
 
-**Next priority:** step 11 — queued, idempotent order-confirmation email (sent only after commit) with branded templates (also restyle the reset email) and a local mail catcher; then step 12 (SQL analytics, audit log) and the security/performance review. Owner review needed on decisions 5 and 7 below.
+**Next priority:** Phase 3 review — move dashboard aggregation into PostgreSQL (step 12), index/query review, authorization sweep of admin routes, upload/XSS/CSRF/data-exposure review, dependency advisories (`zod`); plus branded reset-password email and newsletter persistence (rest of step 11). Owner review needed on decisions 5 and 7 below.
 
 ## Open business decisions (owner input needed)
 

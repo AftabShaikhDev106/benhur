@@ -30,7 +30,7 @@ class Order extends Model
         'legacy_id', 'order_number', 'user_id', 'customer_name', 'customer_email', 'status',
         'payment_status', 'payment_provider', 'payment_reference', 'currency', 'subtotal',
         'discount_total', 'shipping_fee', 'tax', 'total', 'shipping_address', 'gift_note', 'paid_at',
-        'stock_reserved', 'stock_released_at', 'cancelled_at',
+        'stock_reserved', 'stock_released_at', 'cancelled_at', 'confirmation_sent_at',
     ];
 
     protected function casts(): array
@@ -46,6 +46,7 @@ class Order extends Model
             'stock_reserved' => 'boolean',
             'stock_released_at' => 'datetime',
             'cancelled_at' => 'datetime',
+            'confirmation_sent_at' => 'datetime',
         ];
     }
 
