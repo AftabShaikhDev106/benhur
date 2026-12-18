@@ -39,6 +39,7 @@ _Last updated: 2026-12-18 12:20 IST (session 4 — `claude/amazing-thompson-ztir
 
 1. Verified repository state: branch at `677e682` = origin, clean tree; documentation read.
 2. **Homepage Editorial Studio** (`/admin/homepage`) — completes step 10 (TD-032). The Phase 1 `AdminMilestoneView` placeholder is removed (no admin route uses it any more).
+3. **Password reset** (step 11A): forgot/reset pages, hashed expiring single-use tokens, throttling, no account enumeration, sessions revoked on reset (TD-033).
 
 ## Known gaps / risks (current)
 
@@ -48,8 +49,8 @@ _Last updated: 2026-12-18 12:20 IST (session 4 — `claude/amazing-thompson-ztir
 - Homepage studio has no draft/preview or revision history: publishing replaces the live document (previous version not kept). Adding new section *types* requires code.
 - Settings changes are not yet audited (step 12).
 - Inventory ledger starts with this release (no historical movements); seed/import stock changes are not recorded.
-- No order confirmation email yet (step 11).
-- Imported Phase 1 customers have no password and there is no password-reset flow yet (step 11).
+- No order confirmation email yet (step 11B — next).
+- Reset email uses Laravel's default notification layout (branded templates pending).
 - The concurrency test for the last unit runs the two checkouts sequentially against the locked path; true parallel load has not been exercised.
 - `npm audit`: `zod <4.6.6` high advisory still open (upgrade to v4 needs form-schema review).
 - Orphaned image uploads are not garbage-collected (TD-018).

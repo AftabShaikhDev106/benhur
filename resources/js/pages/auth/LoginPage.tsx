@@ -9,6 +9,7 @@ import { Button } from '@/components/common/Button';
 import { EditorialHeading } from '@/components/common/EditorialHeading';
 import { Input } from '@/components/common/Input';
 import { applyServerErrors } from '@/lib/forms';
+import { useFlashFeedback } from '@/lib/useFlashFeedback';
 
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const PHONE_REGEX = /^[+()\-\s0-9]{7,20}$/;
@@ -43,6 +44,7 @@ export function LoginPage({ adminMode = false, demoAccounts = null }: LoginPageP
   const isAdminMode = adminMode || searchParams.get('mode') === 'admin';
 
   const [showPassword, setShowPassword] = useState(false);
+  const flash = useFlashFeedback();
   const [authError, setAuthError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
 
@@ -152,7 +154,16 @@ export function LoginPage({ adminMode = false, demoAccounts = null }: LoginPageP
                 />
                 <span>Keep me signed in</span>
               </label>
+              <Link to="/forgot-password" className="font-sans text-xs text-ink-700 underline underline-offset-4 hover:text-gold-600">
+                Forgot your password?
+              </Link>
             </div>
+
+            {flash.message && flash.tone === 'success' && (
+              <div className="border border-maison-emerald/30 bg-maison-emerald/10 px-4 py-2.5 font-sans text-xs text-maison-emerald">
+                {flash.message}
+              </div>
+            )}
 
             {authError && (
               <div className="border border-maison-burgundy/30 bg-maison-burgundy/10 px-4 py-2.5 font-sans text-xs text-maison-burgundy">

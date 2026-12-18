@@ -9,21 +9,21 @@ Status legend: ✅ done & verified · 🟡 in progress · ⬜ not started · ⛔
 | 1 | Laravel 13 + Inertia + React/Vite foundation; React Router replaced by Laravel routes + Inertia navigation; persistent layouts | ✅ |
 | 2 | PostgreSQL schema (catalogue, customers, orders, CMS, settings) + repeatable seed from the Phase 1 dataset | ✅ |
 | 3 | Server-authoritative catalogue: storefront pages receive products/collections/homepage/settings as Inertia props | ✅ |
-| 4 | Session authentication (customer register/login/logout), admin role, `auth`/`admin` middleware, policies; remove simulated auth | ✅ (password reset email flow pending step 11) |
+| 4 | Session authentication (customer register/login/logout), admin role, `auth`/`admin` middleware, policies; remove simulated auth | ✅ (password reset added in step 11) |
 | 5 | Admin product & collection CRUD persisted server-side with Form Requests; image uploads to `storage` disk | ✅ |
 | 6 | Server cart & wishlist (guest token + user), merge on login | ✅ (incl. one-time Phase 1 localStorage import, daily guest-row prune) |
 | 7 | Checkout: server-priced order creation, transactional stock reservation with row locks, price snapshots | ✅ (signed-in clients; orders Pending/unpaid until step 8) |
 | 8 | Payment abstraction + webhook endpoint (signature-verified), sandbox only | ⛔ provider choice |
 | 9 | Customer account: profile, addresses, orders from DB | ✅ |
 | 10 | Admin orders, customers, inventory ledger, homepage studio, storefront settings | ✅ orders, clients (read-only), dashboard on DB records, inventory ledger, storefront settings, Homepage Editorial Studio |
-| 11 | Newsletter persistence, transactional emails (queued notifications) | ⬜ |
+| 11 | Newsletter persistence, transactional emails (queued notifications) | 🟡 password reset ✅; order-confirmation email, newsletter ⬜ |
 | 12 | Analytics via server-side SQL aggregation; audit log | ⬜ |
 | 13 | Legacy localStorage import command (Data URLs → files) | ✅ `benhur:import-legacy`; bags/wishlists imported from the browser on first visit (step 6) |
 | 14 | Shipping integration | ⛔ provider choice |
 | 15 | GST/tax engine & invoices | ⛔ business/tax confirmation |
 | 16 | Browser E2E suite in CI, deployment runbook | 🟡 Playwright scripts in `tests/browser/` (manual run); CI + runbook pending |
 
-**Next priority:** step 11 — password reset (expiring single-use tokens, rate limited) and queued, idempotent order-confirmation emails with a local mail catcher; then step 12 (SQL analytics, audit log) and the security/performance review. Owner review needed on decisions 5 and 7 below.
+**Next priority:** step 11 — queued, idempotent order-confirmation email (sent only after commit) with branded templates (also restyle the reset email) and a local mail catcher; then step 12 (SQL analytics, audit log) and the security/performance review. Owner review needed on decisions 5 and 7 below.
 
 ## Open business decisions (owner input needed)
 

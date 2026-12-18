@@ -112,3 +112,12 @@ Both fresh-clone failures fixed this session (TD-025).
 | `npx tsc -b` / `npm run build` | ✅ / ✅ |
 | Playwright `homepage-studio.cjs` (new) | ✅ studio renders; unsafe link refused with field error; hero image upload → `/storage/homepage/…webp`; hide section, reorder, curate shelf; publish; public homepage shows new heading and uploaded image; 0 console errors |
 | Playwright `checkout.cjs` → `admin-orders.cjs`, `account.cjs`, `admin.cjs` | ✅ 0 console errors |
+
+## 2026-12-18 — Session 4: password reset (step 11A)
+
+| Check | Result |
+| :--- | :--- |
+| `php artisan test` | ✅ **127 tests, 1306 assertions** |
+| `PasswordResetTest` (8) | guest-only pages with token/email props; identical response for known/unknown email, one notification only to the real account; token stored hashed (not plaintext, `Hash::check` matches); valid token resets once, revokes DB sessions, sign-in with new password; reuse, wrong token, other email and 61-minute-old token refused; password rules; password-less imported client can set one; request endpoint rate-limited (6th → 429); mailed link targets `/reset-password/{token}?email=…` |
+| Playwright `password-reset.cjs` (new) | ✅ login → "Forgot your password?" → generic confirmation → link read from the log mailer → new password → success notice → sign in with new password → reused link refused; 0 console errors |
+| Playwright `admin.cjs`, `account.cjs`, `checkout.cjs` | ✅ 0 console errors |
