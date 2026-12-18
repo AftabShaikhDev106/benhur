@@ -64,7 +64,7 @@ _Last updated: 2026-12-19 (session 5 — `claude/amazing-thompson-ooufzn`)_
 15. **Orphaned upload report/prune command** (dry-run by default) (TD-047).
 16. **Independent code review** of the session: CSV export row loss (>500), shared rate-limit counter, opt-out override, remember-me on password change, audit numeric-string diff, plain-text reset email — all fixed with tests (TD-048).
 
-**Session 5 result:** 177 PHPUnit tests / 1,991 assertions green; 10 Playwright flows green (`scripts/browser-tests.sh`); `npm audit --omit=dev` and `composer audit` clean. 21 commits on `claude/amazing-thompson-ooufzn` (since `91076c7`), all pushed. Nothing deployed.
+**Session 5 result:** 177 PHPUnit tests / 1,991 assertions green; 10 Playwright flows green (`scripts/browser-tests.sh`); `npm audit --omit=dev` and `composer audit` clean. 20 commits on `claude/amazing-thompson-ooufzn` (since `91076c7`), all pushed. Nothing deployed.
 
 **Next steps (independent):** manual screen-reader pass of checkout/account; run the CI workflow once on a PR when the owner wants it. Everything else on the roadmap now waits for the owner decisions below.
 
