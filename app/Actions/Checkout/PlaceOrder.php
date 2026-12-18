@@ -100,7 +100,9 @@ class PlaceOrder
                 'total' => Money::toDecimal($totals['total']),
                 'shipping_address' => $address,
                 'gift_note' => $giftNote ?: null,
+                'stock_reserved' => true,
             ]);
+            $order->statusEvents()->create(['from_status' => null, 'to_status' => 'Pending', 'user_id' => $user->id, 'note' => 'Order placed at checkout']);
             $order->items()->createMany($snapshots);
 
             foreach ($snapshots as $snapshot) {

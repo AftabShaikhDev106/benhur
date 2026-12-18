@@ -48,8 +48,8 @@ const ADMIN_NAV_GROUPS: AdminNavGroup[] = [
   {
     heading: 'Sales',
     items: [
-      { to: '/admin/orders', label: 'Orders', icon: ShoppingBag, upcoming: true },
-      { to: '/admin/customers', label: 'Customers', icon: Users, upcoming: true },
+      { to: '/admin/orders', label: 'Orders', icon: ShoppingBag },
+      { to: '/admin/customers', label: 'Customers', icon: Users },
     ],
   },
   {

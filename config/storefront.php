@@ -17,4 +17,15 @@ return [
         'lowStockThreshold' => 10,
         'giftWrappingEnabled' => true,
     ],
+
+    /*
+    | Unpaid-order stock reservation (PROPOSAL — owner review pending).
+    | Hours an unpaid, Pending checkout order may hold stock before
+    | `benhur:release-expired-reservations` (scheduled hourly) cancels it and
+    | returns the units. null/empty = disabled (orders hold stock until an
+    | admin cancels them). See TECHNICAL_DECISIONS.md TD-027.
+    */
+    'unpaid_reservation_hours' => env('UNPAID_RESERVATION_HOURS') !== null && env('UNPAID_RESERVATION_HOURS') !== ''
+        ? (int) env('UNPAID_RESERVATION_HOURS')
+        : null,
 ];

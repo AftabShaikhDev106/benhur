@@ -94,8 +94,13 @@ class AuthenticationTest extends TestCase
             $this->post('/login', ['identifier' => $user->email, 'password' => 'nope']);
         }
 
+        // The remaining seconds can tick from 60 to 59 between requests: match the message, not the exact count.
         $this->post('/login', ['identifier' => $user->email, 'password' => 'password'])
-            ->assertSessionHasErrors(['identifier' => 'Too many sign-in attempts. Please try again in 60 seconds.']);
+            ->assertSessionHasErrors('identifier');
+        $this->assertMatchesRegularExpression(
+            '/^Too many sign-in attempts\. Please try again in (59|60) seconds\.$/',
+            session('errors')->first('identifier'),
+        );
         $this->assertGuest();
     }
 

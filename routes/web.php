@@ -5,7 +5,10 @@ use App\Http\Controllers\Account\OrderController as AccountOrderController;
 use App\Http\Controllers\Account\OverviewController;
 use App\Http\Controllers\Account\ProfileController;
 use App\Http\Controllers\Admin\CollectionController as AdminCollectionController;
+use App\Http\Controllers\Admin\CustomerController as AdminCustomerController;
+use App\Http\Controllers\Admin\DashboardController;
 use App\Http\Controllers\Admin\ImageUploadController;
+use App\Http\Controllers\Admin\OrderController as AdminOrderController;
 use App\Http\Controllers\Admin\ProductController as AdminProductController;
 use App\Http\Controllers\Auth\AuthenticatedSessionController;
 use App\Http\Controllers\Auth\RegisteredUserController;
@@ -108,7 +111,7 @@ Route::middleware('auth')->prefix('account')->name('account.')->group(function (
 */
 
 Route::middleware('admin')->prefix('admin')->name('admin.')->group(function () {
-    Route::inertia('/', 'admin/AdminDashboardPage')->name('dashboard');
+    Route::get('/', DashboardController::class)->name('dashboard');
     Route::redirect('/dashboard', '/admin');
 
     Route::inertia('/products', 'admin/AdminProductsPage')->name('products.index');
@@ -135,9 +138,13 @@ Route::middleware('admin')->prefix('admin')->name('admin.')->group(function () {
 
     Route::post('/uploads/images', ImageUploadController::class)->middleware('throttle:60,1')->name('uploads.images');
 
+    Route::get('/orders', [AdminOrderController::class, 'index'])->name('orders.index');
+    Route::get('/orders/{order:order_number}', [AdminOrderController::class, 'show'])->name('orders.show');
+    Route::patch('/orders/{order:order_number}/status', [AdminOrderController::class, 'updateStatus'])->name('orders.status');
+
+    Route::get('/customers', [AdminCustomerController::class, 'index'])->name('customers');
+
     $upcoming = [
-        'orders' => ['Order Management', 'Inspect client orders and update fulfillment statuses.'],
-        'customers' => ['Private Clients', 'View registered clients, tiers, and lifetime value.'],
         'inventory' => ['Inventory Ledger', 'Monitor flacon & variant stock levels and restock thresholds.'],
         'homepage' => ['Homepage Editorial Studio', 'Edit hero copy/imagery, announcement bar, curated rows, and section order.'],
         'settings' => ['Boutique Settings', 'Configure shipping thresholds, currency display, and sample allowances.'],

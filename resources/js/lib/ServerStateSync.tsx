@@ -35,7 +35,7 @@ export function ServerStateSync() {
 
   // Hand any Phase 1 browser-stored bag/wishlist to Laravel once.
   useEffect(() => {
-    importLegacyBagAndWishlist();
+    void importLegacyBagAndWishlist();
   }, []);
 
   return null;

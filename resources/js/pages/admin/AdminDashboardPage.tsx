@@ -41,12 +41,11 @@ import {
   type DashboardDateRange,
   type PeriodComparison,
 } from '@/services/adminAnalyticsService';
-import { customerService } from '@/services/customerService';
-import { orderService } from '@/services/orderService';
+import { router } from '@inertiajs/react';
 import { settingsService } from '@/services/settingsService';
 import { useAuthStore } from '@/stores/authStore';
 import { useProductStore } from '@/stores/productStore';
-import type { Order, OrderStatus } from '@/types';
+import type { Customer, Order, OrderStatus } from '@/types';
 import { formatDate, formatPrice } from '@/utils/format';
 
 function getOrderBadgeVariant(status: OrderStatus): 'emerald' | 'burgundy' | 'gold' | 'neutral' {
@@ -102,20 +101,22 @@ function ComparisonIndicator({
   );
 }
 
-export function AdminDashboardPage() {
+interface AdminDashboardPageProps {
+  orders: Order[];
+  customers: Customer[];
+}
+
+/** Orders and customers are PostgreSQL records supplied by Admin\\DashboardController. */
+export function AdminDashboardPage({ orders, customers }: AdminDashboardPageProps) {
   const session = useAuthStore((s) => s.session);
   const products = useProductStore((s) => s.products);
-  const hydrateCatalog = useProductStore((s) => s.hydrate);
 
   const [dateRange, setDateRange] = useState<DashboardDateRange>('90d');
-  const [refreshTick, setRefreshTick] = useState(0);
   const [lastRefreshedAt, setLastRefreshedAt] = useState<Date>(() => new Date());
   const [inspectedOrder, setInspectedOrder] = useState<Order | null>(null);
 
   const settings = settingsService.get();
 
-  const orders = useMemo(() => orderService.getAll(), [refreshTick]);
-  const customers = useMemo(() => customerService.getAll(), [refreshTick]);
 
   const referenceNow = useMemo(() => lastRefreshedAt, [lastRefreshedAt]);
   const bounds = useMemo(
@@ -159,9 +160,10 @@ export function AdminDashboardPage() {
   );
 
   const handleRefresh = () => {
-    hydrateCatalog();
-    setRefreshTick((t) => t + 1);
-    setLastRefreshedAt(new Date());
+    router.reload({
+      only: ['orders', 'customers', 'catalog', 'settings'],
+      onSuccess: () => setLastRefreshedAt(new Date()),
+    });
   };
 
   const formattedCurrentDate = new Intl.DateTimeFormat('en-IN', {
