@@ -59,6 +59,7 @@ _Last updated: 2026-12-19 (session 5 — `claude/amazing-thompson-ooufzn`)_
 11. **SEO metadata** rendered by Laravel (title, description, canonical, OG, robots) + `SeoHead` on client visits, `/sitemap.xml`, dynamic `/robots.txt` (TD-043). Bundle measured (TD-044).
 12. **Accessibility**: axe WCAG 2.1 AA scan of 24 pages + overlays now clean; gold button contrast, header button names, secondary-text contrast fixed; skip link added (TD-045). The gold button is slightly darker (gold-600) — owner review.
 13. **Change password** from the account profile (other devices signed out) (TD-046).
+14. **Client dossier** `/admin/customers/{id}` (read-only: contact, addresses, order history, lifetime value, wishlist/bag size), linked from the directory.
 9. **Security review + baseline security headers** (global middleware; no-store on private areas). CSP deferred to the payment step (TD-042).
 
 ## Known gaps / risks (current)

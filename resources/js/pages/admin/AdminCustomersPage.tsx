@@ -87,7 +87,7 @@ export function AdminCustomersPage({ customers }: { customers: AdminCustomer[] }
               rows.map((c) => (
                 <tr key={c.id} className="hover:bg-ivory-50">
                   <td className="px-5 py-4">
-                    <p className="text-ink-950">{c.firstName} {c.lastName}</p>
+                    <Link to={`/admin/customers/${c.id}`} className="text-ink-950 hover:text-gold-600">{c.firstName} {c.lastName}</Link>
                     <p className="text-ink-500">{c.email}{c.phone ? ` · ${c.phone}` : ''}</p>
                     {c.hasPassword === false && <p className="text-[10px] uppercase tracking-editorial text-gold-600">Imported · no password set</p>}
                   </td>

@@ -215,3 +215,11 @@ Fresh sandbox (PostgreSQL 16 started, role + `benhur`/`benhur_test` DBs created,
 | `php artisan test` | ✅ **173 tests, 1921 assertions** |
 | Playwright `account.cjs` (password steps added) | wrong current password refused, change succeeds, sign-in with the new password; 0 console errors |
 | Playwright `a11y.cjs` | ✅ profile page still clean with the new form |
+
+## 2026-12-19 — Session 5: client dossier
+
+| Check | Result |
+| :--- | :--- |
+| `AdminInsightsTest::test_client_dossier_shows_profile_addresses_and_orders` (new) | guest → login, client → 403; admin sees profile (no password field), all orders, summary count and lifetime value (revenue statuses), addresses; admin id and unknown id → 404. Authorization sweep covers the new route |
+| `php artisan test` | ✅ **174 tests, 1948 assertions** |
+| Playwright `admin.cjs` (+ dossier step), `a11y.cjs` (+ dossier page) | ✅ |

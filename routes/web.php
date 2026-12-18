@@ -171,6 +171,7 @@ Route::middleware('admin')->prefix('admin')->name('admin.')->group(function () {
     Route::patch('/orders/{order:order_number}/status', [AdminOrderController::class, 'updateStatus'])->name('orders.status');
 
     Route::get('/customers', [AdminCustomerController::class, 'index'])->name('customers');
+    Route::get('/customers/{customer}', [AdminCustomerController::class, 'show'])->whereNumber('customer')->name('customers.show');
 
     Route::get('/newsletter', [AdminNewsletterController::class, 'index'])->name('newsletter');
     Route::get('/newsletter/export', [AdminNewsletterController::class, 'export'])->name('newsletter.export');

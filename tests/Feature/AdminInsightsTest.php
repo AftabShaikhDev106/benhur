@@ -68,4 +68,27 @@ class AdminInsightsTest extends TestCase
                     && ! collect($list)->contains(fn ($c) => $c['email'] === User::where('role', 'admin')->value('email'));
             }));
     }
+
+    public function test_client_dossier_shows_profile_addresses_and_orders(): void
+    {
+        $client = User::where('email', 'camille.laurent@example.com')->firstOrFail();
+        $orders = Order::where('user_id', $client->id)->count();
+        $lifetime = (float) Order::where('user_id', $client->id)->whereIn('status', Order::REVENUE_STATUSES)->sum('total');
+
+        $this->get("/admin/customers/{$client->id}")->assertRedirect('/login?mode=admin');
+        $this->actingAs($client)->get("/admin/customers/{$client->id}")->assertForbidden();
+
+        $this->actingAs($this->admin())->get("/admin/customers/{$client->id}")->assertInertia(fn (Assert $page) => $page
+            ->component('admin/AdminCustomerDetailPage')
+            ->where('customer.email', 'camille.laurent@example.com')
+            ->missing('customer.password')
+            ->has('orders', $orders)
+            ->where('summary.orders', $orders)
+            ->where('summary.lifetimeValue', fn ($v) => abs($v - $lifetime) < 0.001)
+            ->has('addresses'));
+
+        // Administrators are not clients; unknown ids are 404.
+        $this->actingAs($this->admin())->get('/admin/customers/'.$this->admin()->id)->assertNotFound();
+        $this->actingAs($this->admin())->get('/admin/customers/999999')->assertNotFound();
+    }
 }

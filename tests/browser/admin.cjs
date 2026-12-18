@@ -18,6 +18,9 @@ const ok = (c, m) => { if (!c) throw new Error('ASSERT: ' + m); console.log('✓
   await p.fill('input[name=contactEmail]', 'not-an-email');
   await p.getByRole('button', { name: 'Save Settings' }).click(); await p.waitForTimeout(400);
   ok(await p.locator('text=Enter a valid email address.').count() > 0, 'settings validation shown');
+  await p.goto(B + '/admin/customers');
+  await p.getByRole('link', { name: 'Camille Laurent' }).click(); await p.waitForURL(/\/admin\/customers\/\d+$/);
+  ok(await p.locator('text=Client Dossier').count() === 1 && await p.locator('text=Order History').count() === 1, 'client dossier opens from the directory');
   await p.goto(B + '/admin/audit');
   ok(await p.locator('text=Settings updated').count() > 0 && await p.locator('text=standardShippingFee').count() > 0, 'audit trail shows the settings change');
   await p.selectOption('select[name=area]', 'product'); await p.waitForURL(/area=product/);

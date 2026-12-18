@@ -15,7 +15,7 @@ Status legend: ✅ done & verified · 🟡 in progress · ⬜ not started · ⛔
 | 7 | Checkout: server-priced order creation, transactional stock reservation with row locks, price snapshots | ✅ (signed-in clients; orders Pending/unpaid until step 8) |
 | 8 | Payment abstraction + webhook endpoint (signature-verified), sandbox only | ⛔ provider choice |
 | 9 | Customer account: profile, addresses, orders from DB | ✅ |
-| 10 | Admin orders, customers, inventory ledger, homepage studio, storefront settings | ✅ orders, clients (read-only), dashboard on DB records, inventory ledger, storefront settings, Homepage Editorial Studio |
+| 10 | Admin orders, customers, inventory ledger, homepage studio, storefront settings | ✅ orders, clients (read-only directory + dossier), dashboard on DB records, inventory ledger, storefront settings, Homepage Editorial Studio |
 | 11 | Newsletter persistence, transactional emails (queued notifications) | ✅ password reset, order-confirmation email (queued, after-commit, idempotent), newsletter persistence with signed unsubscribe + admin list/CSV (TD-037). Branded reset email ✅. Marketing dispatch ⛔ provider |
 | 12 | Analytics via server-side SQL aggregation; audit log | ✅ dashboard aggregated in PostgreSQL on the Asia/Kolkata calendar (TD-038); audit trail for settings/homepage/products/collections (TD-039) |
 | 13 | Legacy localStorage import command (Data URLs → files) | ✅ `benhur:import-legacy`; bags/wishlists imported from the browser on first visit (step 6) |

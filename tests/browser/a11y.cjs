@@ -7,7 +7,7 @@ const ok = (c, m) => { if (!c) throw new Error('ASSERT: ' + m); console.log('✓
 const PAGES = {
   guest: ['/', '/fragrances', '/fragrances/oud-celeste', '/collections', '/collections/jardin-de-grasse', '/cart', '/login', '/register', '/forgot-password', '/search?q=rose'],
   customer: ['/account', '/account/profile', '/account/orders', '/account/addresses', '/checkout'],
-  admin: ['/admin', '/admin/products', '/admin/orders', '/admin/customers', '/admin/inventory', '/admin/settings', '/admin/homepage', '/admin/newsletter', '/admin/audit'],
+  admin: ['/admin', '/admin/products', '/admin/orders', '/admin/customers', '/admin/customers/1', '/admin/inventory', '/admin/settings', '/admin/homepage', '/admin/newsletter', '/admin/audit'],
 };
 const scan = async (p) => {
   await p.addScriptTag({ content: AXE });
