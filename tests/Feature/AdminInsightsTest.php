@@ -32,17 +32,16 @@ class AdminInsightsTest extends TestCase
         $this->actingAs($customer)->get('/admin/customers')->assertForbidden();
     }
 
-    public function test_dashboard_receives_database_orders_and_customers(): void
+    public function test_dashboard_receives_an_aggregated_report_not_every_order(): void
     {
-        $orders = Order::count();
-        $customers = User::where('role', 'customer')->count();
-
         $this->actingAs($this->admin())->get('/admin')->assertInertia(fn (Assert $page) => $page
             ->component('admin/AdminDashboardPage')
-            ->has('orders', $orders)
-            ->has('orders.0.items')
-            ->has('customers', $customers)
-            ->where('customers', fn ($list) => collect($list)->every(fn ($c) => ! isset($c['password']) && ! isset($c['remember_token']))));
+            ->missing('orders')->missing('customers')
+            ->where('dashboard.range.key', '90d')
+            ->has('dashboard.metrics.totalRevenue')
+            ->has('dashboard.customerActivity.recentCustomers')
+            ->where('dashboard.customerActivity.recentCustomers', fn ($list) => count($list) <= 5
+                && collect($list)->every(fn ($c) => ! isset($c['password']) && ! isset($c['remember_token']))));
     }
 
     public function test_customer_lifetime_value_is_aggregated_from_their_orders_excluding_cancelled(): void

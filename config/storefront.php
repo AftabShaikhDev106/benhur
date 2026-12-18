@@ -28,4 +28,10 @@ return [
     'unpaid_reservation_hours' => env('UNPAID_RESERVATION_HOURS') !== null && env('UNPAID_RESERVATION_HOURS') !== ''
         ? (int) env('UNPAID_RESERVATION_HOURS')
         : null,
+
+    /*
+    | Calendar used for admin reporting (dashboard day/month boundaries).
+    | Timestamps are stored in UTC; the boutique reports in Indian time.
+    */
+    'reporting_timezone' => env('STORE_REPORTING_TIMEZONE', 'Asia/Kolkata'),
 ];

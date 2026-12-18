@@ -30,22 +30,17 @@ import { Drawer } from '@/components/common/Drawer';
 import { Select } from '@/components/common/Select';
 import {
   DASHBOARD_DATE_RANGES,
-  getCustomerActivity,
-  getDashboardMetrics,
-  getDateRangeBounds,
+  DEFAULT_DASHBOARD_RANGE,
   getInventoryAlerts,
-  getOrderStatusDistribution,
-  getRecentOrders,
-  getRevenueSeries,
-  getTopSellingProducts,
   type DashboardDateRange,
+  type DashboardReport,
   type PeriodComparison,
 } from '@/services/adminAnalyticsService';
 import { router } from '@inertiajs/react';
 import { settingsService } from '@/services/settingsService';
 import { useAuthStore } from '@/stores/authStore';
 import { useProductStore } from '@/stores/productStore';
-import type { Customer, Order, OrderStatus } from '@/types';
+import type { Order, OrderStatus } from '@/types';
 import { formatDate, formatPrice } from '@/utils/format';
 
 function getOrderBadgeVariant(status: OrderStatus): 'emerald' | 'burgundy' | 'gold' | 'neutral' {
@@ -102,67 +97,56 @@ function ComparisonIndicator({
 }
 
 interface AdminDashboardPageProps {
-  orders: Order[];
-  customers: Customer[];
+  dashboard: DashboardReport;
 }
 
-/** Orders and customers are PostgreSQL records supplied by Admin\\DashboardController. */
-export function AdminDashboardPage({ orders, customers }: AdminDashboardPageProps) {
+/**
+ * Figures are aggregated in PostgreSQL by App\Services\DashboardAnalytics for the
+ * selected range (`/admin?range=`); only inventory alerts are derived here from the
+ * admin catalogue.
+ */
+export function AdminDashboardPage({ dashboard }: AdminDashboardPageProps) {
   const session = useAuthStore((s) => s.session);
   const products = useProductStore((s) => s.products);
 
-  const [dateRange, setDateRange] = useState<DashboardDateRange>('90d');
-  const [lastRefreshedAt, setLastRefreshedAt] = useState<Date>(() => new Date());
   const [inspectedOrder, setInspectedOrder] = useState<Order | null>(null);
+  const [loading, setLoading] = useState(false);
 
   const settings = settingsService.get();
 
-
-  const referenceNow = useMemo(() => lastRefreshedAt, [lastRefreshedAt]);
-  const bounds = useMemo(
-    () => getDateRangeBounds(dateRange, referenceNow),
-    [dateRange, referenceNow],
-  );
-
-  const metrics = useMemo(
-    () => getDashboardMetrics(orders, customers, dateRange, referenceNow),
-    [orders, customers, dateRange, referenceNow],
-  );
-
-  const revenueSeries = useMemo(
-    () => getRevenueSeries(orders, dateRange, referenceNow),
-    [orders, dateRange, referenceNow],
-  );
-
-  const statusDistribution = useMemo(
-    () => getOrderStatusDistribution(orders, dateRange, referenceNow),
-    [orders, dateRange, referenceNow],
-  );
-
-  const recentOrders = useMemo(
-    () => getRecentOrders(orders, dateRange, 5, referenceNow),
-    [orders, dateRange, referenceNow],
-  );
-
-  const topSelling = useMemo(
-    () => getTopSellingProducts(orders, products, dateRange, 5, referenceNow),
-    [orders, products, dateRange, referenceNow],
-  );
+  const {
+    range: bounds,
+    metrics,
+    revenueSeries,
+    statusDistribution,
+    recentOrders,
+    topSelling,
+    customerActivity,
+  } = dashboard;
+  const dateRange = bounds.key;
+  const referenceNow = useMemo(() => new Date(bounds.generatedAt), [bounds.generatedAt]);
 
   const inventoryAlerts = useMemo(
     () => getInventoryAlerts(products, settings.lowStockThreshold),
     [products, settings.lowStockThreshold],
   );
 
-  const customerActivity = useMemo(
-    () => getCustomerActivity(customers, dateRange, 5, referenceNow),
-    [customers, dateRange, referenceNow],
-  );
+  const setDateRange = (range: DashboardDateRange) => {
+    router.get('/admin', range === DEFAULT_DASHBOARD_RANGE ? {} : { range }, {
+      only: ['dashboard'],
+      preserveState: true,
+      preserveScroll: true,
+      replace: true,
+      onStart: () => setLoading(true),
+      onFinish: () => setLoading(false),
+    });
+  };
 
   const handleRefresh = () => {
     router.reload({
-      only: ['orders', 'customers', 'catalog', 'settings'],
-      onSuccess: () => setLastRefreshedAt(new Date()),
+      only: ['dashboard', 'catalog', 'settings'],
+      onStart: () => setLoading(true),
+      onFinish: () => setLoading(false),
     });
   };
 
@@ -171,6 +155,7 @@ export function AdminDashboardPage({ orders, customers }: AdminDashboardPageProp
     year: 'numeric',
     month: 'long',
     day: 'numeric',
+    timeZone: bounds.timezone,
   }).format(referenceNow);
 
   return (
@@ -192,6 +177,7 @@ export function AdminDashboardPage({ orders, customers }: AdminDashboardPageProp
                 label="Date Range"
                 aria-label="Dashboard date range"
                 value={dateRange}
+                disabled={loading}
                 onChange={(e) => setDateRange(e.target.value as DashboardDateRange)}
               >
                 {DASHBOARD_DATE_RANGES.map((opt) => (
@@ -206,9 +192,10 @@ export function AdminDashboardPage({ orders, customers }: AdminDashboardPageProp
               type="button"
               variant="outline"
               onClick={handleRefresh}
+              disabled={loading}
               className="h-[42px]"
             >
-              <RefreshCw className="h-3.5 w-3.5 stroke-[1.4]" />
+              <RefreshCw className={`h-3.5 w-3.5 stroke-[1.4] ${loading ? 'animate-spin' : ''}`} />
               Refresh
             </Button>
           </div>
@@ -219,10 +206,11 @@ export function AdminDashboardPage({ orders, customers }: AdminDashboardPageProp
             <span className="font-medium text-ink-950">Revenue Rule:</span> Includes Pending, Processing, Dispatched & Delivered orders; Cancelled orders are excluded.
           </p>
           <span className="font-sans text-[11px] text-ink-500">
-            Derived from Maison database records · Refreshed{' '}
-            {lastRefreshedAt.toLocaleTimeString('en-IN', {
+            Aggregated from Maison database records ({bounds.timezone} calendar) · Refreshed{' '}
+            {referenceNow.toLocaleTimeString('en-IN', {
               hour: '2-digit',
               minute: '2-digit',
+              timeZone: bounds.timezone,
             })}
           </span>
         </div>
