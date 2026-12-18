@@ -14,7 +14,7 @@ Tick only with evidence (test name, command output or screenshot noted in `TEST_
 - [ ] Shipping integration — blocked on provider choice
 - [ ] GST/tax rules confirmed and implemented — blocked on business confirmation
 - [x] Customer account workflows (profile, addresses, orders) on DB data — `AccountTest`, `AuthenticationTest`, Playwright `tests/browser/account.cjs`
-- [~] Admin workflows: products, collections and image uploads done (`CatalogueTest`, Playwright `catalogue.cjs`); remaining on DB data: orders, customers, inventory, homepage, settings) on DB data
-- [x] Data migration from Phase 1 dataset tested and repeatable (`LegacyImportTest`; cart/wishlist dumps pending)
+- [~] Admin workflows on DB data: products, collections, image uploads (`CatalogueTest`), orders with audited transitions and stock-returning cancellation (`AdminOrderTest`, Playwright `tests/browser/admin-orders.cjs`), client directory and dashboard analytics (`AdminInsightsTest`) done; inventory ledger, homepage studio, settings pending
+- [x] Data migration from Phase 1 dataset tested and repeatable (`LegacyImportTest`; browser-held bags/wishlists handed over on first visit — `CartTest`, Playwright `checkout.cjs`)
 - [ ] Automated feature tests + browser tests pass
 - [ ] Setup and deployment procedures documented

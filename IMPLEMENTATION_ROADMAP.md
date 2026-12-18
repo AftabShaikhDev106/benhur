@@ -15,7 +15,7 @@ Status legend: ✅ done & verified · 🟡 in progress · ⬜ not started · ⛔
 | 7 | Checkout: server-priced order creation, transactional stock reservation with row locks, price snapshots | ✅ (signed-in clients; orders Pending/unpaid until step 8) |
 | 8 | Payment abstraction + webhook endpoint (signature-verified), sandbox only | ⛔ provider choice |
 | 9 | Customer account: profile, addresses, orders from DB | ✅ |
-| 10 | Admin orders, customers, inventory ledger, homepage studio, storefront settings | ⬜ |
+| 10 | Admin orders, customers, inventory ledger, homepage studio, storefront settings | 🟡 orders ✅ (list/search/filters/detail/audited transitions/cancel with stock return), clients ✅ (read-only directory), dashboard analytics on DB records ✅; inventory ledger, homepage studio, settings ⬜ |
 | 11 | Newsletter persistence, transactional emails (queued notifications) | ⬜ |
 | 12 | Analytics via server-side SQL aggregation; audit log | ⬜ |
 | 13 | Legacy localStorage import command (Data URLs → files) | ✅ `benhur:import-legacy`; bags/wishlists imported from the browser on first visit (step 6) |
@@ -23,7 +23,7 @@ Status legend: ✅ done & verified · 🟡 in progress · ⬜ not started · ⛔
 | 15 | GST/tax engine & invoices | ⛔ business/tax confirmation |
 | 16 | Browser E2E suite in CI, deployment runbook | 🟡 Playwright scripts in `tests/browser/` (manual run); CI + runbook pending |
 
-**Next priority:** step 10 — admin orders first (orders placed at checkout are in PostgreSQL but the admin dashboard still reads the Phase 1 mock `orderService`), then customers, inventory ledger, homepage studio, settings.
+**Next priority:** remainder of step 10 — inventory ledger (stock movements table fed by checkout, cancellation and admin edits), then storefront settings and homepage studio editors persisted to the `settings` documents. Owner review needed on decisions 5 and 7 below.
 
 ## Open business decisions (owner input needed)
 
@@ -31,6 +31,6 @@ Status legend: ✅ done & verified · 🟡 in progress · ⬜ not started · ⛔
 2. **Shipping provider** — candidates: Shiprocket (aggregator), Delhivery, Blue Dart. Need: choice, pickup address, package dimensions per volume.
 3. **GST treatment** — whether listed prices are GST-inclusive, applicable rate/HSN for perfumes, GSTIN, invoice format. Until confirmed the checkout shows **no separate tax line** and treats prices as final (the former hard-coded 8 % estimate is removed rather than guessed).
 4. **Customer tiers** (Private Client / Connoisseur / Collector) — rules for promotion (spend thresholds?) or manual assignment.
-5. **Order statuses** — confirm the lifecycle (Pending → Processing → Dispatched → Delivered / Cancelled) and whether refunds/returns need states.
+5. **Order statuses** — confirm the lifecycle. Implemented **provisionally** (TD-026): Pending → Processing | Cancelled; Processing → Dispatched | Cancelled; Dispatched → Delivered; Delivered/Cancelled terminal. Open: cancel after dispatch? returns/refund states? should Delivered require payment?
 6. **Guest checkout** — checkout currently requires an account (guests are sent to sign-in and their bag follows them). Confirm whether guest checkout is wanted.
-7. **Unpaid orders and stock** — until a payment provider is live, placing an order creates a *Pending / unpaid* order and **holds stock**. Confirm the intended process for these orders (e.g. concierge payment link, or no ordering until payment is live) and whether unpaid orders should auto-expire and release stock after N hours.
+7. **Unpaid orders and stock** — placing an order creates a *Pending / unpaid* order that **holds stock**. A configurable expiry is implemented but **off** (proposal TD-027): setting `UNPAID_RESERVATION_HOURS` makes an hourly job cancel Pending/unpaid checkout orders older than N hours and return their stock. Needed from the owner: enable or not, the value of N (e.g. 24/48/72), and the process for collecting payment meanwhile (e.g. concierge payment link, or no ordering until payment is live). Once a gateway exists, the window would apply to *awaiting-payment* orders only.

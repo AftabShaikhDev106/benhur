@@ -1,6 +1,6 @@
 # PROJECT STATUS — MAISON BENHUR
 
-_Last updated: 2026-12-18 (session 2 — scheduled run on `claude/amazing-thompson-ztirde`)_
+_Last updated: 2026-12-18 12:05 IST (session 3 — `claude/amazing-thompson-ztirde`)_
 
 ## Current state (summary)
 
@@ -26,10 +26,19 @@ _Last updated: 2026-12-18 (session 2 — scheduled run on `claude/amazing-thomps
 4. **Step 9 — customer account on DB data:** overview, order history, order detail (by order number, scoped to the account), and a server address book (add/edit/remove/default, one-default invariant).
 5. **Browser tests committed** in `tests/browser/` (`checkout.cjs`, `account.cjs`, `admin.cjs`).
 
+## Session 3 (2026-12-18, 11:50–12:45 IST) — what changed
+
+1. **Admin order management on PostgreSQL** (`/admin/orders`, `/admin/orders/{orderNumber}`): server-side search (number/name/email, LIKE-escaped), status/payment/date filters, sort, pagination (20/page, filters in the URL); dossier with items, totals, address, gift note, status history; audited status actions; cancellation with confirmation that returns reserved stock exactly once (TD-026, TD-027).
+2. **Unpaid reservation expiry** implemented behind `UNPAID_RESERVATION_HOURS` — **disabled by default, awaiting owner review** (TD-027).
+3. **Client directory** (`/admin/customers`, read-only) and **dashboard analytics** now use database records; Phase 1 mock order/customer services deleted (TD-028).
+4. Fixed: cancellable legacy browser-data hand-over (TD-029); flaky login rate-limit test (60 s vs 59 s boundary).
+
 ## Known gaps / risks (current)
 
-- **Admin dashboard still reads Phase 1 mock orders/customers** (`orderService`, `customerService` in `resources/js/services`). Orders placed at checkout are in PostgreSQL but **not visible in the admin yet** → step 10 is the next priority.
-- **Unpaid orders hold stock indefinitely** until the owner decides the unpaid-order process / expiry (roadmap decision 7).
+- **Unpaid orders hold stock until an admin cancels them** unless the owner enables `UNPAID_RESERVATION_HOURS` (roadmap decision 7; production also needs the Laravel scheduler running).
+- Order lifecycle is provisional (decision 5): no cancel-after-dispatch, no returns/refunds.
+- Dashboard ships all orders to the admin browser (fine at boutique volume; SQL aggregation in step 12).
+- Admin inventory ledger, homepage studio and storefront settings still use the Phase 1 placeholders (`AdminMilestoneView`).
 - No order confirmation email yet (step 11).
 - Imported Phase 1 customers have no password and there is no password-reset flow yet (step 11).
 - The concurrency test for the last unit runs the two checkouts sequentially against the locked path; true parallel load has not been exercised.

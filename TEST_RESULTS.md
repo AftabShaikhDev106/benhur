@@ -69,3 +69,16 @@ Both fresh-clone failures fixed this session (TD-025).
 | Playwright `tests/browser/account.cjs` | ✅ overview, order history → detail, unknown order → not found, address add (persists across reload), set default, remove, one default remains; 0 console errors |
 | Playwright `tests/browser/admin.cjs` | ✅ admin guard → login → dashboard, product list from DB, storefront for admin; 0 console errors |
 | Bugs found & fixed | (1) guest bag lines lost when two requests overlapped (session payload overwrite) → DB rows + guest token; (2) checkout form name/phone empty right after login (store not yet re-synced) → read `usePage().props`; (3) wrong expectation in a new test (₹16,000 qualifies for free shipping) |
+
+## 2026-12-18 — Session 3: step 10 (admin orders, clients, dashboard on DB)
+
+| Check | Result |
+| :--- | :--- |
+| `php artisan test` | ✅ **108 tests, 1105 assertions** |
+| `AdminOrderTest` (10) | guests → admin login, customers 403 on list/detail/status (no side effects); list/search (number, name/email, case-insensitive, `%` escaped)/status/payment filters/sort/pagination; detail props incl. allowed transitions + events, unknown number 404; forward transitions audited with actor + note, invalid/terminal/after-dispatch cancel refused, fulfilment doesn't touch stock; cancellation returns stock exactly once; cancelling from Processing returns stock; imported order cancel leaves inventory unchanged; deleted variant tolerated; expiry disabled by default; expiry when configured cancels only Pending/unpaid/expired, as system, idempotent |
+| `AdminInsightsTest` (3) | dashboard + clients admin-only; dashboard gets all DB orders (with items) and customers (no secrets); lifetime value aggregated per account excluding cancelled, admins excluded |
+| `AuthenticationTest::test_login_is_rate_limited` | was flaky (expected "60 seconds", got 59 at a second boundary) → asserts 59 or 60 |
+| `npx tsc -b` / `npm run build` | ✅ / ✅ |
+| Playwright `checkout.cjs` | ✅ ×3 consecutive runs (previously failed: the legacy-wishlist hand-over was cancelled by an early click — fixed, TD-029) |
+| Playwright `admin-orders.cjs` (new) | ✅ dashboard renders from DB; list; server-side search + URL filters; Pending filter → dossier; Begin Processing; Cancel → Confirm; no actions after cancel; client directory; 0 console errors. DB check around the run: checkout order qty 2, variant stock 4 → **6 after admin cancellation** |
+| Playwright `account.cjs`, `admin.cjs` | ✅ 0 console errors |

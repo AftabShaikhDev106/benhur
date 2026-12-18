@@ -219,7 +219,7 @@ export function AdminDashboardPage({ orders, customers }: AdminDashboardPageProp
             <span className="font-medium text-ink-950">Revenue Rule:</span> Includes Pending, Processing, Dispatched & Delivered orders; Cancelled orders are excluded.
           </p>
           <span className="font-sans text-[11px] text-ink-500">
-            Derived from local mock data · Refreshed{' '}
+            Derived from Maison database records · Refreshed{' '}
             {lastRefreshedAt.toLocaleTimeString('en-IN', {
               hour: '2-digit',
               minute: '2-digit',
@@ -318,7 +318,7 @@ export function AdminDashboardPage({ orders, customers }: AdminDashboardPageProp
             <div className="flex h-72 flex-col items-center justify-center text-center">
               <p className="font-serif text-2xl text-ink-950">No Revenue Recorded</p>
               <p className="mt-2 max-w-sm font-sans text-xs text-ink-500">
-                No qualifying mock orders fall within {bounds.label.toLowerCase()}. Select a wider date range such as Last 30 days or Last 90 days.
+                No qualifying orders fall within {bounds.label.toLowerCase()}. Select a wider date range such as Last 30 days or Last 90 days.
               </p>
             </div>
           ) : (
@@ -467,7 +467,7 @@ export function AdminDashboardPage({ orders, customers }: AdminDashboardPageProp
             <div className="py-12 text-center">
               <p className="font-serif text-2xl text-ink-950">No Orders in Selected Period</p>
               <p className="mt-2 font-sans text-xs text-ink-500">
-                No mock client orders were placed during {bounds.label.toLowerCase()}.
+                No client orders were placed during {bounds.label.toLowerCase()}.
               </p>
             </div>
           ) : (
@@ -769,10 +769,12 @@ export function AdminDashboardPage({ orders, customers }: AdminDashboardPageProp
                     : formatPrice(inspectedOrder.shippingFee, settings.currency)}
                 </span>
               </div>
-              <div className="flex justify-between">
-                <span className="text-ink-600">Demo Tax</span>
-                <span>{formatPrice(inspectedOrder.tax, settings.currency)}</span>
-              </div>
+              {inspectedOrder.tax > 0 && (
+                <div className="flex justify-between">
+                  <span className="text-ink-600">Tax (as recorded)</span>
+                  <span>{formatPrice(inspectedOrder.tax, settings.currency)}</span>
+                </div>
+              )}
               <div className="flex justify-between border-t border-sand-200 pt-2 text-sm font-medium text-ink-950">
                 <span>Total</span>
                 <span>{formatPrice(inspectedOrder.total, settings.currency)}</span>
