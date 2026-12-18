@@ -1,6 +1,6 @@
 # PROJECT STATUS — MAISON BENHUR
 
-_Last updated: 2026-12-18 12:20 IST (session 4 — `claude/amazing-thompson-ztirde`)_
+_Last updated: 2026-12-18 12:26 IST (session 4 checkpoint — `claude/amazing-thompson-ztirde`)_
 
 ## Current state (summary)
 
@@ -41,6 +41,7 @@ _Last updated: 2026-12-18 12:20 IST (session 4 — `claude/amazing-thompson-ztir
 2. **Homepage Editorial Studio** (`/admin/homepage`) — completes step 10 (TD-032). The Phase 1 `AdminMilestoneView` placeholder is removed (no admin route uses it any more).
 3. **Password reset** (step 11A): forgot/reset pages, hashed expiring single-use tokens, throttling, no account enumeration, sessions revoked on reset (TD-033).
 4. **Order-confirmation email** (step 11B): queued after commit, at most once per order, branded template, honest unpaid wording (TD-034).
+5. **Phase 3 (started):** authorization sweep over all admin routes found and fixed an order-number existence oracle (TD-035); dependency audit recorded (TD-036). Remaining Phase 3 items listed in the roadmap's next priority.
 
 ## Known gaps / risks (current)
 
@@ -53,7 +54,7 @@ _Last updated: 2026-12-18 12:20 IST (session 4 — `claude/amazing-thompson-ztir
 - Production email needs a mail provider and a running queue worker + scheduler (owner/infra decision); development uses the log mailer.
 - Reset email uses Laravel's default notification layout (branded templates pending).
 - The concurrency test for the last unit runs the two checkouts sequentially against the locked path; true parallel load has not been exercised.
-- `npm audit`: `zod <4.6.6` high advisory still open (upgrade to v4 needs form-schema review).
+- `npm audit`: `zod <4.6.6` high advisory still open — client-side only; v4 upgrade planned as its own task (TD-036). `composer audit`: clean.
 - Orphaned image uploads are not garbage-collected (TD-018).
 
 ## Initial audit (2026-12-17)

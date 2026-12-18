@@ -17,6 +17,13 @@ return Application::configure(basePath: dirname(__DIR__))
             \Illuminate\Http\Middleware\AddLinkHeadersForPreloadedAssets::class,
         ]);
         $middleware->alias(['admin' => \App\Http\Middleware\EnsureUserIsAdmin::class]);
+        // Authorise before route-model binding: otherwise a guest gets 404 for a
+        // non-existent /admin/orders/{number} but a login redirect for a real one,
+        // revealing which order numbers exist.
+        $middleware->prependToPriorityList(
+            before: \Illuminate\Routing\Middleware\SubstituteBindings::class,
+            prepend: \App\Http\Middleware\EnsureUserIsAdmin::class,
+        );
         $middleware->redirectGuestsTo(fn () => route('login'));
         $middleware->redirectUsersTo(fn (\Illuminate\Http\Request $request) => $request->user()?->isAdmin()
             ? route('admin.dashboard')

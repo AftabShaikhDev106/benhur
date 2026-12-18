@@ -23,7 +23,7 @@ Status legend: ✅ done & verified · 🟡 in progress · ⬜ not started · ⛔
 | 15 | GST/tax engine & invoices | ⛔ business/tax confirmation |
 | 16 | Browser E2E suite in CI, deployment runbook | 🟡 Playwright scripts in `tests/browser/` (manual run); CI + runbook pending |
 
-**Next priority:** Phase 3 review — move dashboard aggregation into PostgreSQL (step 12), index/query review, authorization sweep of admin routes, upload/XSS/CSRF/data-exposure review, dependency advisories (`zod`); plus branded reset-password email and newsletter persistence (rest of step 11). Owner review needed on decisions 5 and 7 below.
+**Next priority:** Phase 3 — move dashboard aggregation into PostgreSQL (step 12), index/query review (EXPLAIN on order list/search, cart, customer directory), inventory/order consistency check command, upload/XSS/CSRF/sensitive-data review, `zod` v4 upgrade; plus branded reset-password email and newsletter persistence (rest of step 11). Done already: admin authorization sweep (TD-035), dependency audit (TD-036). Owner review needed on decisions 5 and 7 below.
 
 ## Open business decisions (owner input needed)
 

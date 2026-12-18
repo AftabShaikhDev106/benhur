@@ -130,3 +130,14 @@ Both fresh-clone failures fixed this session (TD-025).
 | `OrderConfirmationEmailTest` (4) | checkout queues exactly one job for the new order; refused checkout queues nothing (and `PlaceOrder` throws); email sent once, `confirmation_sent_at` stamped, two extra job runs send nothing; rendered email has order number in subject/body, product, "× 2", ₹16,000, address, gift note, "no payment has been taken", never "payment received"; customer-supplied `<script>`/`<img onerror>` escaped |
 | Dev end-to-end (database queue + log mailer) | Playwright checkout → 1 row in `jobs` → `queue:work` ran `SendOrderConfirmation` once → email for the order number in `laravel.log` (count 1), `confirmation_sent_at` set → second worker run: still 1 email |
 | Email rendering | Rendered HTML screenshotted in Chromium: Maison header, unpaid notice, line, totals, address, gift note, CTA |
+
+## 2026-12-18 — Session 4 checkpoint: authorization sweep, audit, full regression
+
+| Check | Result |
+| :--- | :--- |
+| `AdminAuthorizationSweepTest` (2, new) | every `/admin…` route has `admin` middleware; for all 30+ route/method pairs guests → login redirect and customers → 403. **First run failed**: guest `GET /admin/orders/1` returned 404 (binding ran before authorization) → fixed (TD-035) |
+| `php artisan test` | ✅ **133 tests, 1430 assertions** |
+| `npx tsc -b` / `npm run build` | ✅ / ✅ |
+| Playwright (fresh seed each): `checkout` → `admin-orders`, `account`, `admin`, `homepage-studio`, `password-reset` | ✅ all, 0 console errors |
+| `composer audit` | ✅ no advisories |
+| `npm audit --omit=dev` | ⚠️ 1 high: `zod < 4.6.6` (client-side only; TD-036) |
