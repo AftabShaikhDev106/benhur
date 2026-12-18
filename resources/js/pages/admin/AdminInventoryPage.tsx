@@ -86,7 +86,7 @@ export function AdminInventoryPage({ variants, movements, variantFilter }: { var
           <tbody className="divide-y divide-sand-200">
             {rows.map((v) => (
               <tr key={v.id} className="hover:bg-ivory-50">
-                <td className="px-5 py-3.5 text-ink-950">{v.productName} · {v.volume}{v.productStatus !== 'published' && <span className="ml-2 text-ink-400">(draft)</span>}</td>
+                <td className="px-5 py-3.5 text-ink-950">{v.productName} · {v.volume}{v.productStatus !== 'published' && <span className="ml-2 text-ink-500">(draft)</span>}</td>
                 <td className="px-5 py-3.5 text-ink-600">{v.sku}</td>
                 <td className="px-5 py-3.5">
                   <Badge variant={level(v.stock) === 'out' ? 'burgundy' : level(v.stock) === 'low' ? 'gold' : 'emerald'}>{v.stock} units</Badge>

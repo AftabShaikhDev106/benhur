@@ -233,7 +233,7 @@ export function ProductDetailPage() {
                       product.salePrice &&
                       product.salePrice > 0 &&
                       product.salePrice < product.regularPrice && (
-                        <span className="font-sans text-sm text-ink-400 line-through">
+                        <span className="font-sans text-sm text-ink-500 line-through">
                           {formatPrice(product.regularPrice, product.currency)}
                         </span>
                       )}

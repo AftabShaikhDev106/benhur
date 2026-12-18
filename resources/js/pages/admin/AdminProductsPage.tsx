@@ -132,7 +132,7 @@ export function AdminProductsPage() {
     if (product.newArrival) flags.push('New Arrival');
 
     if (flags.length === 0) {
-      return <span className="font-sans text-xs text-ink-400">Standard</span>;
+      return <span className="font-sans text-xs text-ink-500">Standard</span>;
     }
 
     return (
@@ -420,7 +420,7 @@ export function AdminProductsPage() {
                                 className="h-full w-full object-cover"
                               />
                             ) : (
-                              <div className="flex h-full w-full items-center justify-center font-sans text-[9px] uppercase text-ink-400">
+                              <div className="flex h-full w-full items-center justify-center font-sans text-[9px] uppercase text-ink-500">
                                 No Img
                               </div>
                             )}
@@ -534,7 +534,7 @@ export function AdminProductsPage() {
                           className="h-full w-full object-cover"
                         />
                       ) : (
-                        <div className="flex h-full w-full items-center justify-center font-sans text-[9px] uppercase text-ink-400">
+                        <div className="flex h-full w-full items-center justify-center font-sans text-[9px] uppercase text-ink-500">
                           No Img
                         </div>
                       )}

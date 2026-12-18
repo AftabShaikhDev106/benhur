@@ -150,7 +150,7 @@ function NoteTagsField({
           ))}
         </div>
       ) : (
-        <p className="font-sans text-[11px] text-ink-400">No notes added yet.</p>
+        <p className="font-sans text-[11px] text-ink-500">No notes added yet.</p>
       )}
 
       {error && <p className="font-sans text-xs text-maison-burgundy">{error}</p>}

@@ -344,7 +344,7 @@ function Field({ label, name, value, onChange, errors, max, multiline, placehold
     <div>
       <label htmlFor={name} className="mb-1.5 flex justify-between font-sans text-[11px] font-medium uppercase tracking-editorial text-ink-700">
         <span>{label}</span>
-        {max && <span className="font-normal normal-case tracking-normal text-ink-400">{(value ?? '').length}/{max}</span>}
+        {max && <span className="font-normal normal-case tracking-normal text-ink-500">{(value ?? '').length}/{max}</span>}
       </label>
       {multiline ? (
         <textarea id={name} name={name} rows={3} maxLength={max} value={value ?? ''} placeholder={placeholder} onChange={(e) => onChange(e.target.value)} className={cls} />
@@ -386,7 +386,7 @@ function ImageField({ label, name, value, onChange, errors }: { label: string; n
             }
           }} />
       </label>
-      <p className="mt-1 font-sans text-[11px] text-ink-400">JPEG, PNG or WebP · up to 8 MB · stored as WebP</p>
+      <p className="mt-1 font-sans text-[11px] text-ink-500">JPEG, PNG or WebP · up to 8 MB · stored as WebP</p>
       {error && <p className="mt-1 font-sans text-xs text-maison-burgundy">{error}</p>}
     </div>
   );

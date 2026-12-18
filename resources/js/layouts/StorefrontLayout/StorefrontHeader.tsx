@@ -119,7 +119,7 @@ export function StorefrontHeader() {
 
             <Link
               to={accountHref}
-              aria-label="Account"
+              aria-label={session ? `${session.role === 'admin' ? 'Admin' : session.firstName} — account` : 'Account'}
               className="hidden sm:flex items-center gap-1.5 font-sans text-[11px] uppercase tracking-editorial text-ink-900 transition-colors hover:text-gold-600"
             >
               <User className="h-[18px] w-[18px] stroke-[1.35]" />
@@ -144,7 +144,7 @@ export function StorefrontHeader() {
             <button
               type="button"
               onClick={openDrawer}
-              aria-label="Open shopping bag"
+              aria-label={`Open shopping bag, ${cartCount} ${cartCount === 1 ? 'item' : 'items'}`}
               className="relative flex items-center gap-1.5 font-sans text-[11px] uppercase tracking-editorial text-ink-950 transition-colors hover:text-gold-600"
             >
               <ShoppingBag className="h-4 w-4 sm:h-[18px] sm:w-[18px] stroke-[1.35]" />

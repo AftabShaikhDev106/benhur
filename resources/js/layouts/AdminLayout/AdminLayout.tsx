@@ -120,6 +120,12 @@ export function AdminLayout({ children }: { children?: ReactNode }) {
 
   return (
     <div className="flex min-h-screen bg-ivory-100 text-ink-900">
+      <a
+        href="#main-content"
+        className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[100] focus:bg-ink-950 focus:px-4 focus:py-2.5 focus:font-sans focus:text-[11px] focus:uppercase focus:tracking-editorial focus:text-ivory-50"
+      >
+        Skip to content
+      </a>
       {/* Desktop Sidebar */}
       <aside className="hidden w-64 shrink-0 flex-col border-r border-sand-200 bg-ink-950 text-ivory-100 lg:flex">
         <div className="border-b border-ink-800 px-6 py-6">
@@ -232,7 +238,7 @@ export function AdminLayout({ children }: { children?: ReactNode }) {
           </div>
         </header>
 
-        <main className="flex-1 p-5 sm:p-8 lg:p-10">
+        <main id="main-content" tabIndex={-1} className="flex-1 p-5 focus:outline-none sm:p-8 lg:p-10">
           {children}
         </main>
       </div>

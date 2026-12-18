@@ -197,3 +197,12 @@ Fresh sandbox (PostgreSQL 16 started, role + `benhur`/`benhur_test` DBs created,
 | `php artisan test` | ✅ **168 tests, 1875 assertions** |
 | Playwright `seo.cjs` (new) | home title; client visit to a fragrance updates title/canonical; exactly one title/description/canonical after the visit; bag noindex; sitemap served; 0 console errors |
 | `scripts/browser-tests.sh` | ✅ all 9 flows exit 0 |
+
+## 2026-12-19 — Session 5: accessibility
+
+| Check | Result |
+| :--- | :--- |
+| axe-core 4.14.1, WCAG 2.1 A/AA, first scan (21 pages) | ❌ `color-contrast` (gold button 3.76:1 on `/`, `/login`), `label-content-name-mismatch` (bag button on every storefront page; account link when signed in) |
+| After fixes — `tests/browser/a11y.cjs` (new, 24 pages + bag drawer + search overlay) | ✅ 0 violations (second run had caught `ink-400` helper text on `/admin/homepage` → fixed); first Tab = "Skip to content", Enter moves focus to `#main-content` |
+| `php artisan test` | ✅ 168 tests |
+| `scripts/browser-tests.sh` | ✅ all 10 flows exit 0 (a11y: 29 checks) |

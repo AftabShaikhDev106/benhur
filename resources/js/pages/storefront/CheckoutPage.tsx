@@ -219,7 +219,7 @@ export function CheckoutPage({ addresses }: CheckoutPageProps) {
                   className="mt-4 w-full border border-sand-200 bg-ivory-50 px-3.5 py-2.5 font-sans text-sm text-ink-950 placeholder:text-ink-400 focus:border-ink-950 focus:outline-none"
                   placeholder="For you, with love…"
                 />
-                <p className="mt-1 text-right font-sans text-[11px] text-ink-400">
+                <p className="mt-1 text-right font-sans text-[11px] text-ink-500">
                   {giftNote.length}/{GIFT_NOTE_LIMIT}
                 </p>
               </div>

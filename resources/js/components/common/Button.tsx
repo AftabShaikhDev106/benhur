@@ -20,7 +20,8 @@ const VARIANT_CLASSES: Record<ButtonVariant, string> = {
   ghost:
     'bg-transparent text-ink-900 border border-transparent hover:text-gold-600 hover:bg-ivory-200/60',
   gold:
-    'bg-gold-500 text-ivory-50 border border-gold-500 hover:bg-gold-600 hover:border-gold-600',
+    // gold-600 (5.8:1 with ivory text) — gold-500 was 3.8:1, below WCAG AA for 11 px labels.
+    'bg-gold-600 text-ivory-50 border border-gold-600 hover:bg-ink-950 hover:border-ink-950',
   danger:
     'bg-maison-burgundy text-ivory-50 border border-maison-burgundy hover:opacity-90',
 };

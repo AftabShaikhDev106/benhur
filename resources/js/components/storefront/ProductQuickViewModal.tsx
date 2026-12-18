@@ -116,7 +116,7 @@ export function ProductQuickViewModal({ product, onClose }: ProductQuickViewModa
                   {formatPrice(unitPrice, product.currency)}
                 </span>
                 {!hasVariants && product.salePrice && product.salePrice < product.regularPrice && (
-                  <span className="font-sans text-xs text-ink-400 line-through">
+                  <span className="font-sans text-xs text-ink-500 line-through">
                     {formatPrice(product.regularPrice, product.currency)}
                   </span>
                 )}

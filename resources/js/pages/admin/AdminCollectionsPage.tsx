@@ -327,7 +327,7 @@ export function AdminCollectionsPage() {
                                 className="h-full w-full object-cover"
                               />
                             ) : (
-                              <div className="flex h-full w-full items-center justify-center font-sans text-[9px] uppercase text-ink-400">
+                              <div className="flex h-full w-full items-center justify-center font-sans text-[9px] uppercase text-ink-500">
                                 No Cover
                               </div>
                             )}
@@ -440,7 +440,7 @@ export function AdminCollectionsPage() {
                           className="h-full w-full object-cover"
                         />
                       ) : (
-                        <div className="flex h-full w-full items-center justify-center font-sans text-[9px] uppercase text-ink-400">
+                        <div className="flex h-full w-full items-center justify-center font-sans text-[9px] uppercase text-ink-500">
                           No Cover
                         </div>
                       )}
