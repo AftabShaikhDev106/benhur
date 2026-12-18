@@ -28,6 +28,7 @@ service postgresql start            # Postgres is stopped by default in the sand
 #   cp .env.example .env && set DB_PASSWORD && php artisan key:generate
 composer install && npm ci
 php artisan migrate --seed
+php artisan storage:link            # fresh sandbox: serves uploaded images under /storage
 npm run build                       # tsc -b && vite build
 php artisan serve                   # + `npm run dev` for HMR
 php artisan test                    # PHPUnit on PostgreSQL db `benhur_test`

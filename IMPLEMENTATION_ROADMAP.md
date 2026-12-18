@@ -16,14 +16,14 @@ Status legend: ✅ done & verified · 🟡 in progress · ⬜ not started · ⛔
 | 8 | Payment abstraction + webhook endpoint (signature-verified), sandbox only | ⛔ provider choice |
 | 9 | Customer account: profile, addresses, orders from DB | ✅ |
 | 10 | Admin orders, customers, inventory ledger, homepage studio, storefront settings | ✅ orders, clients (read-only), dashboard on DB records, inventory ledger, storefront settings, Homepage Editorial Studio |
-| 11 | Newsletter persistence, transactional emails (queued notifications) | 🟡 password reset ✅, order-confirmation email ✅ (queued, after-commit, idempotent); newsletter persistence ⬜ |
-| 12 | Analytics via server-side SQL aggregation; audit log | ⬜ |
+| 11 | Newsletter persistence, transactional emails (queued notifications) | ✅ password reset, order-confirmation email (queued, after-commit, idempotent), newsletter persistence with signed unsubscribe + admin list/CSV (TD-037). Branded reset-email template still pending; marketing dispatch ⛔ provider |
+| 12 | Analytics via server-side SQL aggregation; audit log | ✅ dashboard aggregated in PostgreSQL on the Asia/Kolkata calendar (TD-038); audit trail for settings/homepage/products/collections (TD-039) |
 | 13 | Legacy localStorage import command (Data URLs → files) | ✅ `benhur:import-legacy`; bags/wishlists imported from the browser on first visit (step 6) |
 | 14 | Shipping integration | ⛔ provider choice |
 | 15 | GST/tax engine & invoices | ⛔ business/tax confirmation |
 | 16 | Browser E2E suite in CI, deployment runbook | 🟡 Playwright scripts in `tests/browser/` (manual run); CI + runbook pending |
 
-**Next priority:** Phase 3 — move dashboard aggregation into PostgreSQL (step 12), index/query review (EXPLAIN on order list/search, cart, customer directory), inventory/order consistency check command, upload/XSS/CSRF/sensitive-data review, `zod` v4 upgrade; plus branded reset-password email and newsletter persistence (rest of step 11). Done already: admin authorization sweep (TD-035), dependency audit (TD-036). Owner review needed on decisions 5 and 7 below.
+**Next priority:** Phase 3 hardening — index/query review (EXPLAIN on order list/search, cart, customer directory, dashboard), inventory/order consistency check command, upload/XSS/CSRF/sensitive-data review, branded reset-password email, `zod` v4 upgrade (TD-036). Done: dashboard SQL aggregation (TD-038), audit trail (TD-039), newsletter (TD-037), admin authorization sweep (TD-035), dependency audit (TD-036). Owner review needed on decisions 5, 7 and 8 below.
 
 ## Open business decisions (owner input needed)
 
@@ -34,3 +34,4 @@ Status legend: ✅ done & verified · 🟡 in progress · ⬜ not started · ⛔
 5. **Order statuses** — confirm the lifecycle. Implemented **provisionally** (TD-026): Pending → Processing | Cancelled; Processing → Dispatched | Cancelled; Dispatched → Delivered; Delivered/Cancelled terminal. Open: cancel after dispatch? returns/refund states? should Delivered require payment?
 6. **Guest checkout** — checkout currently requires an account (guests are sent to sign-in and their bag follows them). Confirm whether guest checkout is wanted.
 7. **Unpaid orders and stock** — placing an order creates a *Pending / unpaid* order that **holds stock**. A configurable expiry is implemented but **off** (proposal TD-027): setting `UNPAID_RESERVATION_HOURS` makes an hourly job cancel Pending/unpaid checkout orders older than N hours and return their stock. Needed from the owner: enable or not, the value of N (e.g. 24/48/72), and the process for collecting payment meanwhile (e.g. concierge payment link, or no ordering until payment is live). Once a gateway exists, the window would apply to *awaiting-payment* orders only.
+8. **Newsletter** — the Private Salon list is single opt-in and nothing is mailed. Needed: a mailing provider (e.g. Mailchimp, Brevo, Zoho Campaigns — or export CSV manually), whether double opt-in (confirmation email) is required, and the consent wording shown under the forms.

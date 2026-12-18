@@ -1,6 +1,6 @@
 # PROJECT STATUS — MAISON BENHUR
 
-_Last updated: 2026-12-18 12:26 IST (session 4 checkpoint — `claude/amazing-thompson-ztirde`)_
+_Last updated: 2026-12-19 (session 5 — `claude/amazing-thompson-ooufzn`)_
 
 ## Current state (summary)
 
@@ -14,7 +14,9 @@ _Last updated: 2026-12-18 12:26 IST (session 4 checkpoint — `claude/amazing-th
 
 ## Branches
 
-- `claude/amazing-thompson-ztirde` — **active development branch** for the scheduled routine. Fast-forwarded (no rewrite) onto `claude/youthful-lamport-md30nz@f44e3e2` on 2026-12-18 with owner authorisation, then continued.
+- `claude/amazing-thompson-ooufzn` — **active development branch** since session 5 (2026-12-19). Created as a fast-forward of `claude/amazing-thompson-ztirde@91076c7` (it was at the initial commit; no history rewritten), then continued.
+- `claude/amazing-thompson-ztirde` — sessions 2–4; left untouched at `91076c7` as a checkpoint.
+- (history) `claude/amazing-thompson-ztirde` was the active branch for sessions 2–4. Fast-forwarded (no rewrite) onto `claude/youthful-lamport-md30nz@f44e3e2` on 2026-12-18 with owner authorisation, then continued.
 - `claude/youthful-lamport-md30nz` — session 1 work (steps 1–5); left untouched as a checkpoint. Treat as frozen.
 - `main` — initial commit only. Nothing merged yet (owner decision).
 
@@ -43,13 +45,20 @@ _Last updated: 2026-12-18 12:26 IST (session 4 checkpoint — `claude/amazing-th
 4. **Order-confirmation email** (step 11B): queued after commit, at most once per order, branded template, honest unpaid wording (TD-034).
 5. **Phase 3 (started):** authorization sweep over all admin routes found and fixed an order-number existence oracle (TD-035); dependency audit recorded (TD-036). Remaining Phase 3 items listed in the roadmap's next priority.
 
+## Session 5 (2026-12-19, from 04:01 IST)
+
+1. Verified state: no other session active (latest work on `ztirde`, 15 h old); fresh sandbox set up (Postgres role/DBs, `.env`, Composer from source ≈ 10 min, `storage:link`). Baseline: tests green.
+2. **Newsletter persistence** (step 11 complete except branded reset template): `POST /newsletter`, signed unsubscribe with confirmation step, `/admin/newsletter` list + CSV export (TD-037). Fixed: the footer form claimed "invitation confirmed" without storing anything.
+3. **Dashboard aggregated in PostgreSQL** (step 12): `DashboardAnalytics`, `?range=`, Asia/Kolkata reporting calendar; the browser no longer receives every order and client (TD-038).
+4. **Audit trail** (step 12): settings, homepage, products, collections → `audit_logs`, `/admin/audit` (TD-039).
+
 ## Known gaps / risks (current)
 
 - **Unpaid orders hold stock until an admin cancels them** unless the owner enables `UNPAID_RESERVATION_HOURS` (roadmap decision 7; production also needs the Laravel scheduler running).
 - Order lifecycle is provisional (decision 5): no cancel-after-dispatch, no returns/refunds.
-- Dashboard ships all orders to the admin browser (fine at boutique volume; SQL aggregation in step 12).
 - Homepage studio has no draft/preview or revision history: publishing replaces the live document (previous version not kept). Adding new section *types* requires code.
-- Settings changes are not yet audited (step 12).
+- Newsletter is single opt-in and nothing is mailed yet (decision 8).
+- Audit trail starts with this release; earlier admin changes are not recorded.
 - Inventory ledger starts with this release (no historical movements); seed/import stock changes are not recorded.
 - Production email needs a mail provider and a running queue worker + scheduler (owner/infra decision); development uses the log mailer.
 - Reset email uses Laravel's default notification layout (branded templates pending).

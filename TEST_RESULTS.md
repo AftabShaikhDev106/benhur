@@ -141,3 +141,19 @@ Both fresh-clone failures fixed this session (TD-025).
 | Playwright (fresh seed each): `checkout` → `admin-orders`, `account`, `admin`, `homepage-studio`, `password-reset` | ✅ all, 0 console errors |
 | `composer audit` | ✅ no advisories |
 | `npm audit --omit=dev` | ⚠️ 1 high: `zod < 4.6.6` (client-side only; TD-036) |
+
+## 2026-12-19 — Session 5: newsletter, dashboard SQL aggregation, audit trail
+
+Fresh sandbox (PostgreSQL 16 started, role + `benhur`/`benhur_test` DBs created, `composer install` from source, `npm ci`, `php artisan storage:link`).
+
+| Check | Result |
+| :--- | :--- |
+| `php artisan test` | ✅ **155 tests, 1722 assertions** |
+| `NewsletterTest` (7, new) | persisted lower-cased; repeat subscription keeps one unchanged row; empty/invalid/over-long email and unknown source refused (nothing stored); 7th request/min → 429; signed link `GET` shows confirmation and changes nothing, `POST` unsubscribes, re-subscribe restores the same row; unsigned and cross-id signatures → 403; admin list admin-only, status/search filters, `%` literal, invalid status refused; CSV header, status filter honoured, `=cmd@…` exported as `'=cmd@…` |
+| `DashboardAnalyticsTest` (8, new) | 18:29 vs 18:31 UTC split into yesterday/today in IST, +100 % vs yesterday; revenue excludes Cancelled, counts include it, AOV, status shares; no-baseline → null; 7-day/12-month buckets, empty series without orders; prior-period −50 % / +50 %, new clients; YTD previous span and 29 Feb → 28 Feb; top sellers ranked by line revenue incl. a deleted product's snapshot line, Cancelled lines ignored; latest five orders in range with items; `?range=today` drives the Inertia prop, invalid range refused |
+| `AuditTrailTest` (7, new) | settings change records actor, email, IP, only changed fields; identical save records nothing; refused/unauthorised writes record nothing; homepage publish lists changed sections; product edit records description but not stock; price change appears under `variants`; status/flag/duplicate/delete entries; collection status + delete; `/admin/audit` admin-only, area/search filters, invalid area refused; diff ignores `"450.00"` vs `450`, clips long values |
+| `AdminInsightsTest` (updated) | dashboard prop no longer contains `orders`/`customers`; ≤ 5 recent clients without password fields |
+| `npx tsc -b` / `npm run build` | ✅ / ✅ |
+| Playwright `newsletter-dashboard.cjs` (new) | homepage + footer forms (client validation, server confirmation), dashboard renders server report, range switch to `year`/`today` (URL + labels), refresh keeps range, admin list + search, CSV download honours filter, signed unsubscribe confirm, tampered signature refused, status visible to admin; 0 console errors |
+| Playwright `admin.cjs` (audit steps added) | settings change visible in `/admin/audit`, area filter; 0 console errors |
+| Playwright `checkout` → `admin-orders`, `account`, `homepage-studio`, `password-reset` | ✅ 0 console errors. `homepage-studio` first failed with a 403 on `/storage/homepage/…webp` — the fresh sandbox lacked the `public/storage` symlink; after `php artisan storage:link` it passes (setup step added to CLAUDE.md, not a code defect) |
