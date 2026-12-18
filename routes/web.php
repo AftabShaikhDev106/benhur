@@ -3,6 +3,7 @@
 use App\Http\Controllers\Account\AddressController;
 use App\Http\Controllers\Account\OrderController as AccountOrderController;
 use App\Http\Controllers\Account\OverviewController;
+use App\Http\Controllers\Account\PasswordController;
 use App\Http\Controllers\Account\ProfileController;
 use App\Http\Controllers\Admin\AuditLogController;
 use App\Http\Controllers\Admin\CollectionController as AdminCollectionController;
@@ -121,6 +122,7 @@ Route::middleware('auth')->prefix('account')->name('account.')->group(function (
     Route::get('/', OverviewController::class)->name('overview');
     Route::get('/profile', [ProfileController::class, 'edit'])->name('profile');
     Route::put('/profile', [ProfileController::class, 'update'])->name('profile.update');
+    Route::put('/password', [PasswordController::class, 'update'])->middleware('throttle:6,1')->name('password.update');
     Route::get('/orders', [AccountOrderController::class, 'index'])->name('orders.index');
     Route::get('/orders/{orderId}', [AccountOrderController::class, 'show'])->name('orders.show');
     Route::get('/addresses', [AddressController::class, 'index'])->name('addresses');

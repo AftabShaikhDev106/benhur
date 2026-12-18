@@ -6,6 +6,7 @@ import { useForm } from 'react-hook-form';
 import { z } from 'zod';
 import { Button } from '@/components/common/Button';
 import { Input } from '@/components/common/Input';
+import { ChangePasswordForm } from '@/components/customer/ChangePasswordForm';
 import { Select } from '@/components/common/Select';
 import { applyServerErrors } from '@/lib/forms';
 
@@ -35,9 +36,10 @@ type ProfileFormValues = z.infer<typeof profileSchema>;
 
 interface AccountProfilePageProps {
   profile: ProfileFormValues;
+  hasPassword: boolean;
 }
 
-export function AccountProfilePage({ profile }: AccountProfilePageProps) {
+export function AccountProfilePage({ profile, hasPassword }: AccountProfilePageProps) {
   const [savedFeedback, setSavedFeedback] = useState(false);
   const [saveError, setSaveError] = useState<string | null>(null);
 
@@ -88,6 +90,7 @@ export function AccountProfilePage({ profile }: AccountProfilePageProps) {
   };
 
   return (
+    <>
     <div className="border border-sand-200 bg-ivory-100 p-7 sm:p-10">
       <div className="border-b border-sand-200 pb-6">
         <p className="editorial-eyebrow">Identity & Preferences</p>
@@ -148,7 +151,7 @@ export function AccountProfilePage({ profile }: AccountProfilePageProps) {
         {savedFeedback && (
           <div className="flex items-center gap-2 border border-maison-emerald/30 bg-maison-emerald/10 px-4 py-3 font-sans text-xs text-maison-emerald">
             <Check className="h-4 w-4 shrink-0" />
-            <span>Personal profile saved locally.</span>
+            <span>Personal profile saved.</span>
           </div>
         )}
 
@@ -174,5 +177,7 @@ export function AccountProfilePage({ profile }: AccountProfilePageProps) {
         </div>
       </form>
     </div>
+    <ChangePasswordForm hasPassword={hasPassword} />
+    </>
   );
 }

@@ -206,3 +206,12 @@ Fresh sandbox (PostgreSQL 16 started, role + `benhur`/`benhur_test` DBs created,
 | After fixes — `tests/browser/a11y.cjs` (new, 24 pages + bag drawer + search overlay) | ✅ 0 violations (second run had caught `ink-400` helper text on `/admin/homepage` → fixed); first Tab = "Skip to content", Enter moves focus to `#main-content` |
 | `php artisan test` | ✅ 168 tests |
 | `scripts/browser-tests.sh` | ✅ all 10 flows exit 0 (a11y: 29 checks) |
+
+## 2026-12-19 — Session 5: change password
+
+| Check | Result |
+| :--- | :--- |
+| `AccountPasswordTest` (5, new) | guest redirected; change succeeds, remember token rotated, other DB session deleted, still signed in (first run failed: session cleanup was conditional on the session driver — made unconditional); wrong/empty current, too short, mismatched, unchanged password refused in the `password` bag; password-less imported client can set one; 7th attempt/min → 429 |
+| `php artisan test` | ✅ **173 tests, 1921 assertions** |
+| Playwright `account.cjs` (password steps added) | wrong current password refused, change succeeds, sign-in with the new password; 0 console errors |
+| Playwright `a11y.cjs` | ✅ profile page still clean with the new form |

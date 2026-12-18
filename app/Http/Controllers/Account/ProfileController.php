@@ -25,6 +25,7 @@ class ProfileController extends Controller
                 'dateOfBirth' => $user->date_of_birth?->toDateString() ?? '',
                 'preferredLanguage' => $user->preferred_language ?? 'English',
             ],
+            'hasPassword' => $user->password !== null,
         ]);
     }
 

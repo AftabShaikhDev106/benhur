@@ -27,5 +27,23 @@ const ok = (c, m) => { if (!c) throw new Error('ASSERT: ' + m); console.log('✓
   ok(await p.locator('text=5 Altamount Road').count() === 0, 'address removed');
   ok(await p.locator('article >> text=Default').count() === (before > 0 ? 1 : 0), 'exactly one default remains');
   await p.screenshot({ path: OUT + '/addresses.png', fullPage: false });
+
+  // Change password (then sign in with the new one).
+  await p.goto(B + '/account/profile');
+  await p.getByLabel('Current Password').fill('wrong-password');
+  await p.getByLabel('New Password', { exact: true }).fill('grasse-rose-7');
+  await p.getByLabel('Confirm New Password').fill('grasse-rose-7');
+  await p.getByRole('button', { name: 'Change Password' }).click(); await p.waitForTimeout(800);
+  ok(await p.locator('text=The current password is incorrect.').count() === 1, 'wrong current password refused');
+  await p.getByLabel('Current Password').fill('password');
+  await p.getByRole('button', { name: 'Change Password' }).click();
+  await p.locator('text=Other devices have been signed out.').first().waitFor();
+  ok(true, 'password changed');
+  await p.getByRole('button', { name: /sign out/i }).first().click().catch(async () => p.request.post(B + '/logout'));
+  await p.context().clearCookies(); await p.goto(B + '/login');
+  await p.fill('input[name=identifier], #identifier', 'camille.laurent@example.com'); await p.fill('input[type=password]', 'grasse-rose-7');
+  await p.locator('main form button[type=submit]').first().click(); await p.waitForURL(/\/account$/);
+  ok(true, 'signed in with the new password');
+  ok(errs.filter(e => !/422/.test(e)).length === 0, 'no console errors: ' + JSON.stringify(errs));
   console.log('errors', errs); await b.close();
 })().catch(e => { console.error(e.message); process.exit(1); });
