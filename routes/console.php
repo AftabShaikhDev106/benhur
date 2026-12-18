@@ -51,3 +51,22 @@ Artisan::command('benhur:release-expired-reservations', function () {
 })->purpose('Cancel unpaid Pending orders past the reservation window and return their stock');
 
 \Illuminate\Support\Facades\Schedule::command('benhur:release-expired-reservations')->hourly()->withoutOverlapping();
+
+/*
+| Read-only integrity report over orders and inventory (exit code 1 when
+| problems are found, so it can gate a deploy or alert from cron).
+*/
+Artisan::command('benhur:check-consistency', function (\App\Services\ConsistencyCheck $check) {
+    $issues = $check->run();
+    if ($issues === []) {
+        $this->info('No inconsistencies found ('.count(\App\Services\ConsistencyCheck::CHECKS).' checks).');
+
+        return 0;
+    }
+    $this->table(['Check', 'Reference', 'Detail'], array_map(fn ($i) => [
+        \App\Services\ConsistencyCheck::CHECKS[$i['check']], $i['reference'], $i['detail'],
+    ], $issues));
+    $this->error(count($issues).' inconsistency(ies) found. Nothing was changed.');
+
+    return 1;
+})->purpose('Report order/inventory inconsistencies (read-only)');
