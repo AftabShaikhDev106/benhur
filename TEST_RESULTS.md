@@ -82,3 +82,13 @@ Both fresh-clone failures fixed this session (TD-025).
 | Playwright `checkout.cjs` | ✅ ×3 consecutive runs (previously failed: the legacy-wishlist hand-over was cancelled by an early click — fixed, TD-029) |
 | Playwright `admin-orders.cjs` (new) | ✅ dashboard renders from DB; list; server-side search + URL filters; Pending filter → dossier; Begin Processing; Cancel → Confirm; no actions after cancel; client directory; 0 console errors. DB check around the run: checkout order qty 2, variant stock 4 → **6 after admin cancellation** |
 | Playwright `account.cjs`, `admin.cjs` | ✅ 0 console errors |
+
+## 2026-12-18 — Session 3: inventory ledger (step 10)
+
+| Check | Result |
+| :--- | :--- |
+| `php artisan test` | ✅ **111 tests, 1141 assertions** |
+| `InventoryLedgerTest` (3) | checkout sale (−2, stock_after 3, order + buyer) and cancellation restock (+2, stock_after 5, order + admin) recorded; atelier edit records the applied delta as an adjustment and a new variant's stock as initial, unchanged variants record nothing; `/admin/inventory` admin-only, lists all variants, filters movements by flacon |
+| `npx tsc -b` / `npm run build` | ✅ / ✅ |
+| Playwright `checkout.cjs` → `admin-orders.cjs` (inventory steps added) | ✅ inventory lists flacons; ledger shows the cancellation restock from the admin-cancelled checkout order; 0 console errors |
+| Playwright `account.cjs`, `admin.cjs` | ✅ 0 console errors |

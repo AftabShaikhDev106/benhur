@@ -29,6 +29,11 @@ const ok = (c, m) => { if (!c) throw new Error('ASSERT: ' + m); console.log('✓
   ok(await p.getByRole('button', { name: 'Begin Processing' }).count() === 0, 'no transitions after cancellation');
   await p.screenshot({ path: OUT + '/admin-order.png', fullPage: false });
 
+  await p.goto(B + '/admin/inventory');
+  ok(await p.locator('tbody tr').count() > 0, 'inventory lists flacons');
+  ok(await p.locator('text=Cancellation restock').count() > 0, 'ledger shows the cancellation restock');
+  await p.screenshot({ path: OUT + '/admin-inventory.png', fullPage: false });
+
   await p.goto(B + '/admin/customers'); ok(await p.locator('text=Camille').count() > 0, 'client directory renders');
   await p.screenshot({ path: OUT + '/admin-customers.png', fullPage: false });
   ok(errs.length === 0, 'no console errors: ' + JSON.stringify(errs)); console.log('detail', url); await b.close();

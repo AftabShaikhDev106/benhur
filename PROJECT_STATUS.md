@@ -32,13 +32,15 @@ _Last updated: 2026-12-18 12:05 IST (session 3 — `claude/amazing-thompson-ztir
 2. **Unpaid reservation expiry** implemented behind `UNPAID_RESERVATION_HOURS` — **disabled by default, awaiting owner review** (TD-027).
 3. **Client directory** (`/admin/customers`, read-only) and **dashboard analytics** now use database records; Phase 1 mock order/customer services deleted (TD-028).
 4. Fixed: cancellable legacy browser-data hand-over (TD-029); flaky login rate-limit test (60 s vs 59 s boundary).
+5. **Inventory ledger** (`/admin/inventory`): stock movements recorded for sales, cancellation restocks and atelier edits (TD-030).
 
 ## Known gaps / risks (current)
 
 - **Unpaid orders hold stock until an admin cancels them** unless the owner enables `UNPAID_RESERVATION_HOURS` (roadmap decision 7; production also needs the Laravel scheduler running).
 - Order lifecycle is provisional (decision 5): no cancel-after-dispatch, no returns/refunds.
 - Dashboard ships all orders to the admin browser (fine at boutique volume; SQL aggregation in step 12).
-- Admin inventory ledger, homepage studio and storefront settings still use the Phase 1 placeholders (`AdminMilestoneView`).
+- Admin homepage studio and storefront settings still use the Phase 1 placeholders (`AdminMilestoneView`).
+- Inventory ledger starts with this release (no historical movements); seed/import stock changes are not recorded.
 - No order confirmation email yet (step 11).
 - Imported Phase 1 customers have no password and there is no password-reset flow yet (step 11).
 - The concurrency test for the last unit runs the two checkouts sequentially against the locked path; true parallel load has not been exercised.

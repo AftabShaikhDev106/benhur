@@ -6,6 +6,7 @@ use App\Models\Order;
 use App\Models\ProductVariant;
 use App\Models\User;
 use App\Services\Catalogue;
+use App\Services\InventoryLedger;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 
@@ -16,8 +17,12 @@ use Illuminate\Validation\ValidationException;
  */
 class ChangeOrderStatus
 {
+    private ?User $actor = null;
+
     public function handle(Order $order, string $to, ?User $actor, ?string $note = null): Order
     {
+        $this->actor = $actor;
+
         return DB::transaction(function () use ($order, $to, $actor, $note) {
             /** @var Order $locked */
             $locked = Order::whereKey($order->id)->lockForUpdate()->firstOrFail();
@@ -63,6 +68,7 @@ class ChangeOrderStatus
         $existing = ProductVariant::whereIn('id', $quantities->keys())->orderBy('id')->lockForUpdate()->pluck('id');
         foreach ($existing as $variantId) {
             ProductVariant::whereKey($variantId)->increment('stock', $quantities[$variantId]);
+            InventoryLedger::record((int) $variantId, $quantities[$variantId], 'cancellation', $order->id, $this->actor?->id);
         }
         $order->stock_released_at = now();
         Catalogue::flush();

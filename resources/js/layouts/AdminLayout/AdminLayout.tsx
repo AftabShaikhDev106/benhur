@@ -42,7 +42,7 @@ const ADMIN_NAV_GROUPS: AdminNavGroup[] = [
     items: [
       { to: '/admin/products', label: 'Products', icon: Package },
       { to: '/admin/collections', label: 'Collections', icon: FolderKanban },
-      { to: '/admin/inventory', label: 'Inventory', icon: Boxes, upcoming: true },
+      { to: '/admin/inventory', label: 'Inventory', icon: Boxes },
     ],
   },
   {

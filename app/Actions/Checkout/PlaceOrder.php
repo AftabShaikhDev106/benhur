@@ -8,6 +8,7 @@ use App\Models\Order;
 use App\Models\Product;
 use App\Models\ProductVariant;
 use App\Models\User;
+use App\Services\InventoryLedger;
 use App\Services\Pricing;
 use App\Support\Money;
 use Illuminate\Support\Facades\DB;
@@ -108,6 +109,7 @@ class PlaceOrder
             foreach ($snapshots as $snapshot) {
                 // Guarded decrement: the CHECK (stock >= 0) constraint is the last line of defence.
                 ProductVariant::whereKey($snapshot['product_variant_id'])->decrement('stock', $snapshot['quantity']);
+                InventoryLedger::record($snapshot['product_variant_id'], -$snapshot['quantity'], 'sale', $order->id, $user->id);
             }
             \App\Services\Catalogue::flush();
 

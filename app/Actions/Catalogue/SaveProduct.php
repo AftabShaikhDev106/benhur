@@ -3,6 +3,7 @@
 namespace App\Actions\Catalogue;
 
 use App\Models\Product;
+use App\Services\InventoryLedger;
 use Illuminate\Support\Facades\DB;
 
 /**
@@ -64,6 +65,8 @@ class SaveProduct
             foreach ($incoming as $position => $variant) {
                 $id = (string) ($variant['id'] ?? '');
                 $model = $existing[$id] ?? $product->variants()->make();
+                $wasNew = ! $model->exists;
+                $before = $wasNew ? 0 : (int) $model->getOriginal('stock');
                 $model->fill([
                     'volume' => $variant['volume'],
                     'sku' => $variant['sku'],
@@ -71,6 +74,7 @@ class SaveProduct
                     'stock' => $this->resolveStock($model, $variant),
                     'position' => $position,
                 ])->save();
+                InventoryLedger::record($model->id, (int) $model->stock - $before, $wasNew ? 'initial' : 'adjustment', null, auth()->id());
             }
 
             return $product->load('variants', 'collection');
