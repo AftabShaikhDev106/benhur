@@ -48,13 +48,14 @@ _Last updated: 2026-12-19 (session 5 — `claude/amazing-thompson-ooufzn`)_
 ## Session 5 (2026-12-19, from 04:01 IST)
 
 1. Verified state: no other session active (latest work on `ztirde`, 15 h old); fresh sandbox set up (Postgres role/DBs, `.env`, Composer from source ≈ 10 min, `storage:link`). Baseline: tests green.
-2. **Newsletter persistence** (step 11 complete except branded reset template): `POST /newsletter`, signed unsubscribe with confirmation step, `/admin/newsletter` list + CSV export (TD-037). Fixed: the footer form claimed "invitation confirmed" without storing anything.
+2. **Newsletter persistence** (step 11): `POST /newsletter`, signed unsubscribe with confirmation step, `/admin/newsletter` list + CSV export (TD-037). Fixed: the footer form claimed "invitation confirmed" without storing anything.
 3. **Dashboard aggregated in PostgreSQL** (step 12): `DashboardAnalytics`, `?range=`, Asia/Kolkata reporting calendar; the browser no longer receives every order and client (TD-038).
 4. **Audit trail** (step 12): settings, homepage, products, collections → `audit_logs`, `/admin/audit` (TD-039).
 5. **Consistency check** `benhur:check-consistency` (read-only, 8 checks; TD-040).
 6. **Index review** with EXPLAIN on 60k synthetic orders; FK indexes added (TD-041).
 7. **Branded password-reset email** (TD-033 updated).
 8. **zod 4.6.7 + @hookform/resolvers 5.9.2** — high npm advisory closed (TD-036).
+9. **Security review + baseline security headers** (global middleware; no-store on private areas). CSP deferred to the payment step (TD-042).
 10. **CI workflow + browser-suite runner + deployment runbook + `benhur:create-admin`** (step 16 prepared; nothing deployed; workflow not yet run on GitHub).
 11. **SEO metadata** rendered by Laravel (title, description, canonical, OG, robots) + `SeoHead` on client visits, `/sitemap.xml`, dynamic `/robots.txt` (TD-043). Bundle measured (TD-044).
 12. **Accessibility**: axe WCAG 2.1 AA scan of 24 pages + overlays now clean; gold button contrast, header button names, secondary-text contrast fixed; skip link added (TD-045). The gold button is slightly darker (gold-600) — owner review.
@@ -62,7 +63,10 @@ _Last updated: 2026-12-19 (session 5 — `claude/amazing-thompson-ooufzn`)_
 14. **Client dossier** `/admin/customers/{id}` (read-only: contact, addresses, order history, lifetime value, wishlist/bag size), linked from the directory.
 15. **Orphaned upload report/prune command** (dry-run by default) (TD-047).
 16. **Independent code review** of the session: CSV export row loss (>500), shared rate-limit counter, opt-out override, remember-me on password change, audit numeric-string diff, plain-text reset email — all fixed with tests (TD-048).
-9. **Security review + baseline security headers** (global middleware; no-store on private areas). CSP deferred to the payment step (TD-042).
+
+**Session 5 result:** 177 PHPUnit tests / 1,991 assertions green; 10 Playwright flows green (`scripts/browser-tests.sh`); `npm audit --omit=dev` and `composer audit` clean. 21 commits on `claude/amazing-thompson-ooufzn` (since `91076c7`), all pushed. Nothing deployed.
+
+**Next steps (independent):** manual screen-reader pass of checkout/account; run the CI workflow once on a PR when the owner wants it. Everything else on the roadmap now waits for the owner decisions below.
 
 ## Known gaps / risks (current)
 
