@@ -11,6 +11,7 @@ use App\Http\Controllers\Admin\ImageUploadController;
 use App\Http\Controllers\Admin\InventoryController;
 use App\Http\Controllers\Admin\OrderController as AdminOrderController;
 use App\Http\Controllers\Admin\ProductController as AdminProductController;
+use App\Http\Controllers\Admin\SettingsController;
 use App\Http\Controllers\Auth\AuthenticatedSessionController;
 use App\Http\Controllers\Auth\RegisteredUserController;
 use App\Http\Controllers\Checkout\CheckoutController;
@@ -146,10 +147,11 @@ Route::middleware('admin')->prefix('admin')->name('admin.')->group(function () {
     Route::get('/customers', [AdminCustomerController::class, 'index'])->name('customers');
 
     Route::get('/inventory', [InventoryController::class, 'index'])->name('inventory');
+    Route::get('/settings', [SettingsController::class, 'edit'])->name('settings');
+    Route::put('/settings', [SettingsController::class, 'update'])->name('settings.update');
 
     $upcoming = [
         'homepage' => ['Homepage Editorial Studio', 'Edit hero copy/imagery, announcement bar, curated rows, and section order.'],
-        'settings' => ['Boutique Settings', 'Configure shipping thresholds, currency display, and sample allowances.'],
     ];
 
     foreach ($upcoming as $path => [$title, $subtitle]) {

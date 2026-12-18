@@ -92,3 +92,13 @@ Both fresh-clone failures fixed this session (TD-025).
 | `npx tsc -b` / `npm run build` | ✅ / ✅ |
 | Playwright `checkout.cjs` → `admin-orders.cjs` (inventory steps added) | ✅ inventory lists flacons; ledger shows the cancellation restock from the admin-cancelled checkout order; 0 console errors |
 | Playwright `account.cjs`, `admin.cjs` | ✅ 0 console errors |
+
+## 2026-12-18 — Session 3: storefront settings (step 10) + final regression
+
+| Check | Result |
+| :--- | :--- |
+| `php artisan test` | ✅ **114 tests, 1182 assertions** (Unit 3 + Feature 111) |
+| `AdminSettingsTest` (3) | admin-only (guest redirect, customer 403 on view and save, no change); save normalises email, ignores currency (stays INR); new shipping fee/threshold and low-stock threshold reach bag pricing and shared settings (₹8,000 bag → ₹600 shipping, ₹8,600 total); validation of name, email, phone, negative fee, fractional count, 3-decimal money |
+| `npx tsc -b` / `npm run build` | ✅ / ✅ |
+| Playwright `admin.cjs` (settings steps added) | ✅ save, persists after reload, client validation; 0 console errors |
+| Playwright `checkout.cjs` → `admin-orders.cjs`, `account.cjs` | ✅ 0 console errors |

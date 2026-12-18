@@ -15,7 +15,7 @@ Status legend: ✅ done & verified · 🟡 in progress · ⬜ not started · ⛔
 | 7 | Checkout: server-priced order creation, transactional stock reservation with row locks, price snapshots | ✅ (signed-in clients; orders Pending/unpaid until step 8) |
 | 8 | Payment abstraction + webhook endpoint (signature-verified), sandbox only | ⛔ provider choice |
 | 9 | Customer account: profile, addresses, orders from DB | ✅ |
-| 10 | Admin orders, customers, inventory ledger, homepage studio, storefront settings | 🟡 orders ✅ (list/search/filters/detail/audited transitions/cancel with stock return), clients ✅ (read-only directory), dashboard analytics on DB records ✅, inventory ledger ✅ (stock movements from sales, cancellations, atelier edits); homepage studio, settings ⬜ |
+| 10 | Admin orders, customers, inventory ledger, homepage studio, storefront settings | 🟡 orders ✅ (list/search/filters/detail/audited transitions/cancel with stock return), clients ✅ (read-only directory), dashboard analytics on DB records ✅, inventory ledger ✅ (stock movements from sales, cancellations, atelier edits), storefront settings ✅; homepage studio ⬜ |
 | 11 | Newsletter persistence, transactional emails (queued notifications) | ⬜ |
 | 12 | Analytics via server-side SQL aggregation; audit log | ⬜ |
 | 13 | Legacy localStorage import command (Data URLs → files) | ✅ `benhur:import-legacy`; bags/wishlists imported from the browser on first visit (step 6) |
@@ -23,7 +23,7 @@ Status legend: ✅ done & verified · 🟡 in progress · ⬜ not started · ⛔
 | 15 | GST/tax engine & invoices | ⛔ business/tax confirmation |
 | 16 | Browser E2E suite in CI, deployment runbook | 🟡 Playwright scripts in `tests/browser/` (manual run); CI + runbook pending |
 
-**Next priority:** remainder of step 10 — storefront settings editor, then homepage studio, both persisted to the `settings` JSON documents with Form Request validation. Owner review needed on decisions 5 and 7 below.
+**Next priority:** last part of step 10 — homepage studio (hero, announcement, curated rows, section order) persisted to the `homepage` settings document with validation of every section type; then step 11 (password reset + order confirmation emails, queued). Owner review needed on decisions 5 and 7 below.
 
 ## Open business decisions (owner input needed)
 
