@@ -56,7 +56,13 @@ class SeoTest extends TestCase
         Product::where('slug', 'oud-celeste')->update(['status' => 'draft']);
         $this->get('/fragrances/oud-celeste')->assertInertia(fn (Assert $page) => $page
             ->where('seo.title', 'Fragrance not found')->where('seo.robots', 'noindex, nofollow'));
-        $this->get('/fragrances/no-such-thing')->assertInertia(fn (Assert $page) => $page->where('seo.robots', 'noindex, nofollow'));
+        $this->get('/fragrances/no-such-thing')->assertNotFound()
+            ->assertInertia(fn (Assert $page) => $page->component('storefront/ProductDetailPage')->where('seo.robots', 'noindex, nofollow'));
+        $this->get('/fragrances/oud-celeste')->assertNotFound(); // draft
+        $this->get('/collections/no-such-collection')->assertNotFound()
+            ->assertInertia(fn (Assert $page) => $page->component('storefront/CollectionDetailPage'));
+        $this->get('/fragrances/ambre-imperial')->assertOk();
+        $this->get('/collections/jardin-de-grasse')->assertOk();
     }
 
     public function test_sitemap_lists_only_published_pages_and_robots_points_to_it(): void

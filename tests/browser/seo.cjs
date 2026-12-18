@@ -26,6 +26,9 @@ const head = (p) => p.evaluate(() => ({
   ok(h.canonical === p.url().split('?')[0] && h.robots === 'index, follow', 'canonical and robots follow the page');
   await p.goto(B + '/cart'); h = await head(p);
   ok(h.title === 'Shopping Bag — MAISON BENHUR' && h.robots === 'noindex, nofollow', 'bag is noindex');
+  const missing = await p.goto(B + '/fragrances/no-such-fragrance');
+  ok(missing.status() === 404 && await p.locator('text=Composition Unavailable').count() === 1, 'unknown fragrance: HTTP 404 with the not-found page');
+  h = await head(p); ok(h.robots === 'noindex, nofollow', 'unknown fragrance is noindex');
   const r = await p.request.get(B + '/sitemap.xml'); const xml = await r.text();
   ok(r.ok() && xml.includes('<urlset') && xml.includes('/fragrances/'), 'sitemap served');
   ok(errs.length === 0, 'no console errors: ' + JSON.stringify(errs)); await b.close();

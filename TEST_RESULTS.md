@@ -244,3 +244,4 @@ Fresh sandbox (PostgreSQL 16 started, role + `benhur`/`benhur_test` DBs created,
 | `php artisan test` | ✅ **177 tests, 1977 assertions** |
 | `npx tsc -b` / `npm run build` | ✅ / ✅ |
 | `scripts/browser-tests.sh` | ✅ all 10 flows exit 0 |
+| Real 404 for unknown/unpublished fragrance & collection slugs (follow-up) | `SeoTest` asserts 404 + Inertia component for unknown fragrance, draft fragrance, unknown collection and 200 for published ones; `InertiaRoutingTest` now seeds before requesting a detail page; Playwright `seo.cjs` checks HTTP 404 + "Composition Unavailable" + noindex; manual client visit to a fragrance unpublished after page load rendered the not-found page without the Inertia error modal; `php artisan test` ✅ 177 tests |

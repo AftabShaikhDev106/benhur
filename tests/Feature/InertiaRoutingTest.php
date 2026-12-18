@@ -34,6 +34,7 @@ class InertiaRoutingTest extends TestCase
 
     public function test_route_parameters_are_shared_for_use_params(): void
     {
+        $this->seed(); // detail pages return 404 for slugs that are not published fragrances
         $this->get('/fragrances/ambre-imperial')
             ->assertOk()
             ->assertInertia(fn (Assert $page) => $page
