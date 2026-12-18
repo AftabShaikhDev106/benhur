@@ -1,0 +1,97 @@
+# Continuous integration: PHPUnit on PostgreSQL, TypeScript, production build
+# and the Playwright flows. No deployment, no secrets: the database password is
+# a throwaway value for the job's own service container.
+#
+# Triggers are deliberately narrow (pull requests into main and manual runs) so
+# Actions minutes are only used when the owner opens a PR or asks for a run.
+name: CI
+
+on:
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: benhur
+          POSTGRES_PASSWORD: ci-only-password
+          POSTGRES_DB: benhur
+        ports: ['5432:5432']
+        options: >-
+          --health-cmd "pg_isready -U benhur" --health-interval 5s --health-timeout 5s --health-retries 10
+    env:
+      DB_CONNECTION: pgsql
+      DB_HOST: 127.0.0.1
+      DB_PORT: 5432
+      DB_USERNAME: benhur
+      DB_PASSWORD: ci-only-password
+      DB_DATABASE: benhur
+      PGPASSWORD: ci-only-password
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.3'
+          extensions: pdo_pgsql, intl, gd
+          coverage: none
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+
+      - name: Create test database
+        run: psql -h 127.0.0.1 -U benhur -d benhur -c "CREATE DATABASE benhur_test OWNER benhur"
+
+      - name: Install dependencies
+        run: |
+          composer install --no-interaction --prefer-dist --no-progress
+          npm ci
+
+      - name: Prepare application
+        run: |
+          cp .env.example .env
+          php artisan key:generate
+          php artisan storage:link
+
+      - name: Dependency audit
+        run: |
+          composer audit
+          npm audit --omit=dev
+
+      - name: PHPUnit
+        run: php artisan test
+
+      - name: Typecheck and build
+        run: npm run build
+
+      - name: Browser flows (Playwright)
+        run: |
+          npm install --no-save playwright@1.63.0
+          npx playwright install --with-deps chromium
+          php artisan migrate:fresh --seed --force
+          php artisan serve --host=127.0.0.1 --port=8000 > storage/logs/serve.log 2>&1 &
+          sleep 3
+          APP_URL=http://127.0.0.1:8000 scripts/browser-tests.sh
+
+      - name: Upload logs on failure
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: logs
+          path: storage/logs/
+          retention-days: 7

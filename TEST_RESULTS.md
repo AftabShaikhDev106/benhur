@@ -179,3 +179,12 @@ Fresh sandbox (PostgreSQL 16 started, role + `benhur`/`benhur_test` DBs created,
 | `SecurityHeadersTest` (3, new) | storefront: nosniff, SAMEORIGIN, referrer policy, permissions policy, no HSTS over HTTP, cacheable; `/admin`, `/account`, guest redirect from `/admin/orders` all `no-store` + headers; unknown URL carries headers; password hash / `"password":` / `"remember_token"` absent from account page HTML. **First run failed**: the guest admin redirect had no headers (admin guard sorted ahead of the web group) → middleware made global |
 | `php artisan test` | ✅ **161 tests, 1761 assertions** |
 | Playwright full set (fresh seed each) | all 8 scripts exit 0 |
+
+## 2026-12-19 — Session 5: CI / runbook (step 16)
+
+| Check | Result |
+| :--- | :--- |
+| `CreateAdminCommandTest` (3, new) | creates admin (email normalised, hashed password via hidden prompt); refuses < 12-char password, mismatched repeat, invalid email (no user created); promoting a client needs confirmation (declined → unchanged) |
+| `scripts/browser-tests.sh` (new) | ✅ all 8 flows, exit 0 (checkout 12, admin-orders 13, account 9, admin 10, admin-editors 8, homepage-studio 8, password-reset 7, newsletter-dashboard 17 checks) |
+| `.github/workflows/ci.yml` (new) | YAML parsed; **not executed** — it runs only on pull requests into `main` / manual dispatch, and none was triggered from this session |
+| `php artisan test` | ✅ **164 tests, 1782 assertions** |

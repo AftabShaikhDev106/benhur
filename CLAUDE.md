@@ -33,6 +33,7 @@ npm run build                       # tsc -b && vite build
 php artisan serve                   # + `npm run dev` for HMR
 php artisan test                    # PHPUnit on PostgreSQL db `benhur_test`
 npx tsc -b                          # typecheck
+scripts/browser-tests.sh            # all Playwright flows, fresh seed each (needs `php artisan serve`)
 node tests/browser/checkout.cjs     # Playwright flows (also admin-orders, account, admin, admin-editors,
                                     # homepage-studio, password-reset, newsletter-dashboard) against
                                     # a running `php artisan serve` on a freshly seeded DB
@@ -45,4 +46,5 @@ Composer: GitHub dist downloads fail auth via the sandbox proxy and fall back to
 - Money: integer minor units via `App\Support\Money`; shipping/tax/total only in `App\Services\Pricing`.
 - Bag/wishlist: `App\Services\Cart` / `Wishlist` (owner = user or guest token, `Shopper`). Never store or accept client prices.
 - Pages that need data right after an Inertia visit (e.g. after login) should read `usePage().props`, not stores — stores re-sync in a layout effect after the first render.
+- Production: see `DEPLOYMENT_RUNBOOK.md` (first admin via `php artisan benhur:create-admin`). Never deploy without owner authorisation.
 - Update `PROJECT_STATUS.md`, `IMPLEMENTATION_ROADMAP.md`, `TEST_RESULTS.md` when finishing a step.

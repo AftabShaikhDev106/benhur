@@ -70,3 +70,52 @@ Artisan::command('benhur:check-consistency', function (\App\Services\Consistency
 
     return 1;
 })->purpose('Report order/inventory inconsistencies (read-only)');
+
+/*
+| Creates (or promotes) an atelier administrator. The password is asked for
+| interactively (hidden) — never passed on the command line, where it would
+| land in shell history. Production has no seeded admin (DatabaseSeeder only
+| creates demo accounts in local/testing).
+*/
+Artisan::command('benhur:create-admin {email} {--first-name=} {--last-name=}', function () {
+    $email = \Illuminate\Support\Str::lower(trim($this->argument('email')));
+    $validator = \Illuminate\Support\Facades\Validator::make(['email' => $email], ['email' => ['required', 'email:rfc', 'max:255']]);
+    if ($validator->fails()) {
+        $this->error('Enter a valid email address.');
+
+        return 1;
+    }
+
+    $user = \App\Models\User::query()->firstOrNew(['email' => $email]);
+    if ($user->exists && $user->isAdmin()) {
+        $this->info("{$email} is already an administrator. Use the password reset page to change the password.");
+
+        return 0;
+    }
+    if ($user->exists && ! $this->confirm("{$email} is a client account. Promote it to administrator?")) {
+        return 1;
+    }
+
+    $password = $this->secret('Password (min 12 characters)');
+    $rules = ['password' => ['required', 'string', \Illuminate\Validation\Rules\Password::min(12)->letters()->numbers()]];
+    if (\Illuminate\Support\Facades\Validator::make(['password' => $password], $rules)->fails()) {
+        $this->error('The password must be at least 12 characters and contain letters and numbers.');
+
+        return 1;
+    }
+    if ($this->secret('Repeat the password') !== $password) {
+        $this->error('The passwords do not match.');
+
+        return 1;
+    }
+
+    $user->forceFill([
+        'first_name' => $this->option('first-name') ?: ($user->first_name ?: 'Atelier'),
+        'last_name' => $this->option('last-name') ?: ($user->last_name ?: 'Administrator'),
+        'role' => \App\Models\User::ROLE_ADMIN,
+        'password' => \Illuminate\Support\Facades\Hash::make($password),
+    ])->save();
+    $this->info("Administrator {$email} is ready. Sign in at /login?mode=admin.");
+
+    return 0;
+})->purpose('Create or promote an atelier administrator (password asked interactively)');

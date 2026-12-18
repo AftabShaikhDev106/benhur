@@ -21,9 +21,9 @@ Status legend: ✅ done & verified · 🟡 in progress · ⬜ not started · ⛔
 | 13 | Legacy localStorage import command (Data URLs → files) | ✅ `benhur:import-legacy`; bags/wishlists imported from the browser on first visit (step 6) |
 | 14 | Shipping integration | ⛔ provider choice |
 | 15 | GST/tax engine & invoices | ⛔ business/tax confirmation |
-| 16 | Browser E2E suite in CI, deployment runbook | 🟡 Playwright scripts in `tests/browser/` (manual run); CI + runbook pending |
+| 16 | Browser E2E suite in CI, deployment runbook | ✅ prepared: `scripts/browser-tests.sh` (8 flows, re-seeded), `.github/workflows/ci.yml` (PRs into main + manual only; not yet run on GitHub), `DEPLOYMENT_RUNBOOK.md`, `benhur:create-admin`. No deployment performed (hosting = owner decision) |
 
-**Next priority:** Phase 3 is complete except items that need owner input. Next independent work: deployment runbook + CI workflow for PHPUnit/typecheck/build (step 16, no deployment performed), Playwright suite runner script, code-splitting the 1 MB admin+storefront bundle, accessibility pass (keyboard/labels/contrast) on checkout and account. Done in session 5: newsletter (TD-037), dashboard SQL (TD-038), audit trail (TD-039), consistency check (TD-040), index review (TD-041), security review + headers (TD-042), zod 4 (TD-036), branded reset email. Owner review needed on decisions 5, 7 and 8 below.
+**Next priority:** remaining independent work — code-split the ~1 MB JS bundle (admin vs storefront), accessibility pass (keyboard, labels, contrast) on checkout/account/admin forms, SEO basics (per-page titles/meta, sitemap of published fragrances). Then the owner-dependent steps 8/14/15. Done in session 5: newsletter (TD-037), dashboard SQL (TD-038), audit trail (TD-039), consistency check (TD-040), index review (TD-041), security review + headers (TD-042), zod 4 (TD-036), branded reset email, CI/runbook (step 16). Owner review needed on decisions 5, 7 and 8 below.
 
 ## Open business decisions (owner input needed)
 

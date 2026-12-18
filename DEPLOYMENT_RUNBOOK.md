@@ -1,0 +1,90 @@
+# DEPLOYMENT RUNBOOK — MAISON BENHUR
+
+> **Status:** preparation only. Nothing has been deployed. Hosting, domain, mail provider and payment gateway are owner decisions (see `IMPLEMENTATION_ROADMAP.md`, open decisions). Do not deploy, take payments or send marketing email without explicit owner authorisation.
+
+## 1. What runs in production
+
+| Component | Requirement |
+| :--- | :--- |
+| PHP | 8.3 with `pdo_pgsql`, `intl`, `gd` (WebP), `mbstring`, `openssl` |
+| Web server | Nginx/Apache (or a PaaS) pointing at `public/`; HTTPS only |
+| Database | PostgreSQL 16 |
+| Node | 22 — build time only (`npm ci && npm run build`); not needed at runtime |
+| Queue worker | `php artisan queue:work --tries=5` (order-confirmation and password-reset emails) — keep alive with systemd/Supervisor |
+| Scheduler | cron `* * * * * php artisan schedule:run` (guest-cart prune daily; unpaid-reservation expiry hourly — no-op until enabled) |
+| Storage | `storage/app/public` persistent and writable; `php artisan storage:link` |
+
+## 2. Environment (`.env`) — production values
+
+Never commit `.env`. Generate secrets on the server.
+
+```dotenv
+APP_ENV=production
+APP_DEBUG=false
+APP_URL=https://<domain>            # signed unsubscribe links and email links use this
+APP_KEY=                            # php artisan key:generate (once; rotating it logs everyone out)
+LOG_LEVEL=warning
+
+DB_CONNECTION=pgsql
+DB_HOST=… DB_PORT=5432 DB_DATABASE=… DB_USERNAME=… DB_PASSWORD=…
+
+SESSION_DRIVER=database
+SESSION_SECURE_COOKIE=true          # required on HTTPS (TD-042)
+QUEUE_CONNECTION=database
+CACHE_STORE=database
+
+MAIL_MAILER=smtp                    # provider = owner decision; keep `log` until then
+MAIL_FROM_ADDRESS="concierge@<domain>"
+MAIL_FROM_NAME="Maison Benhur"
+
+STORE_REPORTING_TIMEZONE=Asia/Kolkata
+UNPAID_RESERVATION_HOURS=           # empty = off (owner decision 7)
+```
+
+## 3. First deployment
+
+```bash
+composer install --no-dev --optimize-autoloader
+npm ci && npm run build
+php artisan key:generate            # first time only
+php artisan migrate --force
+php artisan storage:link
+php artisan benhur:import-legacy database/seeders/data/phase1.json   # optional: Phase 1 catalogue
+php artisan benhur:create-admin owner@<domain>                      # password asked interactively
+php artisan config:cache && php artisan route:cache && php artisan view:cache
+```
+
+- **Do not run `db:seed` in production expecting accounts:** the seeder creates the demo admin/customer (`password`) only in `local`/`testing`.
+- Check before opening the site: `php artisan benhur:check-consistency` (exit 0), `php artisan about`, sign in at `/login?mode=admin`, place no real orders until payment is decided (orders are Pending/unpaid and hold stock).
+
+## 4. Routine release
+
+```bash
+php artisan down --render="errors::503"     # optional for schema changes
+git pull && composer install --no-dev --optimize-autoloader && npm ci && npm run build
+php artisan migrate --force
+php artisan config:cache && php artisan route:cache && php artisan view:cache
+php artisan queue:restart                   # workers pick up new code
+php artisan up
+```
+
+Rollback: redeploy the previous commit; `php artisan migrate:rollback --step=N` only for migrations of that release and only after a backup (every migration in this repo has a `down()`; FK-index migration verified reversible).
+
+## 5. Backups and data
+
+- Nightly `pg_dump -Fc` of the database plus a copy of `storage/app/public` (uploaded images). Test a restore before launch.
+- Never run `migrate:fresh`, `db:wipe` or destructive SQL against production.
+- Personal data: client accounts, addresses, orders, newsletter list. Admin CSV exports contain email addresses — store them securely.
+
+## 6. Verification before launch (CI)
+
+`.github/workflows/ci.yml` runs on pull requests into `main` and on manual dispatch: dependency audit, PHPUnit on PostgreSQL, typecheck + build, and all Playwright flows (`scripts/browser-tests.sh`). No secrets are used; the database password is a throwaway for the job's container.
+
+## 7. Open items that block a public launch
+
+1. Payment gateway (decision 1) — until then orders are unpaid reservations.
+2. GST treatment and invoices (decision 3).
+3. Shipping provider (decision 2).
+4. Mail provider (+ newsletter opt-in policy, decision 8) — transactional mail is queued but needs a real mailer.
+5. Content-Security-Policy, to be defined with the payment provider's origins (TD-042).
+6. Hosting choice, domain, TLS, backups.
