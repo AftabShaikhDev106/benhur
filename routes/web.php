@@ -4,6 +4,7 @@ use App\Http\Controllers\Account\AddressController;
 use App\Http\Controllers\Account\OrderController as AccountOrderController;
 use App\Http\Controllers\Account\OverviewController;
 use App\Http\Controllers\Account\ProfileController;
+use App\Http\Controllers\Admin\AuditLogController;
 use App\Http\Controllers\Admin\CollectionController as AdminCollectionController;
 use App\Http\Controllers\Admin\CustomerController as AdminCustomerController;
 use App\Http\Controllers\Admin\DashboardController;
@@ -172,6 +173,8 @@ Route::middleware('admin')->prefix('admin')->name('admin.')->group(function () {
     Route::get('/inventory', [InventoryController::class, 'index'])->name('inventory');
     Route::get('/settings', [SettingsController::class, 'edit'])->name('settings');
     Route::put('/settings', [SettingsController::class, 'update'])->name('settings.update');
+
+    Route::get('/audit', [AuditLogController::class, 'index'])->name('audit');
 
     Route::get('/homepage', [HomepageController::class, 'edit'])->name('homepage');
     Route::put('/homepage', [HomepageController::class, 'update'])->name('homepage.update');

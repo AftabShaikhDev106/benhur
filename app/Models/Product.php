@@ -23,6 +23,23 @@ class Product extends Model
         'additional_images', 'featured', 'bestseller', 'new_arrival', 'status',
     ];
 
+    /** Fields compared for the audit trail (stock is tracked by the inventory ledger). */
+    public function auditSnapshot(): array
+    {
+        $this->loadMissing('variants');
+
+        return [
+            ...$this->only([
+                'name', 'slug', 'sku', 'status', 'collection_id', 'short_description', 'full_description',
+                'sale_price', 'fragrance_family', 'audience', 'concentration', 'top_notes', 'heart_notes',
+                'base_notes', 'longevity', 'sillage', 'main_image', 'additional_images', 'featured',
+                'bestseller', 'new_arrival',
+            ]),
+            'variants' => $this->variants->sortBy('position')
+                ->map(fn ($v) => "{$v->volume} {$v->sku} ₹".number_format((float) $v->price, 2, '.', ''))->values()->all(),
+        ];
+    }
+
     protected function casts(): array
     {
         return [

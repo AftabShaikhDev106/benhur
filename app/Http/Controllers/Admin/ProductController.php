@@ -6,6 +6,7 @@ use App\Actions\Catalogue\SaveProduct;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Admin\ProductRequest;
 use App\Models\Product;
+use App\Services\AuditTrail;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -15,22 +16,34 @@ use Illuminate\Validation\Rule;
 /** Atelier product management. Route group is protected by the `admin` middleware. */
 class ProductController extends Controller
 {
-    public function store(ProductRequest $request, SaveProduct $save): RedirectResponse
+    public function store(ProductRequest $request, SaveProduct $save, AuditTrail $audit): RedirectResponse
     {
-        $product = $save->handle($request->validated());
+        $product = DB::transaction(function () use ($request, $save, $audit) {
+            $product = $save->handle($request->validated());
+            $audit->record('product.created', $product, [], $product->name);
+
+            return $product;
+        });
 
         return redirect()->route('admin.products.edit', $product)
             ->with('success', $this->statusMessage($product, 'Created'));
     }
 
-    public function update(ProductRequest $request, Product $product, SaveProduct $save): RedirectResponse
+    public function update(ProductRequest $request, Product $product, SaveProduct $save, AuditTrail $audit): RedirectResponse
     {
-        $save->handle($request->validated(), $product);
+        DB::transaction(function () use ($request, $product, $save, $audit) {
+            $before = $product->auditSnapshot();
+            $save->handle($request->validated(), $product);
+            $after = $product->fresh()->auditSnapshot();
+            if ($changes = AuditTrail::diff($before, $after)) {
+                $audit->record('product.updated', $product, $changes, $product->name);
+            }
+        });
 
         return back()->with('success', $this->statusMessage($product, 'Saved'));
     }
 
-    public function updateStatus(Request $request, Product $product): RedirectResponse
+    public function updateStatus(Request $request, Product $product, AuditTrail $audit): RedirectResponse
     {
         $data = $request->validate(['status' => ['required', Rule::in([Product::STATUS_PUBLISHED, Product::STATUS_DRAFT])]]);
 
@@ -48,27 +61,39 @@ class ProductController extends Controller
             }
         }
 
-        $product->update(['status' => $data['status']]);
+        DB::transaction(function () use ($product, $data, $audit) {
+            $from = $product->status;
+            $product->update(['status' => $data['status']]);
+            if ($from !== $product->status) {
+                $audit->record('product.status', $product, ['status' => ['from' => $from, 'to' => $product->status]], $product->name);
+            }
+        });
 
         return back()->with('success', $this->statusMessage($product, 'Updated'));
     }
 
-    public function updateFlag(Request $request, Product $product): RedirectResponse
+    public function updateFlag(Request $request, Product $product, AuditTrail $audit): RedirectResponse
     {
         $data = $request->validate([
             'flag' => ['required', Rule::in(['featured', 'bestseller', 'newArrival'])],
             'value' => ['required', 'boolean'],
         ]);
         $column = Str::snake($data['flag']);
-        $product->update([$column => $data['value']]);
+        DB::transaction(function () use ($product, $column, $data, $audit) {
+            $from = (bool) $product->{$column};
+            $product->update([$column => $data['value']]);
+            if ($from !== (bool) $data['value']) {
+                $audit->record('product.flag', $product, [$column => ['from' => $from, 'to' => (bool) $data['value']]], $product->name);
+            }
+        });
 
         return back();
     }
 
     /** Duplicates a fragrance as an unpublished draft with fresh slug/SKUs and zero stock. */
-    public function duplicate(Product $product): RedirectResponse
+    public function duplicate(Product $product, AuditTrail $audit): RedirectResponse
     {
-        $copy = DB::transaction(function () use ($product) {
+        $copy = DB::transaction(function () use ($product, $audit) {
             $product->load('variants');
             $suffix = $this->nextCopySuffix($product);
 
@@ -93,6 +118,8 @@ class ProductController extends Controller
                 ]);
             }
 
+            $audit->record('product.duplicated', $copy, ['source' => ['from' => null, 'to' => "#{$product->id} {$product->name}"]], $copy->name);
+
             return $copy;
         });
 
@@ -101,10 +128,13 @@ class ProductController extends Controller
     }
 
     /** Soft delete: the product disappears from the catalogue; order history keeps its snapshot. */
-    public function destroy(Product $product): RedirectResponse
+    public function destroy(Product $product, AuditTrail $audit): RedirectResponse
     {
         $name = $product->name;
-        $product->delete();
+        DB::transaction(function () use ($product, $audit) {
+            $product->delete();
+            $audit->record('product.deleted', $product, [], $product->name);
+        });
 
         return redirect()->route('admin.products.index')->with('success', "“{$name}” was removed from the catalogue.");
     }

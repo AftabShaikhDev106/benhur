@@ -17,6 +17,15 @@ class Collection extends Model
         'hero_image', 'accent_tone', 'featured', 'sort_order', 'status',
     ];
 
+    /** Fields compared for the audit trail; product assignment is recorded separately. */
+    public function auditSnapshot(): array
+    {
+        return $this->only([
+            'name', 'slug', 'subtitle', 'description', 'editorial_story', 'hero_image', 'accent_tone',
+            'featured', 'sort_order', 'status',
+        ]) + ['products' => $this->products()->orderBy('id')->pluck('id')->all()];
+    }
+
     protected function casts(): array
     {
         return [

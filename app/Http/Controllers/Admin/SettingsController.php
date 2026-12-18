@@ -4,7 +4,9 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\Setting;
+use App\Services\AuditTrail;
 use App\Services\Catalogue;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
@@ -25,7 +27,7 @@ class SettingsController extends Controller
         ]);
     }
 
-    public function update(Request $request): RedirectResponse
+    public function update(Request $request, AuditTrail $audit): RedirectResponse
     {
         $data = $request->validate([
             'brandName' => ['required', 'string', 'min:2', 'max:80'],
@@ -39,7 +41,7 @@ class SettingsController extends Controller
             'giftWrappingEnabled' => ['required', 'boolean'],
         ]);
 
-        Setting::putValue(Setting::STORE, [
+        $values = [
             'brandName' => trim($data['brandName']),
             'tagline' => trim((string) ($data['tagline'] ?? '')),
             'contactEmail' => strtolower(trim($data['contactEmail'])),
@@ -50,7 +52,15 @@ class SettingsController extends Controller
             'complimentarySamplesCount' => (int) $data['complimentarySamplesCount'],
             'lowStockThreshold' => (int) $data['lowStockThreshold'],
             'giftWrappingEnabled' => (bool) $data['giftWrappingEnabled'],
-        ]);
+        ];
+
+        DB::transaction(function () use ($values, $audit) {
+            $before = array_replace(config('storefront.defaults'), Setting::getValue(Setting::STORE) ?? []);
+            $setting = Setting::putValue(Setting::STORE, $values);
+            if ($changes = AuditTrail::diff($before, $values)) {
+                $audit->record('settings.updated', $setting, $changes, 'Storefront settings');
+            }
+        });
 
         return back()->with('success', 'Storefront settings saved.');
     }

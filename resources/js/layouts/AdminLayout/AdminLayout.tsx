@@ -3,6 +3,7 @@ import {
   Boxes,
   ExternalLink,
   FolderKanban,
+  History,
   LayoutDashboard,
   LayoutTemplate,
   LogOut,
@@ -59,6 +60,7 @@ const ADMIN_NAV_GROUPS: AdminNavGroup[] = [
     items: [
       { to: '/admin/homepage', label: 'Homepage Studio', icon: LayoutTemplate },
       { to: '/admin/settings', label: 'Storefront Settings', icon: Settings },
+      { to: '/admin/audit', label: 'Audit Trail', icon: History },
     ],
   },
 ];

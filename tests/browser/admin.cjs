@@ -18,6 +18,10 @@ const ok = (c, m) => { if (!c) throw new Error('ASSERT: ' + m); console.log('✓
   await p.fill('input[name=contactEmail]', 'not-an-email');
   await p.getByRole('button', { name: 'Save Settings' }).click(); await p.waitForTimeout(400);
   ok(await p.locator('text=Enter a valid email address.').count() > 0, 'settings validation shown');
+  await p.goto(B + '/admin/audit');
+  ok(await p.locator('text=Settings updated').count() > 0 && await p.locator('text=standardShippingFee').count() > 0, 'audit trail shows the settings change');
+  await p.selectOption('select[name=area]', 'product'); await p.waitForURL(/area=product/);
+  ok(await p.locator('text=Settings updated').count() === 0, 'audit trail filters by area');
   await p.goto(B + '/fragrances'); ok(await p.locator('a[href^="/fragrances/"]').count() > 0, 'storefront catalogue renders for admin');
   ok(errs.length === 0, 'no console errors: ' + JSON.stringify(errs)); await b.close();
 })().catch(e => { console.error(e.message); process.exit(1); });
