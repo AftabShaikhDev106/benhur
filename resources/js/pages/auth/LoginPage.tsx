@@ -23,7 +23,7 @@ const loginSchema = z.object({
       'Please enter a valid email address or phone number.',
     ),
   password: z.string().min(1, 'Please enter your password.'),
-  rememberMe: z.boolean().default(true),
+  rememberMe: z.boolean(), // default (true) comes from the form's defaultValues
 });
 
 type LoginFormValues = z.infer<typeof loginSchema>;

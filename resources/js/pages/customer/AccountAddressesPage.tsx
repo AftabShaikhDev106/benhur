@@ -17,7 +17,7 @@ import { useFlashFeedback } from '@/lib/useFlashFeedback';
 import { useAuthStore } from '@/stores/authStore';
 import type { SavedAddress } from '@/types';
 
-const addressSchema = addressFieldsSchema.and(z.object({ isDefault: z.boolean().default(false) }));
+const addressSchema = addressFieldsSchema.and(z.object({ isDefault: z.boolean() }));
 
 type AddressFormValues = z.infer<typeof addressSchema>;
 

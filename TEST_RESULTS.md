@@ -157,3 +157,17 @@ Fresh sandbox (PostgreSQL 16 started, role + `benhur`/`benhur_test` DBs created,
 | Playwright `newsletter-dashboard.cjs` (new) | homepage + footer forms (client validation, server confirmation), dashboard renders server report, range switch to `year`/`today` (URL + labels), refresh keeps range, admin list + search, CSV download honours filter, signed unsubscribe confirm, tampered signature refused, status visible to admin; 0 console errors |
 | Playwright `admin.cjs` (audit steps added) | settings change visible in `/admin/audit`, area filter; 0 console errors |
 | Playwright `checkout` → `admin-orders`, `account`, `homepage-studio`, `password-reset` | ✅ 0 console errors. `homepage-studio` first failed with a 403 on `/storage/homepage/…webp` — the fresh sandbox lacked the `public/storage` symlink; after `php artisan storage:link` it passes (setup step added to CLAUDE.md, not a code defect) |
+
+## 2026-12-19 — Session 5: consistency check, index review, reset email, zod 4
+
+| Check | Result |
+| :--- | :--- |
+| `ConsistencyCheckTest` (2, new) | real checkout + cancellation → no findings, exit 0; planted line/subtotal, total, unknown status, unreleased cancellation, released-but-active, ledger drift ("stock 40, ledger says 3") and empty order each reported alone; command prints the table, exits 1, changes nothing |
+| `benhur:check-consistency` on the seeded DB | "No inconsistencies found (8 checks)" |
+| EXPLAIN ANALYZE, 60k orders / 120k lines (scratch DB, dropped afterwards) | before → after FK indexes: order lines 8.97 → 0.09 ms, account history 6.07 → 0.24 ms; unchanged: order search 46 ms (seq, trigram deferred), client totals 36 ms, top sellers 90d 31 ms, dashboard totals ≈ 5 ms, order list p1 0.08 ms. Migration rolled back and re-applied cleanly |
+| `PasswordResetTest` (+1) | branded subject, heading, "valid for 60 minutes", action URL in body, first name HTML-escaped |
+| Branded reset email | rendered HTML screenshotted in Chromium; Playwright `password-reset.cjs` still reads the link from the log mailer ✅ |
+| zod 4.6.7 / resolvers 5.9.2 | `npx tsc -b` ✅ after fixes; `npm run build` ✅; Playwright `admin-editors.cjs` (new: price > 0, sale-price union, integer stock, save + reload, collection display order, save) ✅ |
+| `php artisan test` | ✅ **158 tests, 1739 assertions** |
+| Playwright full set, fresh seed each (exit codes) | checkout 0, admin-orders 0, account 0, admin 0, admin-editors 0, homepage-studio 0, password-reset 0, newsletter-dashboard 0 — 0 console errors |
+| `npm audit --omit=dev` / `composer audit` | ✅ 0 vulnerabilities / ✅ no advisories |

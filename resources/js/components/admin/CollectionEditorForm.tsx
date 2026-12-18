@@ -53,7 +53,7 @@ const collectionFormSchema = z.object({
     .regex(/^#[0-9A-Fa-f]{6}$/, 'Enter a valid 6-digit hex color (e.g. #9E7B4F).'),
   featured: z.boolean(),
   sortOrder: z.coerce
-    .number({ invalid_type_error: 'Display order must be a number.' })
+    .number<number>({ error: 'Display order must be a number.' })
     .int('Display order must be a whole number.')
     .min(1, 'Display order must be 1 or greater.'),
 });
@@ -104,7 +104,7 @@ export function CollectionEditorForm({ mode, initialCollection }: CollectionEdit
     return collectionFormSchema.superRefine((data, ctx) => {
       if (!isCollectionSlugUnique(collections, data.slug, initialCollection?.id)) {
         ctx.addIssue({
-          code: z.ZodIssueCode.custom,
+          code: 'custom',
           path: ['slug'],
           message: 'This collection slug is already in use.',
         });
@@ -113,28 +113,28 @@ export function CollectionEditorForm({ mode, initialCollection }: CollectionEdit
       if (submitStatusRef.current === 'published') {
         if (data.subtitle.trim().length < 3) {
           ctx.addIssue({
-            code: z.ZodIssueCode.custom,
+            code: 'custom',
             path: ['subtitle'],
             message: 'Editorial subtitle is required to publish.',
           });
         }
         if (data.description.trim().length < 15) {
           ctx.addIssue({
-            code: z.ZodIssueCode.custom,
+            code: 'custom',
             path: ['description'],
             message: 'Collection description (min 15 characters) is required to publish.',
           });
         }
         if (data.editorialStory.trim().length < 20) {
           ctx.addIssue({
-            code: z.ZodIssueCode.custom,
+            code: 'custom',
             path: ['editorialStory'],
             message: 'Editorial story (min 20 characters) is required to publish.',
           });
         }
         if (!data.heroImage.trim()) {
           ctx.addIssue({
-            code: z.ZodIssueCode.custom,
+            code: 'custom',
             path: ['heroImage'],
             message: 'Cover image is required before publishing to storefront.',
           });

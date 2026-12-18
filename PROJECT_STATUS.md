@@ -51,6 +51,10 @@ _Last updated: 2026-12-19 (session 5 — `claude/amazing-thompson-ooufzn`)_
 2. **Newsletter persistence** (step 11 complete except branded reset template): `POST /newsletter`, signed unsubscribe with confirmation step, `/admin/newsletter` list + CSV export (TD-037). Fixed: the footer form claimed "invitation confirmed" without storing anything.
 3. **Dashboard aggregated in PostgreSQL** (step 12): `DashboardAnalytics`, `?range=`, Asia/Kolkata reporting calendar; the browser no longer receives every order and client (TD-038).
 4. **Audit trail** (step 12): settings, homepage, products, collections → `audit_logs`, `/admin/audit` (TD-039).
+5. **Consistency check** `benhur:check-consistency` (read-only, 8 checks; TD-040).
+6. **Index review** with EXPLAIN on 60k synthetic orders; FK indexes added (TD-041).
+7. **Branded password-reset email** (TD-033 updated).
+8. **zod 4.6.7 + @hookform/resolvers 5.9.2** — high npm advisory closed (TD-036).
 
 ## Known gaps / risks (current)
 
@@ -62,7 +66,7 @@ _Last updated: 2026-12-19 (session 5 — `claude/amazing-thompson-ooufzn`)_
 - Inventory ledger starts with this release (no historical movements); seed/import stock changes are not recorded.
 - Production email needs a mail provider and a running queue worker + scheduler (owner/infra decision); development uses the log mailer.
 - The concurrency test for the last unit runs the two checkouts sequentially against the locked path; true parallel load has not been exercised.
-- `npm audit`: `zod <4.6.6` high advisory still open — client-side only; v4 upgrade planned as its own task (TD-036). `composer audit`: clean.
+- `npm audit --omit=dev` and `composer audit`: clean (zod 4 upgrade done 2026-12-19).
 - Orphaned image uploads are not garbage-collected (TD-018).
 
 ## Initial audit (2026-12-17)

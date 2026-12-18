@@ -33,7 +33,8 @@ npm run build                       # tsc -b && vite build
 php artisan serve                   # + `npm run dev` for HMR
 php artisan test                    # PHPUnit on PostgreSQL db `benhur_test`
 npx tsc -b                          # typecheck
-node tests/browser/checkout.cjs     # Playwright flows (also account.cjs, admin.cjs) against
+node tests/browser/checkout.cjs     # Playwright flows (also admin-orders, account, admin, admin-editors,
+                                    # homepage-studio, password-reset, newsletter-dashboard) against
                                     # a running `php artisan serve` on a freshly seeded DB
 ```
 Composer: GitHub dist downloads fail auth via the sandbox proxy and fall back to git clones — slow on a cold cache. Don't wrap Composer in short timeouts.

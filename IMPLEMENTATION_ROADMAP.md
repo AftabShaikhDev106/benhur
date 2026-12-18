@@ -23,7 +23,7 @@ Status legend: ✅ done & verified · 🟡 in progress · ⬜ not started · ⛔
 | 15 | GST/tax engine & invoices | ⛔ business/tax confirmation |
 | 16 | Browser E2E suite in CI, deployment runbook | 🟡 Playwright scripts in `tests/browser/` (manual run); CI + runbook pending |
 
-**Next priority:** Phase 3 hardening — index/query review (EXPLAIN on order list/search, cart, customer directory, dashboard), inventory/order consistency check command, upload/XSS/CSRF/sensitive-data review, `zod` v4 upgrade (TD-036). Done: dashboard SQL aggregation (TD-038), audit trail (TD-039), newsletter (TD-037), admin authorization sweep (TD-035), dependency audit (TD-036). Owner review needed on decisions 5, 7 and 8 below.
+**Next priority:** Phase 3 hardening — index/query review (EXPLAIN on order list/search, cart, customer directory, dashboard), inventory/order consistency check command, upload/XSS/CSRF/sensitive-data review. Done: `zod` v4 upgrade (TD-036), dashboard SQL aggregation (TD-038), audit trail (TD-039), newsletter (TD-037), admin authorization sweep (TD-035), dependency audit (TD-036). Owner review needed on decisions 5, 7 and 8 below.
 
 ## Open business decisions (owner input needed)
 

@@ -163,10 +163,10 @@ const variantSchema = z.object({
   volume: z.string().trim().min(1, 'Volume is required (e.g. 50 ml).'),
   sku: z.string().trim().min(2, 'Variant SKU is required.'),
   price: z.coerce
-    .number({ invalid_type_error: 'Enter a valid INR price.' })
+    .number<number>({ error: 'Enter a valid INR price.' })
     .positive('Price must be greater than ₹0.'),
   stock: z.coerce
-    .number({ invalid_type_error: 'Enter a valid stock quantity.' })
+    .number<number>({ error: 'Enter a valid stock quantity.' })
     .int('Stock must be a whole number.')
     .min(0, 'Stock cannot be negative.'),
 });
@@ -187,7 +187,7 @@ const baseFormSchema = z.object({
     .union([
       z.literal(''),
       z.coerce
-        .number({ invalid_type_error: 'Sale price must be numeric.' })
+        .number<number>({ error: 'Sale price must be numeric.' })
         .nonnegative('Sale price cannot be negative.'),
     ])
     .optional(),
@@ -301,7 +301,7 @@ export function ProductEditorForm({ mode, initialProduct }: ProductEditorFormPro
 
       if (!isProductSlugUnique(products, data.slug, initialProduct?.id)) {
         ctx.addIssue({
-          code: z.ZodIssueCode.custom,
+          code: 'custom',
           path: ['slug'],
           message: 'This slug is already used by another fragrance.',
         });
@@ -310,7 +310,7 @@ export function ProductEditorForm({ mode, initialProduct }: ProductEditorFormPro
       const normalizedParentSku = data.sku.trim().toUpperCase();
       if (externalSkus.has(normalizedParentSku)) {
         ctx.addIssue({
-          code: z.ZodIssueCode.custom,
+          code: 'custom',
           path: ['sku'],
           message: `SKU "${normalizedParentSku}" is already assigned in the catalogue.`,
         });
@@ -324,7 +324,7 @@ export function ProductEditorForm({ mode, initialProduct }: ProductEditorFormPro
         if (volKey) {
           if (seenVariantVolumes.has(volKey)) {
             ctx.addIssue({
-              code: z.ZodIssueCode.custom,
+              code: 'custom',
               path: ['variants', index, 'volume'],
               message: `Duplicate volume "${variant.volume}". Each bottle size must be unique.`,
             });
@@ -337,13 +337,13 @@ export function ProductEditorForm({ mode, initialProduct }: ProductEditorFormPro
         if (skuKey) {
           if (externalSkus.has(skuKey)) {
             ctx.addIssue({
-              code: z.ZodIssueCode.custom,
+              code: 'custom',
               path: ['variants', index, 'sku'],
               message: `SKU "${skuKey}" already exists on another fragrance.`,
             });
           } else if (seenVariantSkus.has(skuKey)) {
             ctx.addIssue({
-              code: z.ZodIssueCode.custom,
+              code: 'custom',
               path: ['variants', index, 'sku'],
               message: `Duplicate variant SKU "${skuKey}" within this fragrance.`,
             });
@@ -364,7 +364,7 @@ export function ProductEditorForm({ mode, initialProduct }: ProductEditorFormPro
         data.salePrice > highestPrice
       ) {
         ctx.addIssue({
-          code: z.ZodIssueCode.custom,
+          code: 'custom',
           path: ['salePrice'],
           message: `Promotional price must not exceed the highest variant price (${formatPrice(highestPrice, DEFAULT_CURRENCY)}).`,
         });
@@ -373,49 +373,49 @@ export function ProductEditorForm({ mode, initialProduct }: ProductEditorFormPro
       if (targetStatus === 'published') {
         if (data.shortDescription.trim().length < 10) {
           ctx.addIssue({
-            code: z.ZodIssueCode.custom,
+            code: 'custom',
             path: ['shortDescription'],
             message: 'Short description (min 10 characters) is required to publish.',
           });
         }
         if (data.fullDescription.trim().length < 25) {
           ctx.addIssue({
-            code: z.ZodIssueCode.custom,
+            code: 'custom',
             path: ['fullDescription'],
             message: 'Full fragrance story (min 25 characters) is required to publish.',
           });
         }
         if (data.topNotes.length === 0) {
           ctx.addIssue({
-            code: z.ZodIssueCode.custom,
+            code: 'custom',
             path: ['topNotes'],
             message: 'Add at least one top note before publishing.',
           });
         }
         if (data.heartNotes.length === 0) {
           ctx.addIssue({
-            code: z.ZodIssueCode.custom,
+            code: 'custom',
             path: ['heartNotes'],
             message: 'Add at least one heart note before publishing.',
           });
         }
         if (data.baseNotes.length === 0) {
           ctx.addIssue({
-            code: z.ZodIssueCode.custom,
+            code: 'custom',
             path: ['baseNotes'],
             message: 'Add at least one base note before publishing.',
           });
         }
         if (data.variants.length === 0) {
           ctx.addIssue({
-            code: z.ZodIssueCode.custom,
+            code: 'custom',
             path: ['variants'],
             message: 'At least one bottle variant is required to publish.',
           });
         }
         if (data.images.length === 0) {
           ctx.addIssue({
-            code: z.ZodIssueCode.custom,
+            code: 'custom',
             path: ['images'],
             message: 'Add at least a primary product image before publishing.',
           });

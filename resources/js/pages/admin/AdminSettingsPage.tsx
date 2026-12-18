@@ -18,10 +18,10 @@ const schema = z.object({
     .string()
     .trim()
     .refine((v) => v === '' || /^[+()\-\s0-9]{7,20}$/.test(v), 'Enter a valid phone number.'),
-  complimentaryShippingThreshold: z.coerce.number().min(0, 'Must be 0 or more.').max(10_000_000),
-  standardShippingFee: z.coerce.number().min(0, 'Must be 0 or more.').max(100_000),
-  complimentarySamplesCount: z.coerce.number().int('Whole number.').min(0).max(10),
-  lowStockThreshold: z.coerce.number().int('Whole number.').min(0).max(1000),
+  complimentaryShippingThreshold: z.coerce.number<number>().min(0, 'Must be 0 or more.').max(10_000_000),
+  standardShippingFee: z.coerce.number<number>().min(0, 'Must be 0 or more.').max(100_000),
+  complimentarySamplesCount: z.coerce.number<number>().int('Whole number.').min(0).max(10),
+  lowStockThreshold: z.coerce.number<number>().int('Whole number.').min(0).max(1000),
   giftWrappingEnabled: z.boolean(),
 });
 

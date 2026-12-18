@@ -12,7 +12,7 @@
     "data:export": "esbuild scripts/export-phase1-data.ts --bundle --platform=node --alias:@=./resources/js --outfile=storage/framework/cache/export-phase1.cjs --log-level=warning && node storage/framework/cache/export-phase1.cjs"
   },
   "dependencies": {
-    "@hookform/resolvers": "^3.9.1",
+    "@hookform/resolvers": "^5.9.2",
     "@inertiajs/react": "^2.3.29",
     "framer-motion": "^11.15.0",
     "lucide-react": "^0.469.0",
@@ -20,7 +20,7 @@
     "react-dom": "^18.3.1",
     "react-hook-form": "^7.54.2",
     "recharts": "^2.15.0",
-    "zod": "^3.24.1",
+    "zod": "^4.6.7",
     "zustand": "^5.0.2"
   },
   "devDependencies": {
