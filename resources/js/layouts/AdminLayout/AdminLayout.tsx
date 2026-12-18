@@ -55,7 +55,7 @@ const ADMIN_NAV_GROUPS: AdminNavGroup[] = [
   {
     heading: 'Configuration',
     items: [
-      { to: '/admin/homepage', label: 'Homepage Studio', icon: LayoutTemplate, upcoming: true },
+      { to: '/admin/homepage', label: 'Homepage Studio', icon: LayoutTemplate },
       { to: '/admin/settings', label: 'Storefront Settings', icon: Settings },
     ],
   },

@@ -6,7 +6,6 @@ Tick only with evidence (test name, command output or screenshot noted in `TEST_
 - [x] Approved design and storefront functionality preserved after the routing migration (Playwright smoke + screenshots)
 - [x] Laravel session authentication (customer) works; simulated auth removed (`AuthenticationTest`, Playwright `auth.cjs`)
 - [x] Admin authorisation enforced server-side (`admin` middleware; 403 for customers), with tests — policies to be added with admin write endpoints
-- [ ] Business data persisted in PostgreSQL (catalogue, customers, orders, CMS, settings)
 - [x] Products, prices and inventory are server-authoritative — catalogue, variant prices and stock served from PostgreSQL and edited only via validated admin endpoints (`CatalogueTest`); bag and checkout price from live variant rows and ignore client prices (`CartTest`, `CheckoutTest`)
 - [x] Cart and wishlist persisted server-side (guest token + account, merged on sign-in) — `CartTest`, Playwright `tests/browser/checkout.cjs`
 - [x] Checkout creates orders transactionally with concurrency-safe stock decrements and price snapshots — `CheckoutTest` (row locks, changed-total refusal, double-submit, last-unit), Playwright `checkout.cjs`. Payment pending (step 8)
@@ -14,7 +13,8 @@ Tick only with evidence (test name, command output or screenshot noted in `TEST_
 - [ ] Shipping integration — blocked on provider choice
 - [ ] GST/tax rules confirmed and implemented — blocked on business confirmation
 - [x] Customer account workflows (profile, addresses, orders) on DB data — `AccountTest`, `AuthenticationTest`, Playwright `tests/browser/account.cjs`
-- [~] Admin workflows on DB data: products, collections, image uploads (`CatalogueTest`), orders with audited transitions and stock-returning cancellation (`AdminOrderTest`, Playwright `tests/browser/admin-orders.cjs`), client directory and dashboard analytics (`AdminInsightsTest`), inventory ledger (`InventoryLedgerTest`), storefront settings (`AdminSettingsTest`) done; homepage studio pending
+- [x] Admin workflows on DB data: products, collections, image uploads (`CatalogueTest`), orders with audited transitions and stock-returning cancellation (`AdminOrderTest`), client directory and dashboard analytics (`AdminInsightsTest`), inventory ledger (`InventoryLedgerTest`), storefront settings (`AdminSettingsTest`), Homepage Editorial Studio (`HomepageStudioTest`, Playwright `homepage-studio.cjs`)
+- [x] Business data persisted in PostgreSQL (catalogue, customers, orders, bag/wishlist, CMS, settings, inventory ledger)
 - [x] Data migration from Phase 1 dataset tested and repeatable (`LegacyImportTest`; browser-held bags/wishlists handed over on first visit — `CartTest`, Playwright `checkout.cjs`)
 - [ ] Automated feature tests + browser tests pass
 - [ ] Setup and deployment procedures documented

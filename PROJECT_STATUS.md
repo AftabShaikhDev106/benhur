@@ -1,6 +1,6 @@
 # PROJECT STATUS — MAISON BENHUR
 
-_Last updated: 2026-12-18 12:05 IST (session 3 — `claude/amazing-thompson-ztirde`)_
+_Last updated: 2026-12-18 12:20 IST (session 4 — `claude/amazing-thompson-ztirde`)_
 
 ## Current state (summary)
 
@@ -35,12 +35,17 @@ _Last updated: 2026-12-18 12:05 IST (session 3 — `claude/amazing-thompson-ztir
 5. **Inventory ledger** (`/admin/inventory`): stock movements recorded for sales, cancellation restocks and atelier edits (TD-030).
 6. **Storefront settings editor** (`/admin/settings`) on the `settings.store` document; shipping values drive server pricing (TD-031).
 
+## Session 4 (2026-12-18, 12:13–12:45 IST)
+
+1. Verified repository state: branch at `677e682` = origin, clean tree; documentation read.
+2. **Homepage Editorial Studio** (`/admin/homepage`) — completes step 10 (TD-032). The Phase 1 `AdminMilestoneView` placeholder is removed (no admin route uses it any more).
+
 ## Known gaps / risks (current)
 
 - **Unpaid orders hold stock until an admin cancels them** unless the owner enables `UNPAID_RESERVATION_HOURS` (roadmap decision 7; production also needs the Laravel scheduler running).
 - Order lifecycle is provisional (decision 5): no cancel-after-dispatch, no returns/refunds.
 - Dashboard ships all orders to the admin browser (fine at boutique volume; SQL aggregation in step 12).
-- Admin homepage studio still uses the Phase 1 placeholder (`AdminMilestoneView`).
+- Homepage studio has no draft/preview or revision history: publishing replaces the live document (previous version not kept). Adding new section *types* requires code.
 - Settings changes are not yet audited (step 12).
 - Inventory ledger starts with this release (no historical movements); seed/import stock changes are not recorded.
 - No order confirmation email yet (step 11).

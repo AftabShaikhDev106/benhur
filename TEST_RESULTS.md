@@ -102,3 +102,13 @@ Both fresh-clone failures fixed this session (TD-025).
 | `npx tsc -b` / `npm run build` | ✅ / ✅ |
 | Playwright `admin.cjs` (settings steps added) | ✅ save, persists after reload, client validation; 0 console errors |
 | Playwright `checkout.cjs` → `admin-orders.cjs`, `account.cjs` | ✅ 0 console errors |
+
+## 2026-12-18 — Session 4: Homepage Editorial Studio (step 10 complete)
+
+| Check | Result |
+| :--- | :--- |
+| `php artisan test` | ✅ **119 tests, 1247 assertions** |
+| `HomepageStudioTest` (5) | guest redirect / customer 403 on view and publish (document unchanged); studio receives saved document; edit + trim, hide announcement, single pillar, move newsletter first, hide bestsellers, curated shelf order, unknown keys dropped, orders normalised 1..10 — and the public `/` props reflect it; rejects `javascript:` and `//host` links, `data:` and `http:` images, empty heading, missing/duplicate sections, duplicate positions, zero pillars — nothing persisted; only published fragrances curatable |
+| `npx tsc -b` / `npm run build` | ✅ / ✅ |
+| Playwright `homepage-studio.cjs` (new) | ✅ studio renders; unsafe link refused with field error; hero image upload → `/storage/homepage/…webp`; hide section, reorder, curate shelf; publish; public homepage shows new heading and uploaded image; 0 console errors |
+| Playwright `checkout.cjs` → `admin-orders.cjs`, `account.cjs`, `admin.cjs` | ✅ 0 console errors |

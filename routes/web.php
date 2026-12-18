@@ -7,6 +7,7 @@ use App\Http\Controllers\Account\ProfileController;
 use App\Http\Controllers\Admin\CollectionController as AdminCollectionController;
 use App\Http\Controllers\Admin\CustomerController as AdminCustomerController;
 use App\Http\Controllers\Admin\DashboardController;
+use App\Http\Controllers\Admin\HomepageController;
 use App\Http\Controllers\Admin\ImageUploadController;
 use App\Http\Controllers\Admin\InventoryController;
 use App\Http\Controllers\Admin\OrderController as AdminOrderController;
@@ -150,17 +151,8 @@ Route::middleware('admin')->prefix('admin')->name('admin.')->group(function () {
     Route::get('/settings', [SettingsController::class, 'edit'])->name('settings');
     Route::put('/settings', [SettingsController::class, 'update'])->name('settings.update');
 
-    $upcoming = [
-        'homepage' => ['Homepage Editorial Studio', 'Edit hero copy/imagery, announcement bar, curated rows, and section order.'],
-    ];
-
-    foreach ($upcoming as $path => [$title, $subtitle]) {
-        Route::get("/{$path}", fn () => Inertia::render('admin/AdminMilestoneView', [
-            'title' => $title,
-            'subtitle' => $subtitle,
-            'milestone' => 'Scheduled: Milestone 5',
-        ]))->name($path);
-    }
+    Route::get('/homepage', [HomepageController::class, 'edit'])->name('homepage');
+    Route::put('/homepage', [HomepageController::class, 'update'])->name('homepage.update');
 });
 
 Route::fallback(fn () => redirect()->route('home'));
