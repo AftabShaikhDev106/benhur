@@ -1,3 +1,4 @@
+import { router } from '@inertiajs/react';
 import { ArrowRight } from 'lucide-react';
 import { useState } from 'react';
 import { Link } from '@/lib/navigation';
@@ -8,14 +9,35 @@ import { getCurrencyConfig } from '@/utils/currency';
 export function StorefrontFooter() {
   const [email, setEmail] = useState('');
   const [subscribed, setSubscribed] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [submitting, setSubmitting] = useState(false);
   const settings = settingsService.get();
   const currencyConfig = getCurrencyConfig(settings.currency);
 
   const handleSubscribe = (e: React.FormEvent) => {
     e.preventDefault();
-    if (!email.trim() || !email.includes('@')) return;
-    setSubscribed(true);
-    setEmail('');
+    const value = email.trim().toLowerCase();
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value)) {
+      setError('Please enter a valid email address.');
+      return;
+    }
+    setError(null);
+    setSubmitting(true);
+    router.post(
+      '/newsletter',
+      { email: value, source: 'footer' },
+      {
+        preserveScroll: true,
+        preserveState: true,
+        errorBag: 'newsletterFooter',
+        onSuccess: () => {
+          setSubscribed(true);
+          setEmail('');
+        },
+        onError: (errors) => setError(errors.email ?? Object.values(errors)[0] ?? 'Please try again.'),
+        onFinish: () => setSubmitting(false),
+      },
+    );
   };
 
   return (
@@ -28,7 +50,7 @@ export function StorefrontFooter() {
             <p className="mt-6 max-w-md font-sans text-xs leading-relaxed text-sand-300">
               Join the Maison Benhur Private Salon to receive early invitations to limited Grasse harvests, archival re-editions, and olfactory essays.
             </p>
-            <form onSubmit={handleSubscribe} className="mt-6 max-w-sm">
+            <form onSubmit={handleSubscribe} className="mt-6 max-w-sm" noValidate>
               <div className="flex border-b border-sand-400/50 pb-2">
                 <input
                   type="email"
@@ -40,15 +62,17 @@ export function StorefrontFooter() {
                 />
                 <button
                   type="submit"
+                  disabled={submitting}
                   aria-label="Subscribe to newsletter"
                   className="ml-3 text-gold-300 transition-transform hover:translate-x-1"
                 >
                   <ArrowRight className="h-4 w-4 stroke-[1.4]" />
                 </button>
               </div>
-              {subscribed && (
+              {error && <p role="alert" className="mt-2 font-sans text-[11px] text-sand-200">{error}</p>}
+              {subscribed && !error && (
                 <p className="mt-2 font-sans text-[11px] text-gold-300">
-                  Welcome to the Private Salon. Your invitation is confirmed.
+                  Welcome to the Private Salon. Your address is on our list.
                 </p>
               )}
             </form>

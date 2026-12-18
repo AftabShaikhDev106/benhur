@@ -6,6 +6,7 @@ import {
   LayoutDashboard,
   LayoutTemplate,
   LogOut,
+  Mail,
   Menu,
   Package,
   Settings,
@@ -50,6 +51,7 @@ const ADMIN_NAV_GROUPS: AdminNavGroup[] = [
     items: [
       { to: '/admin/orders', label: 'Orders', icon: ShoppingBag },
       { to: '/admin/customers', label: 'Customers', icon: Users },
+      { to: '/admin/newsletter', label: 'Private Salon', icon: Mail },
     ],
   },
   {

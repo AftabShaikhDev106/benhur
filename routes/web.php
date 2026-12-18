@@ -10,6 +10,7 @@ use App\Http\Controllers\Admin\DashboardController;
 use App\Http\Controllers\Admin\HomepageController;
 use App\Http\Controllers\Admin\ImageUploadController;
 use App\Http\Controllers\Admin\InventoryController;
+use App\Http\Controllers\Admin\NewsletterController as AdminNewsletterController;
 use App\Http\Controllers\Admin\OrderController as AdminOrderController;
 use App\Http\Controllers\Admin\ProductController as AdminProductController;
 use App\Http\Controllers\Admin\SettingsController;
@@ -17,6 +18,7 @@ use App\Http\Controllers\Auth\AuthenticatedSessionController;
 use App\Http\Controllers\Auth\PasswordResetController;
 use App\Http\Controllers\Auth\RegisteredUserController;
 use App\Http\Controllers\Checkout\CheckoutController;
+use App\Http\Controllers\Newsletter\NewsletterController;
 use App\Http\Controllers\Storefront\CartController;
 use App\Http\Controllers\Storefront\WishlistController;
 use Illuminate\Support\Facades\Route;
@@ -59,6 +61,18 @@ Route::middleware('throttle:120,1')->group(function () {
     Route::delete('/wishlist', [WishlistController::class, 'clear'])->name('wishlist.clear');
     Route::post('/wishlist/import', [WishlistController::class, 'import'])->name('wishlist.import');
 });
+
+/*
+|--------------------------------------------------------------------------
+| Private Salon newsletter (single opt-in; no dispatches sent yet — TD-037)
+|--------------------------------------------------------------------------
+*/
+
+Route::post('/newsletter', [NewsletterController::class, 'store'])->middleware('throttle:6,1')->name('newsletter.subscribe');
+Route::get('/newsletter/unsubscribe/{subscriber}', [NewsletterController::class, 'confirmUnsubscribe'])
+    ->middleware('signed')->whereNumber('subscriber')->name('newsletter.unsubscribe');
+Route::post('/newsletter/unsubscribe/{subscriber}', [NewsletterController::class, 'unsubscribe'])
+    ->middleware(['signed', 'throttle:20,1'])->whereNumber('subscriber')->name('newsletter.unsubscribe.store');
 
 /*
 |--------------------------------------------------------------------------
@@ -151,6 +165,9 @@ Route::middleware('admin')->prefix('admin')->name('admin.')->group(function () {
     Route::patch('/orders/{order:order_number}/status', [AdminOrderController::class, 'updateStatus'])->name('orders.status');
 
     Route::get('/customers', [AdminCustomerController::class, 'index'])->name('customers');
+
+    Route::get('/newsletter', [AdminNewsletterController::class, 'index'])->name('newsletter');
+    Route::get('/newsletter/export', [AdminNewsletterController::class, 'export'])->name('newsletter.export');
 
     Route::get('/inventory', [InventoryController::class, 'index'])->name('inventory');
     Route::get('/settings', [SettingsController::class, 'edit'])->name('settings');

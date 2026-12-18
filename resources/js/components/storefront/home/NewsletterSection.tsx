@@ -1,4 +1,5 @@
 import { zodResolver } from '@hookform/resolvers/zod';
+import { router } from '@inertiajs/react';
 import { ArrowRight, Check } from 'lucide-react';
 import { useState } from 'react';
 import { useForm } from 'react-hook-form';
@@ -6,7 +7,7 @@ import { z } from 'zod';
 import { Button } from '@/components/common/Button';
 import { EditorialHeading } from '@/components/common/EditorialHeading';
 import { Input } from '@/components/common/Input';
-import { readFromStorage, STORAGE_KEYS, writeToStorage } from '@/utils/storage';
+import { applyServerErrors } from '@/lib/forms';
 
 const newsletterSchema = z.object({
   email: z.string().trim().email('Please enter a valid email address.'),
@@ -17,24 +18,41 @@ type NewsletterFormValues = z.infer<typeof newsletterSchema>;
 export function NewsletterSection() {
   const [submittedEmail, setSubmittedEmail] = useState<string | null>(null);
 
+  const [formError, setFormError] = useState<string | null>(null);
+
   const {
     register,
     handleSubmit,
     reset,
-    formState: { errors },
+    setError,
+    formState: { errors, isSubmitting },
   } = useForm<NewsletterFormValues>({
     resolver: zodResolver(newsletterSchema),
   });
 
-  const onSubmit = ({ email }: NewsletterFormValues) => {
-    const normalized = email.toLowerCase();
-    const existing = readFromStorage<string[]>(STORAGE_KEYS.NEWSLETTER, []);
-    if (!existing.includes(normalized)) {
-      writeToStorage(STORAGE_KEYS.NEWSLETTER, [normalized, ...existing]);
-    }
-    setSubmittedEmail(normalized);
-    reset();
-  };
+  const onSubmit = ({ email }: NewsletterFormValues) =>
+    new Promise<void>((resolve) => {
+      setFormError(null);
+      const normalized = email.toLowerCase();
+      router.post(
+        '/newsletter',
+        { email: normalized, source: 'homepage' },
+        {
+          preserveScroll: true,
+          preserveState: true,
+          errorBag: 'newsletterHomepage',
+          onSuccess: () => {
+            setSubmittedEmail(normalized);
+            reset();
+          },
+          onError: (e) => {
+            const rest = applyServerErrors(e, setError, ['email']);
+            if (rest.length) setFormError(rest[0]);
+          },
+          onFinish: () => resolve(),
+        },
+      );
+    });
 
   return (
     <section className="bg-ivory-200/75 py-20 lg:py-24">
@@ -60,23 +78,25 @@ export function NewsletterSection() {
                 {...register('email')}
               />
             </div>
-            <Button type="submit" variant="primary" className="sm:h-[42px] sm:shrink-0">
-              Subscribe
+            <Button type="submit" variant="primary" className="sm:h-[42px] sm:shrink-0" disabled={isSubmitting}>
+              {isSubmitting ? 'Subscribing…' : 'Subscribe'}
               <ArrowRight className="h-3.5 w-3.5" />
             </Button>
           </form>
+
+          {formError && <p className="mt-4 font-sans text-xs text-maison-burgundy">{formError}</p>}
 
           {submittedEmail && (
             <div className="mt-5 inline-flex items-center gap-2 border border-maison-emerald/25 bg-maison-emerald/10 px-4 py-2 font-sans text-xs text-maison-emerald">
               <Check className="h-3.5 w-3.5" />
               <span>
-                Saved locally for <strong>{submittedEmail}</strong> (Phase 1 frontend demo — no external email is sent).
+                Thank you — <strong>{submittedEmail}</strong> is on the Private Salon list.
               </span>
             </div>
           )}
 
           <p className="mt-5 font-sans text-[11px] text-ink-500">
-            Phase 1 Demo Mode: Subscriptions are validated and persisted locally in your browser.
+            Every letter will carry a link to unsubscribe at any time.
           </p>
         </div>
       </div>
