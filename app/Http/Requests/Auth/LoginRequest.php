@@ -14,6 +14,9 @@ use Illuminate\Validation\ValidationException;
 
 class LoginRequest extends FormRequest
 {
+    /** Matches the expression index users_phone_digits_index. */
+    public const PHONE_DIGITS = "regexp_replace(coalesce(phone, ''), '[^0-9]', '', 'g')";
+
     public function rules(): array
     {
         return [
@@ -73,8 +76,9 @@ class LoginRequest extends FormRequest
         }
 
         // Phone numbers are stored formatted ("+91 98201 55148"); compare digits only.
+        // Keep this expression identical to users_phone_digits_index (audit D4).
         $matches = User::query()
-            ->whereRaw("regexp_replace(coalesce(phone, ''), '[^0-9]', '', 'g') = ?", [$digits])
+            ->whereRaw(self::PHONE_DIGITS.' = ?', [$digits])
             ->limit(2)
             ->get();
 

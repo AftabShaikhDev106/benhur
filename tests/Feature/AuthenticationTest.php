@@ -2,10 +2,12 @@
 
 namespace Tests\Feature;
 
+use App\Http\Requests\Auth\LoginRequest;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Hashing\HashManager;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Inertia\Testing\AssertableInertia as Assert;
 use Tests\TestCase;
@@ -270,5 +272,14 @@ class AuthenticationTest extends TestCase
             $this->assertSame(1, $hasher->checks, "exactly one hash check for {$identifier}");
             $this->assertGuest();
         }
+    }
+
+    public function test_phone_lookup_uses_the_digits_expression_index(): void
+    {
+        // Audit D4: the login query and the index must share one expression.
+        DB::statement('SET LOCAL enable_seqscan = off');
+        $plan = collect(DB::select('EXPLAIN SELECT id FROM users WHERE '.LoginRequest::PHONE_DIGITS.' = ?', ['919820155148']))
+            ->map(fn ($row) => (array) $row)->flatten()->implode("\n");
+        $this->assertStringContainsString('users_phone_digits_index', $plan);
     }
 }
