@@ -271,3 +271,24 @@ Fresh sandbox (PostgreSQL 16 started, role + `benhur`/`benhur_test` DBs created,
 | `npx tsc -b` / `npm run build` | ✅ / ✅ |
 | `scripts/browser-tests.sh` | ✅ all 10 flows exit 0 (a11y 42 checks: gold ring gold-300 on the dark hero, ink on the ivory login page) |
 | `npm audit --omit=dev` / `composer audit` | ✅ / ✅ |
+
+## 2026-12-20 — Session 7: pre-launch audit remediation (no-decision items)
+
+Environment: fresh sandbox; PostgreSQL 16 started, role/databases created, `.env` from example (password generated locally, not committed), `composer install`, `npm ci`, `migrate --seed`, `storage:link`. Baseline at `306f320`: **207 tests / 2485 assertions ✅**, `tsc` ✅.
+
+| Item | Tests / evidence | Result |
+| :--- | :--- | :--- |
+| E5 mail outside lock | `OrderConfirmationEmailTest`: no open transaction at `MessageSending`; failed send leaves order unstamped; stamp written by another attempt during the send is kept (verified it **fails** with an unconditional update); `WithoutOverlapping` key/expiry | ✅ |
+| Pint | `vendor/bin/pint --test` | ✅ (was ❌ in 32 files) |
+| H1 proxies / https | `TrustedProxyTest` (6): forwarded headers ignored by default (IP not spoofable), trusted range honoured, out-of-range proxy ignored, HSTS behind trusted TLS proxy in production, forced https, forwarded host ignored when https is forced | ✅ |
+| H6 config check | `ProductionConfigCheckTest` (5): production values pass; dev defaults fail naming each setting; warnings alone exit 0; `TRUSTED_PROXIES=*` flagged; DB password and APP_KEY never printed. Local run lists 7 errors + 2 warnings as expected | ✅ |
+| S6 login timing | `AuthenticationTest`: exactly one hash check for unknown email, imported password-less account, known-wrong and phone identifiers (fails on the old code) | ✅ |
+| F4 form errors | `InertiaErrorResponseTest` (5): throttled POST, forged confirm POST, PUT and DELETE → **303** back with `errors.request`, 419, plain requests keep 429/403/419. Playwright `form-errors.cjs` (6): inline message + layout notice, dismissible, no modal | ✅ |
+| D1 catalogue once-prop | `CatalogueOncePropTest` (7): first visit sends it with versioned key; skipped when held; any write → new version → resent with new stock; version moves only after commit, not on rollback; cache keyed by version; explicit reload; admin gets `adminCatalog` only. Playwright `catalog-once.cjs` (10): skip, resend after rename, draft never on storefront after the atelier. Measured 13,206 B → 4,033 B per later visit (6 products) | ✅ |
+| D2 images | `ResponsiveImagesTest` (3) + upload test (sibling dimensions) + orphan siblings test; Playwright `images.cjs` (10): no broken images on 4 pages, variants used, no original JPEG on phone; `homepage-studio.cjs` uploaded hero served from a WebP variant. `perf-measure.cjs` iPhone 13 first view: `/` 4,316 → 1,509 KB, `/fragrances` 4,139 → 1,225 KB, PDP 2,227 → 1,082 KB; visual side-by-side showed no visible difference | ✅ |
+| Hygiene | dead services removed; `tsc` + build | ✅ |
+| Independent review (subagent) | found 302-after-PUT/DELETE bug, forwarded-host reset-link risk, cache race, weak test — fixed in `a79e565` | ✅ |
+| `php artisan test` (at `dddded0`) | **239 tests / 2664 assertions** | ✅ |
+| `scripts/browser-tests.sh` | **14 flows** (12 previous + `form-errors`, `catalog-once`, `images`) all pass — last full run before the upload-variant commit; studio/editors/images re-run after it | ✅ |
+
+Correction: commit `a79e565`'s message says "239 PHPUnit tests"; at that commit the suite had **235** (239 was reached two commits later). Commits are pushed and not rewritten.

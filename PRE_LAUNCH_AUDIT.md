@@ -4,6 +4,11 @@ _Audit date: 2026-12-19 · Branch `claude/amazing-thompson-ooufzn` @ `771a615` �
 
 ---
 
+## 0. Remediation status (updated 2026-12-20, session 7)
+
+Fixed (tests in `TEST_RESULTS.md`): **S1, S2, F1, F2, E3, E2** (2026-12-19, labelled only — promotions still need a decision) · **E5, H1** (configurable; host still to be chosen), **H6, S6, F4, D1, D2** (bundled images + uploads; CDN/cache headers documented), Pint, stale docs, dead code (2026-12-20).
+Open, no decision needed: D3, D4, D5, F3, F5, E6, S9. Open, owner decision: C1–C4, S3, S4, S5 (with payment), S7 (external breach-check service), S8, E4, D6, D7, H2–H5.
+
 ## 1. Executive summary
 
 The application is a well-structured, server-authoritative Laravel + Inertia + React storefront with a mature admin atelier. **Engineering quality is high**: 195 PHPUnit tests and 10 Playwright flows pass, dependency audits are clean, no SQL-injection, XSS, CSRF or customer-data-isolation defects were found, and checkout/inventory logic is transactional with row locks and immutable order snapshots.

@@ -1,6 +1,6 @@
 # PROJECT STATUS — MAISON BENHUR
 
-_Last updated: 2026-12-19 (session 6 — owner decisions applied — `claude/amazing-thompson-ooufzn`)_
+_Last updated: 2026-12-20 (session 7 — pre-launch audit remediation, no-decision items — `claude/amazing-thompson-hf72yx`)_
 
 ## Current state (summary)
 
@@ -14,7 +14,9 @@ _Last updated: 2026-12-19 (session 6 — owner decisions applied — `claude/ama
 
 ## Branches
 
-- `claude/amazing-thompson-ooufzn` — **active development branch** since session 5 (2026-12-19). Created as a fast-forward of `claude/amazing-thompson-ztirde@91076c7` (it was at the initial commit; no history rewritten), then continued.
+- `claude/amazing-thompson-hf72yx` — **active development branch** since session 7 (2026-12-20). Created at `ooufzn@306f320` (it was at the initial commit; no history rewritten), then continued.
+- `claude/amazing-thompson-ooufzn` — sessions 5–6 + the audit and first audit fixes; left untouched at `306f320` as a checkpoint.
+- (history) `claude/amazing-thompson-ooufzn` was created in session 5 (2026-12-19) as a fast-forward of `claude/amazing-thompson-ztirde@91076c7` (it was at the initial commit; no history rewritten), then continued.
 - `claude/amazing-thompson-ztirde` — sessions 2–4; left untouched at `91076c7` as a checkpoint.
 - (history) `claude/amazing-thompson-ztirde` was the active branch for sessions 2–4. Fast-forwarded (no rewrite) onto `claude/youthful-lamport-md30nz@f44e3e2` on 2026-12-18 with owner authorisation, then continued.
 - `claude/youthful-lamport-md30nz` — session 1 work (steps 1–5); left untouched as a checkpoint. Treat as frozen.
@@ -44,6 +46,22 @@ _Last updated: 2026-12-19 (session 6 — owner decisions applied — `claude/ama
 3. **Password reset** (step 11A): forgot/reset pages, hashed expiring single-use tokens, throttling, no account enumeration, sessions revoked on reset (TD-033).
 4. **Order-confirmation email** (step 11B): queued after commit, at most once per order, branded template, honest unpaid wording (TD-034).
 5. **Phase 3 (started):** authorization sweep over all admin routes found and fixed an order-number existence oracle (TD-035); dependency audit recorded (TD-036). Remaining Phase 3 items listed in the roadmap's next priority.
+
+## Session 7 (2026-12-20, from 04:01 IST) — audit remediation (no owner decision needed)
+
+1. **Git verified first:** latest work was on `ooufzn@306f320` (last commit 2026-12-19 06:49 UTC, ~16 h earlier; no newer branch, no open PRs). This session's branch `hf72yx` was at the initial commit, so it was pointed at `306f320` (no rewrite). Baseline: 207 PHPUnit tests passing, tsc clean.
+2. **Found undocumented:** after the session 6 status, the previous run added `PRE_LAUNCH_AUDIT.md` and fixed S1 (per-IP login/register throttles), S2 (password to change email), F1/F2/E3 (prototype leftovers, unapproved promises), E2 (sale price labelled as not applied, TD-053). They were committed but not recorded here; their tests pass in the 207 baseline.
+3. **Fixed this session** (audit IDs; details in `TEST_RESULTS.md`):
+   - **E5** order-confirmation email sent outside the order row lock; `WithoutOverlapping` per order; conditional stamp.
+   - **Pint** formatting across 32 files; CI runs `pint --test`.
+   - **H1** `TRUSTED_PROXIES` / `APP_FORCE_HTTPS` (default off); with forced https, URLs are built from `APP_URL` (no forwarded-host reset-link injection).
+   - **H6** `php artisan benhur:check-production-config` (read-only, names only, exit 1 on errors).
+   - **S6** unknown sign-in accounts cost one password hash (timing).
+   - **F4** throttled/expired/refused Inertia form posts → 303 back with a readable message + layout-level notice (no error modal).
+   - **D1** storefront catalogue is a versioned Inertia once-prop (later visits 13.2 KB → 4.0 KB at 6 products); drafts in a separate `adminCatalog` (TD-054).
+   - **D2** responsive images: bundled JPEG variants + srcset (phone home first view 4,316 KB → 1,509 KB); uploads get WebP siblings.
+   - **Hygiene:** dead Phase 1 services and screenshot removed; README / FRONTEND_ARCHITECTURE / BACKEND_INTEGRATION_GUIDE rewritten for the actual architecture.
+4. **Independent review** of the first half found a real bug in my F4 handler (302 instead of 303 after PUT/PATCH/DELETE) plus host-injection, cache-race and test-strength issues — all fixed in `a79e565`.
 
 ## Session 6 (2026-12-19, from 09:21 IST) — owner decisions applied
 
