@@ -22,6 +22,10 @@ Never commit `.env`. Generate secrets on the server.
 APP_ENV=production
 APP_DEBUG=false
 APP_URL=https://<domain>            # signed unsubscribe links and email links use this
+APP_FORCE_HTTPS=true                # always generate https:// links (audit H1)
+TRUSTED_PROXIES=<lb IPs/CIDRs>      # the TLS-terminating load balancer / CDN, comma-separated.
+                                    # Use `*` only if PHP is reachable *only* through it —
+                                    # otherwise clients can spoof IP (throttles) and scheme.
 APP_KEY=                            # php artisan key:generate (once; rotating it logs everyone out)
 LOG_LEVEL=warning
 
