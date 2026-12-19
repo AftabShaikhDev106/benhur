@@ -53,6 +53,11 @@ _Last updated: 2026-12-19 (session 6 — owner decisions applied — `claude/ama
 4. **Decision 3 — order lifecycle** (TD-051) — already matched; all 25 transitions now pinned by tests. Returns/refunds remain a future, separately approved workflow.
 5. **Decision 4 — gold button** (TD-052): darker gold kept (5.76:1); hover now a deeper gold (7.33:1) instead of black; visible focus ring on every button variant; also fixed 39 `<a><button>` nestings (`ButtonLink`) and the product-card nesting; card actions now appear on keyboard focus.
 6. **Decision 5 — payment / shipping / GST** untouched; integration requirements documented in `IMPLEMENTATION_ROADMAP.md`.
+7. **Independent review + hardening:** per-address confirmation caps (unsubscribed: 1/24 h after opt-out; all: 3/rolling day), CSV export defaults to confirmed subscribers, decline link in the confirmation email, encrypted queue payload, server-side expiry, 403 for unknown ids, gold focus ring ink by default. Runbook/env example updated (transactional mail provider required before launch).
+
+**Session 6 result:** 195 PHPUnit tests / 2,348 assertions; 10 Playwright flows; tsc, build, `npm audit`, `composer audit` clean. Commits `185c21b`, `8b18e1c`, `1fa44db`, `e8efe40`, `88742fd`, `d1d577e` (+ this status update), pushed to `claude/amazing-thompson-ooufzn`. Nothing deployed or merged.
+
+**Remaining minor (not done):** a 429/403 on the confirm POST shows Inertia's generic error instead of a styled page (throttle is 20/min, so unlikely); pending newsletter rows that never confirm are kept indefinitely — a retention period is an owner decision.
 
 ## Session 5 (2026-12-19, from 04:01 IST)
 
