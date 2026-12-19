@@ -107,9 +107,12 @@ Route::middleware('auth')->group(function () {
 
 Route::middleware('guest')->group(function () {
     Route::get('/login', [AuthenticatedSessionController::class, 'create'])->name('login');
-    Route::post('/login', [AuthenticatedSessionController::class, 'store'])->name('login.store');
+    // Per-IP buckets on top of LoginRequest's per-account limiter (5 failures
+    // per identifier+IP): stops one IP from trying many accounts (credential
+    // stuffing) while leaving room for shared office/carrier IPs.
+    Route::post('/login', [AuthenticatedSessionController::class, 'store'])->middleware('throttle:20,1,login-ip')->name('login.store');
     Route::get('/register', [RegisteredUserController::class, 'create'])->name('register');
-    Route::post('/register', [RegisteredUserController::class, 'store'])->name('register.store');
+    Route::post('/register', [RegisteredUserController::class, 'store'])->middleware('throttle:10,10,register-ip')->name('register.store');
     Route::get('/forgot-password', [PasswordResetController::class, 'create'])->name('password.request');
     Route::post('/forgot-password', [PasswordResetController::class, 'store'])->middleware('throttle:5,1,password-email')->name('password.email');
     Route::get('/reset-password/{token}', [PasswordResetController::class, 'edit'])->name('password.reset');
