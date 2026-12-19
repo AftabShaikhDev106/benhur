@@ -29,7 +29,7 @@ export function EditorialCampaignSection({ config }: HomepageSectionProps) {
               {editorialCampaign.description}
             </p>
             <div className="mt-8">
-              <ButtonLink to={editorialCampaign.ctaHref} variant="gold" size="lg">
+              <ButtonLink to={editorialCampaign.ctaHref} variant="gold" size="lg" className="[--btn-ring:var(--color-gold-300)]">
                   {editorialCampaign.ctaLabel}
                   <ArrowRight className="h-3.5 w-3.5" />
                 </ButtonLink>

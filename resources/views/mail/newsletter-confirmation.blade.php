@@ -32,7 +32,7 @@
 
   <tr><td style="padding:12px 32px 36px;">
     <p style="font-family:{{ $sans }};font-size:12px;line-height:1.6;color:#7a7266;margin:0;">
-      If you did not ask for this, ignore this email — you will not be subscribed and we will not write again unless the address is submitted once more.
+      If you did not ask for this, ignore this email — you will not be subscribed. To stop any further confirmation emails to this address, <a href="{{ $unsubscribeUrl }}" style="color:#a07d3b;">decline here</a>.
     </p>
     <p style="font-family:{{ $sans }};font-size:11px;line-height:1.6;color:#7a7266;margin:14px 0 0;word-break:break-all;">
       If the button does not work, paste this address into your browser:<br>

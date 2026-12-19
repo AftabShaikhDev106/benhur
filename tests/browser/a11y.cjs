@@ -52,9 +52,18 @@ const login = async (p, id) => {
   ok(hov.bg !== g.bg && ratio(hov.bg, hov.fg) >= 4.5, `gold hover stays gold and readable ${ratio(hov.bg, hov.fg).toFixed(2)}:1 (${hov.bg})`);
   await p.mouse.move(0, 0); await gold.focus(); await p.keyboard.press('Shift+Tab'); await p.keyboard.press('Tab'); await p.waitForTimeout(400);
   g = await style();
-  ok(g.os === 'solid' && parseFloat(g.ow) >= 1 && ratio(g.oc, 'rgb(20, 18, 16)') >= 3, `gold focus ring visible (${g.os} ${g.ow} ${g.oc})`);
+  ok(g.os === 'solid' && parseFloat(g.ow) >= 1 && ratio(g.oc, 'rgb(20, 18, 16)') >= 3, `gold focus ring visible on the dark hero (${g.os} ${g.ow} ${g.oc})`);
   await p.keyboard.press('Tab');
   ok(await p.evaluate(() => document.activeElement.textContent.trim().startsWith('Explore Collections')), 'next Tab goes to the next CTA (single stop)');
+  // A gold button on a light page (login demo shortcut, local only) gets the ink ring.
+  await p.goto(B + '/login'); await p.waitForLoadState('networkidle');
+  const lightGold = p.locator('button.bg-gold-600').first();
+  if (await lightGold.count()) {
+    await lightGold.focus(); await p.keyboard.press('Shift+Tab'); await p.keyboard.press('Tab'); await p.waitForTimeout(300);
+    const lg = await lightGold.evaluate((e) => { const s = getComputedStyle(e); return { os: s.outlineStyle, oc: s.outlineColor }; });
+    ok(lg.os === 'solid' && ratio(lg.oc, 'rgb(253, 251, 247)') >= 3, `gold button on ivory: ring ${lg.oc} ≥ 3:1`);
+  }
+  await p.goto(B + '/'); await p.waitForLoadState('networkidle');
   for (const u of ['/', '/fragrances', '/wishlist', '/cart']) {
     await p.goto(B + u); await p.waitForLoadState('networkidle');
     ok(await p.evaluate(() => document.querySelectorAll('a button, a a, button a, button button').length) === 0, `${u}: no nested interactive elements`);

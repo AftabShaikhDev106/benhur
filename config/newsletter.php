@@ -19,4 +19,12 @@ return [
     */
     'confirmation_hours' => (int) env('NEWSLETTER_CONFIRMATION_HOURS', 48),
     'resend_cooldown_minutes' => (int) env('NEWSLETTER_RESEND_COOLDOWN_MINUTES', 10),
+
+    /*
+    | Someone who unsubscribed should not be mailed by strangers re-entering
+    | their address: their cooldown is longer, and every address receives at
+    | most max_confirmations_per_day confirmation emails in a rolling 24 h.
+    */
+    'unsubscribed_cooldown_hours' => (int) env('NEWSLETTER_UNSUBSCRIBED_COOLDOWN_HOURS', 24),
+    'max_confirmations_per_day' => (int) env('NEWSLETTER_MAX_CONFIRMATIONS_PER_DAY', 3),
 ];

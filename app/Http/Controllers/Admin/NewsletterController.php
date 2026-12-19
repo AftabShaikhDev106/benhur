@@ -50,7 +50,11 @@ class NewsletterController extends Controller
     {
         // chunkById needs an id-only order: under the listing's subscribed_at
         // order its id cursor would skip and repeat rows past the first chunk.
-        $query = $this->query($this->filters($request))->reorder();
+        // Only confirmed subscribers unless a status is chosen explicitly:
+        // unconfirmed addresses must not reach a mailing tool by accident.
+        $filters = $this->filters($request);
+        $filters['status'] = ($filters['status'] ?? '') ?: NewsletterSubscriber::SUBSCRIBED;
+        $query = $this->query($filters)->reorder();
 
         return response()->streamDownload(function () use ($query) {
             $out = fopen('php://output', 'w');
@@ -93,6 +97,6 @@ class NewsletterController extends Controller
         }
 
         return $query->when($filters['status'] ?? null, fn ($q, $s) => $q->where('status', $s))
-            ->orderByDesc('subscribed_at')->orderByDesc('id');
+            ->orderByRaw('coalesce(confirmed_at, subscribed_at, created_at) desc')->orderByDesc('id');
     }
 }

@@ -162,6 +162,7 @@ class NewsletterTest extends TestCase
     public function test_unsubscribed_address_is_not_silently_resubscribed(): void
     {
         $subscriber = $this->subscribeAndConfirm('leave@example.com');
+        $this->travel(1)->minutes(); // real requests are not in the same second
         $unsubscribe = $subscriber->unsubscribeUrl();
         $this->get($unsubscribe)->assertOk()->assertInertia(fn (Assert $p) => $p
             ->component('storefront/NewsletterUnsubscribePage')->where('unsubscribed', false));
@@ -221,6 +222,85 @@ class NewsletterTest extends TestCase
 
             return true;
         });
+    }
+
+    public function test_unsubscribed_address_cannot_be_used_to_pester_its_owner(): void
+    {
+        $subscriber = $this->subscribeAndConfirm('optout@example.com');
+        $this->travel(1)->minutes();
+        $this->post($subscriber->unsubscribeUrl());
+        Mail::fake();
+
+        // Strangers resubmit the address all day: one confirmation per 24 h at most.
+        for ($i = 0; $i < 30; $i++) {
+            $this->post('/newsletter', ['email' => 'optout@example.com']);
+            $this->travel(30)->minutes();
+        }
+        Mail::assertQueued(NewsletterConfirmation::class, 1);
+        $this->assertSame('unsubscribed', $subscriber->fresh()->status);
+    }
+
+    public function test_any_address_gets_at_most_three_confirmations_per_rolling_day(): void
+    {
+        config(['newsletter.resend_cooldown_minutes' => 10, 'newsletter.max_confirmations_per_day' => 3]);
+        for ($i = 0; $i < 10; $i++) {
+            $this->post('/newsletter', ['email' => 'flood@example.com']);
+            $this->travel(11)->minutes();
+        }
+        Mail::assertQueued(NewsletterConfirmation::class, 3);
+
+        $this->travel(1)->days();
+        $this->post('/newsletter', ['email' => 'flood@example.com']);
+        Mail::assertQueued(NewsletterConfirmation::class, 4);
+    }
+
+    public function test_expiry_is_enforced_server_side_too(): void
+    {
+        $this->post('/newsletter', ['email' => 'short@example.com']);
+        $url = $this->confirmationUrl('short@example.com');
+        // The signature would still be valid for 48 h, but the policy is now shorter.
+        config(['newsletter.confirmation_hours' => 1]);
+        $this->travel(2)->hours();
+        $this->get($url)->assertInertia(fn (Assert $p) => $p->where('state', 'expired'));
+        $this->post($url)->assertInertia(fn (Assert $p) => $p->where('state', 'expired'));
+        $this->assertSame('pending', NewsletterSubscriber::sole()->status);
+    }
+
+    public function test_unknown_subscriber_id_looks_like_a_bad_signature(): void
+    {
+        $this->get('/newsletter/confirm/999999/'.str_repeat('a', 64))->assertForbidden();
+        $this->post('/newsletter/confirm/999999/'.str_repeat('a', 64))->assertForbidden();
+    }
+
+    public function test_confirmation_email_lets_a_stranger_decline_and_is_encrypted_on_the_queue(): void
+    {
+        $this->post('/newsletter', ['email' => 'notme@example.com']);
+        $row = NewsletterSubscriber::sole();
+        Mail::assertQueued(NewsletterConfirmation::class, function (NewsletterConfirmation $m) use ($row) {
+            $this->assertInstanceOf(\Illuminate\Contracts\Queue\ShouldBeEncrypted::class, $m);
+            $this->assertTrue($m->deleteWhenMissingModels);
+            $this->assertStringContainsString(e($row->unsubscribeUrl()), $m->render());
+
+            return true;
+        });
+        // Declining through that link stops the pending confirmation.
+        $confirm = $this->confirmationUrl('notme@example.com');
+        $this->post($row->unsubscribeUrl());
+        $this->post($confirm)->assertInertia(fn (Assert $p) => $p->where('state', 'used'));
+    }
+
+    public function test_csv_export_defaults_to_confirmed_subscribers(): void
+    {
+        $this->subscribeAndConfirm('yes@example.com');
+        $this->post('/newsletter', ['email' => 'maybe@example.com']);
+        $admin = User::where('role', 'admin')->firstOrFail();
+
+        $body = $this->actingAs($admin)->get('/admin/newsletter/export')->streamedContent();
+        $this->assertStringContainsString('yes@example.com', $body);
+        $this->assertStringNotContainsString('maybe@example.com', $body);
+        $pending = $this->actingAs($admin)->get('/admin/newsletter/export?status=pending')->streamedContent();
+        $this->assertStringContainsString('maybe@example.com', $pending);
+        $this->assertStringNotContainsString('yes@example.com', $pending);
     }
 
     public function test_unknown_newsletter_provider_is_refused(): void

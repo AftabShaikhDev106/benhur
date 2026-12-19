@@ -12,9 +12,10 @@ interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
 
 /**
  * Focus ring: a 1 px outline with offset in `--btn-ring` (default ink-950,
- * 17:1 on ivory pages). Gold buttons live on dark sections and use gold-300
- * (10:1 on ink-950). A button placed on a dark surface sets
- * `[--btn-ring:var(--color-ivory-50)]` in its className.
+ * 17:1 on ivory pages). A button placed on a dark surface sets the ring in its
+ * className: gold buttons on the dark hero/campaign sections use
+ * `[--btn-ring:var(--color-gold-300)]` (10:1 on ink-950), outline buttons there
+ * `[--btn-ring:var(--color-ivory-50)]`.
  */
 const VARIANT_CLASSES: Record<ButtonVariant, string> = {
   primary:
@@ -28,7 +29,7 @@ const VARIANT_CLASSES: Record<ButtonVariant, string> = {
   gold:
     // Ivory on gold-600 = 5.8:1 (gold-500 was 3.8:1, below AA for 11 px labels);
     // hover deepens within the gold family (gold-700, 7.3:1).
-    'bg-gold-600 text-ivory-50 border border-gold-600 hover:bg-gold-700 hover:border-gold-700 [--btn-ring:var(--color-gold-300)]',
+    'bg-gold-600 text-ivory-50 border border-gold-600 hover:bg-gold-700 hover:border-gold-700',
   danger:
     'bg-maison-burgundy text-ivory-50 border border-maison-burgundy hover:opacity-90',
 };

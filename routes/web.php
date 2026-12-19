@@ -78,9 +78,9 @@ Route::post('/newsletter', [NewsletterController::class, 'store'])->middleware('
 // Signature (incl. expiry) is checked in the controller so an expired link
 // gets a helpful page instead of a bare 403.
 Route::get('/newsletter/confirm/{subscriber}/{token}', [NewsletterController::class, 'showConfirm'])
-    ->whereNumber('subscriber')->where('token', '[A-Za-z0-9]{64}')->name('newsletter.confirm');
+    ->missing(fn () => abort(403))->whereNumber('subscriber')->where('token', '[A-Za-z0-9]{64}')->name('newsletter.confirm');
 Route::post('/newsletter/confirm/{subscriber}/{token}', [NewsletterController::class, 'confirm'])
-    ->middleware('throttle:20,1,newsletter-confirm')->whereNumber('subscriber')->where('token', '[A-Za-z0-9]{64}')->name('newsletter.confirm.store');
+    ->missing(fn () => abort(403))->middleware('throttle:20,1,newsletter-confirm')->whereNumber('subscriber')->where('token', '[A-Za-z0-9]{64}')->name('newsletter.confirm.store');
 Route::get('/newsletter/unsubscribe/{subscriber}', [NewsletterController::class, 'confirmUnsubscribe'])
     ->middleware('signed')->whereNumber('subscriber')->name('newsletter.unsubscribe');
 Route::post('/newsletter/unsubscribe/{subscriber}', [NewsletterController::class, 'unsubscribe'])

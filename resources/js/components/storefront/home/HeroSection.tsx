@@ -36,7 +36,7 @@ export function HeroSection({ config }: HomepageSectionProps) {
             {hero.description}
           </p>
           <div className="mt-9 flex flex-wrap items-center gap-4">
-            <ButtonLink to={hero.ctaHref} variant="gold" size="lg">
+            <ButtonLink to={hero.ctaHref} variant="gold" size="lg" className="[--btn-ring:var(--color-gold-300)]">
                 {hero.ctaLabel}
                 <ArrowRight className="h-3.5 w-3.5" />
               </ButtonLink>

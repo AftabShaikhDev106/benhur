@@ -37,6 +37,8 @@ class NewsletterSubscriber extends Model
             'unsubscribed_at' => 'datetime',
             'confirmation_sent_at' => 'datetime',
             'confirmed_at' => 'datetime',
+            'confirmation_window_started_at' => 'datetime',
+            'confirmations_in_window' => 'integer',
         ];
     }
 

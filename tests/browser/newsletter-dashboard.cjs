@@ -75,7 +75,7 @@ const footEmail = `salon.foot.${stamp}@example.com`;
   await p.fill('#newsletter-search', `salon.foot.${stamp}`); await p.keyboard.press('Enter');
   await p.waitForURL(/search=/); await p.waitForTimeout(300);
   ok(await p.locator(`text=${homeEmail}`).count() === 0 && await p.locator(`text=${footEmail}`).count() === 1, 'admin search filters');
-  const [dl] = await Promise.all([p.waitForEvent('download'), p.getByRole('link', { name: 'Export CSV' }).click()]);
+  const [dl] = await Promise.all([p.waitForEvent('download'), p.getByRole('link', { name: 'Export subscribed CSV' }).click()]);
   const csv = require('fs').readFileSync(await dl.path(), 'utf8');
   ok(csv.startsWith('email,status,source') && csv.includes(footEmail) && !csv.includes(homeEmail), 'CSV export honours filter');
 

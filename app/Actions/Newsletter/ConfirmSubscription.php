@@ -15,12 +15,16 @@ class ConfirmSubscription
 {
     public function __construct(private NewsletterProvider $provider) {}
 
-    /** @return bool false when the token was already used or replaced */
+    /** @return bool false when the token was already used, replaced or is past its lifetime */
     public function __invoke(NewsletterSubscriber $subscriber, string $plainToken): bool
     {
         $confirmed = DB::transaction(function () use ($subscriber, $plainToken) {
             $row = NewsletterSubscriber::query()->lockForUpdate()->findOrFail($subscriber->id);
             if (! $row->confirmation_token_hash || ! hash_equals($row->confirmation_token_hash, NewsletterSubscriber::hashToken($plainToken))) {
+                return false;
+            }
+            // Expiry is enforced here too, not only by the URL signature (defence if APP_KEY ever leaked).
+            if (! $row->confirmation_sent_at || $row->confirmation_sent_at->lt(now()->subHours(max(1, (int) config('newsletter.confirmation_hours', 48))))) {
                 return false;
             }
             $row->forceFill([

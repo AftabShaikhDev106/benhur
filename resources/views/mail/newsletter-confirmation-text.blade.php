@@ -7,6 +7,7 @@ Someone — we hope you — asked to receive Letters from Grasse at this address
 {!! $url !!}
 
 If you did not ask for this, ignore this email — you will not be subscribed.
+To stop further confirmation emails to this address: {!! $unsubscribeUrl !!}
 @if($concierge)
 
 Questions? Write to the concierge at {{ $concierge }}.

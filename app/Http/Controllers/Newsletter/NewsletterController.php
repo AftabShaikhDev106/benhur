@@ -60,7 +60,9 @@ class NewsletterController extends Controller
     {
         // A wrong signature is a forged/altered link: refuse outright.
         abort_unless(URL::hasCorrectSignature($request), 403);
-        if (! URL::signatureHasNotExpired($request)) {
+        $lifetime = max(1, (int) config('newsletter.confirmation_hours', 48));
+        if (! URL::signatureHasNotExpired($request)
+            || ($subscriber->confirmation_token_hash && $subscriber->confirmation_sent_at?->lt(now()->subHours($lifetime)))) {
             return 'expired';
         }
         $valid = $subscriber->confirmation_token_hash

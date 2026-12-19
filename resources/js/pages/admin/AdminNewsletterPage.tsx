@@ -53,6 +53,8 @@ export function AdminNewsletterPage({ subscribers, pagination, filters, statusCo
   };
 
   const total = Object.values(statusCounts).reduce((a, b) => a + b, 0);
+  // Export is confirmed subscribers only unless a status tab is selected (server enforces the default).
+  const exportLabel = `Export ${(STATUS_TABS.find((t) => t.value === (filters.status || 'subscribed'))?.label ?? 'subscribed').toLowerCase()} CSV`;
   const exportQuery = new URLSearchParams(queryFor(filters) as Record<string, string>).toString();
 
   return (
@@ -71,7 +73,7 @@ export function AdminNewsletterPage({ subscribers, pagination, filters, statusCo
           className="inline-flex items-center gap-2 border border-ink-950 px-4 py-2.5 font-sans text-[11px] font-medium uppercase tracking-editorial text-ink-950 hover:bg-ink-950 hover:text-ivory-50"
         >
           <Download className="h-3.5 w-3.5" />
-          Export CSV
+          {exportLabel}
         </a>
       </div>
 

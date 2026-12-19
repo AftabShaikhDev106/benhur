@@ -260,3 +260,14 @@ Fresh sandbox (PostgreSQL 16 started, role + `benhur`/`benhur_test` DBs created,
 | Playwright `a11y.cjs` (41 checks) | 25 pages + overlays 0 WCAG A/AA violations; gold text 5.76:1; hover rgb(106,79,46) 7.33:1; focus ring solid 1 px rgb(212,188,139); single Tab stop; 0 nested interactive elements on `/`, `/fragrances`, `/wishlist`, `/cart`; card action focusable and slid into view. First probe found the ring computed as `outline-style: none` (Tailwind v4 `focus:outline-none` overrides the variable) → fixed with `outline-solid` |
 | `scripts/browser-tests.sh` | ✅ all 10 flows exit 0 |
 | `npm audit --omit=dev` / `composer audit` | ✅ 0 vulnerabilities / ✅ no advisories |
+
+## 2026-12-19 — Session 6: fixes from independent review of the double opt-in work
+
+| Check | Result |
+| :--- | :--- |
+| New `NewsletterTest` cases (6) | unsubscribed address resubmitted 30× over 15 h → 1 email, stays unsubscribed; any address ≤ 3 confirmations per rolling 24 h, 4th after a day; expiry enforced server-side (shorter policy wins over a still-valid signature); unknown id → 403 on GET and POST; email includes the decline link and is `ShouldBeEncrypted` + `deleteWhenMissingModels`, declining kills the pending link; CSV export defaults to subscribed only, `?status=pending` explicit |
+| Defects found while testing | (1) 500 on resend — new `confirmation_window_started_at` lacked a datetime cast → added; (2) unsubscribed cooldown counted the original sign-up email, blocking a genuine rejoin → only sends since the opt-out count |
+| `php artisan test` | ✅ **195 tests, 2348 assertions** |
+| `npx tsc -b` / `npm run build` | ✅ / ✅ |
+| `scripts/browser-tests.sh` | ✅ all 10 flows exit 0 (a11y 42 checks: gold ring gold-300 on the dark hero, ink on the ivory login page) |
+| `npm audit --omit=dev` / `composer audit` | ✅ / ✅ |
