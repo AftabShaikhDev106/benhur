@@ -20,6 +20,7 @@ import { settingsService } from '@/services/settingsService';
 import type { SavedAddress } from '@/types';
 import type { SharedProps } from '@/types/inertia';
 import { formatPrice } from '@/utils/format';
+import { responsiveImage } from '@/utils/responsiveImage';
 
 interface CheckoutPageProps {
   addresses: SavedAddress[];
@@ -236,7 +237,7 @@ export function CheckoutPage({ addresses }: CheckoutPageProps) {
                 {summary.items.map((item) => (
                   <li key={item.variantId} className="flex gap-4 py-4">
                     <div className="h-20 w-16 shrink-0 overflow-hidden border border-sand-200 bg-ivory-200">
-                      <img src={item.image} alt={item.name} className="h-full w-full object-cover" />
+                      <img {...responsiveImage(item.image, '64px')} alt={item.name} className="h-full w-full object-cover" />
                     </div>
                     <div className="flex flex-1 items-start justify-between gap-3">
                       <div>

@@ -8,6 +8,7 @@ use App\Models\WishlistItem;
 use App\Services\ConsistencyCheck;
 use App\Services\OrphanedImages;
 use App\Services\ProductionConfigCheck;
+use App\Services\ResponsiveImages;
 use Illuminate\Foundation\Inspiring;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\Hash;
@@ -85,6 +86,30 @@ Artisan::command('benhur:check-consistency', function (ConsistencyCheck $check) 
 
     return 1;
 })->purpose('Report order/inventory inconsistencies (read-only)');
+
+/*
+| Responsive JPEG variants of the bundled photography in public/images and the
+| frontend manifest that drives srcset (audit D2). Commit the output. --check
+| exits 1 when a source image changed without regenerating (CI).
+*/
+Artisan::command('benhur:image-variants {--check : Report stale variants without writing}', function () {
+    $images = ResponsiveImages::default();
+    if ($this->option('check')) {
+        $stale = $images->stale();
+        if ($stale === []) {
+            $this->info('Responsive image variants are up to date.');
+
+            return 0;
+        }
+        $this->error('Stale responsive image variants: '.implode(', ', $stale).'. Run `php artisan benhur:image-variants` and commit the result.');
+
+        return 1;
+    }
+    $result = $images->generate();
+    $this->info(count($result['written']).' variant(s) written for '.count($result['manifest']).' image(s).');
+
+    return 0;
+})->purpose('Generate responsive JPEG variants of public/images and the srcset manifest');
 
 /*
 | Read-only pre-launch check of the loaded configuration against the runbook's

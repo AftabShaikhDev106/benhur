@@ -5,6 +5,7 @@ import { useWishlistStore } from '@/stores/wishlistStore';
 import type { Product } from '@/types';
 import { getLowestProductPrice } from '@/utils/catalogue';
 import { formatPrice } from '@/utils/format';
+import { responsiveImage } from '@/utils/responsiveImage';
 
 interface ProductCardProps {
   product: Product;
@@ -43,14 +44,14 @@ export function ProductCard({ product, onQuickView }: ProductCardProps) {
       <div className="relative block aspect-[3/4] w-full overflow-hidden bg-ivory-200 border border-sand-200/70">
       <Link to={`/fragrances/${product.slug}`} tabIndex={-1} aria-hidden="true" className="absolute inset-0 block">
         <img
-          src={product.mainImage}
+          {...responsiveImage(product.mainImage, '(min-width: 1024px) 25vw, (min-width: 640px) 33vw, 50vw')}
           alt={product.name}
           className="h-full w-full object-cover object-center transition-all duration-700 ease-luxury group-hover:scale-[1.03]"
           loading="lazy"
         />
         {secondaryImage !== product.mainImage && (
           <img
-            src={secondaryImage}
+            {...responsiveImage(secondaryImage, '(min-width: 1024px) 25vw, (min-width: 640px) 33vw, 50vw')}
             alt={`${product.name} alternate view`}
             className="pointer-events-none absolute inset-0 h-full w-full object-cover object-center opacity-0 transition-opacity duration-700 ease-luxury group-hover:opacity-100"
             loading="lazy"

@@ -10,7 +10,7 @@
 set -u
 cd "$(dirname "$0")/.."
 FLOWS=("$@")
-[ ${#FLOWS[@]} -eq 0 ] && FLOWS=(checkout admin-orders account admin admin-editors homepage-studio password-reset newsletter-dashboard seo a11y storefront-content form-errors catalog-once)
+[ ${#FLOWS[@]} -eq 0 ] && FLOWS=(checkout admin-orders account admin admin-editors homepage-studio password-reset newsletter-dashboard seo a11y storefront-content form-errors catalog-once images)
 failed=0
 for flow in "${FLOWS[@]}"; do
   if [ "$flow" != "admin-orders" ]; then

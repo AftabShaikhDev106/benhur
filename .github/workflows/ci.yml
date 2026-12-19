@@ -76,6 +76,9 @@ jobs:
       - name: Code style (Pint)
         run: vendor/bin/pint --test
 
+      - name: Responsive image variants up to date
+        run: php artisan benhur:image-variants --check
+
       - name: PHPUnit
         run: php artisan test
 

@@ -7,6 +7,7 @@ import { ProductCard } from '@/components/common/ProductCard';
 import { ProductQuickViewModal } from '@/components/storefront/ProductQuickViewModal';
 import { useProductStore } from '@/stores/productStore';
 import type { Product } from '@/types';
+import { responsiveImage } from '@/utils/responsiveImage';
 
 export function CollectionDetailPage() {
   const { slug } = useParams();
@@ -53,7 +54,7 @@ export function CollectionDetailPage() {
         {/* Collection Editorial Hero */}
         <section className="relative overflow-hidden border-b border-sand-200 bg-ink-950 text-ivory-50">
           <img
-            src={collection.heroImage}
+            {...responsiveImage(collection.heroImage, '100vw')}
             alt={collection.name}
             className="absolute inset-0 h-full w-full object-cover object-center opacity-55"
           />

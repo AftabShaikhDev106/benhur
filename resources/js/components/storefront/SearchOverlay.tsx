@@ -7,6 +7,7 @@ import { useProductStore } from '@/stores/productStore';
 import { getLowestProductPrice } from '@/utils/catalogue';
 import { formatPrice } from '@/utils/currency';
 import { getSuggestedFragrances, searchPublishedFragrances } from '@/utils/search';
+import { responsiveImage } from '@/utils/responsiveImage';
 
 interface SearchOverlayProps {
   open: boolean;
@@ -276,7 +277,7 @@ export function SearchOverlay({ open, onClose }: SearchOverlayProps) {
                             >
                               <div className="h-20 w-16 shrink-0 overflow-hidden border border-sand-200 bg-ivory-200">
                                 <img
-                                  src={product.mainImage}
+                                  {...responsiveImage(product.mainImage, '64px')}
                                   alt={product.name}
                                   className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
                                 />
@@ -336,7 +337,7 @@ export function SearchOverlay({ open, onClose }: SearchOverlayProps) {
                           >
                             <div className="h-20 w-16 shrink-0 overflow-hidden border border-sand-200 bg-ivory-200">
                               <img
-                                src={product.mainImage}
+                                {...responsiveImage(product.mainImage, '64px')}
                                 alt={product.name}
                                 className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
                               />

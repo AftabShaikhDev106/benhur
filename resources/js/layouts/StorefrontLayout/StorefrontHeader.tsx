@@ -10,6 +10,7 @@ import { useCartStore } from '@/stores/cartStore';
 import { useHomepageStore } from '@/stores/homepageStore';
 import { useProductStore } from '@/stores/productStore';
 import { useWishlistStore } from '@/stores/wishlistStore';
+import { responsiveImage } from '@/utils/responsiveImage';
 
 export function StorefrontHeader() {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
@@ -262,7 +263,7 @@ export function StorefrontHeader() {
                     className="group relative block aspect-[16/10] overflow-hidden border border-sand-200 bg-ivory-200"
                   >
                     <img
-                      src="/images/hero-atelier.jpg"
+                      {...responsiveImage('/images/hero-atelier.jpg', '320px')}
                       alt="L'Art Botanique High Perfumery"
                       className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-105"
                     />

@@ -1,6 +1,7 @@
 import { AnimatePresence, motion } from 'framer-motion';
 import { ChevronLeft, ChevronRight, Maximize2, X } from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
+import { responsiveImage } from '@/utils/responsiveImage';
 
 interface ProductGalleryProps {
   productName: string;
@@ -67,7 +68,7 @@ export function ProductGallery({
             </div>
           ) : (
             <img
-              src={currentSrc}
+              {...responsiveImage(currentSrc, '(min-width: 1024px) 50vw, 100vw')}
               alt={`${productName} — view ${activeIndex + 1}`}
               onError={() => markBroken(currentSrc)}
               onClick={() => setLightboxOpen(true)}
@@ -124,7 +125,7 @@ export function ProductGallery({
                     </div>
                   ) : (
                     <img
-                      src={src}
+                      {...responsiveImage(src, '96px')}
                       alt={`${productName} thumbnail ${idx + 1}`}
                       onError={() => markBroken(src)}
                       className="h-full w-full object-cover object-center"

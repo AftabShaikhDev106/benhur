@@ -2,6 +2,7 @@ import { ArrowRight } from 'lucide-react';
 import { Link } from '@/lib/navigation';
 import { EditorialHeading } from '@/components/common/EditorialHeading';
 import type { HomepageSectionProps } from './types';
+import { responsiveImage } from '@/utils/responsiveImage';
 
 export function CollectionShowcaseSection({ collections, products }: HomepageSectionProps) {
   if (collections.length === 0) return null;
@@ -36,7 +37,7 @@ export function CollectionShowcaseSection({ collections, products }: HomepageSec
               className="group relative flex min-h-[420px] flex-col justify-end overflow-hidden border border-sand-200 bg-ink-950 lg:col-span-6 lg:min-h-[540px]"
             >
               <img
-                src={leadCollection.heroImage}
+                {...responsiveImage(leadCollection.heroImage, '(min-width: 1024px) 50vw, 100vw')}
                 alt={leadCollection.name}
                 className="absolute inset-0 h-full w-full object-cover object-center transition-transform duration-700 ease-luxury group-hover:scale-[1.03]"
                 loading="lazy"
@@ -70,7 +71,7 @@ export function CollectionShowcaseSection({ collections, products }: HomepageSec
               >
                 <div className="aspect-[4/3] overflow-hidden bg-ivory-200 sm:col-span-5 sm:aspect-auto">
                   <img
-                    src={col.heroImage}
+                    {...responsiveImage(col.heroImage, '(min-width: 1024px) 20vw, (min-width: 640px) 40vw, 100vw')}
                     alt={col.name}
                     className="h-full w-full object-cover object-center transition-transform duration-700 ease-luxury group-hover:scale-[1.04]"
                     loading="lazy"

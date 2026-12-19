@@ -1,6 +1,7 @@
 import { motion } from 'framer-motion';
 import { ArrowRight } from 'lucide-react';
 import { ButtonLink } from '@/components/common/ButtonLink';
+import { responsiveImage, responsiveSrcSet } from '@/utils/responsiveImage';
 import type { HomepageSectionProps } from './types';
 
 export function HeroSection({ config }: HomepageSectionProps) {
@@ -10,9 +11,10 @@ export function HeroSection({ config }: HomepageSectionProps) {
   return (
     <section className="relative flex min-h-[78vh] items-center overflow-hidden bg-ink-950 text-ivory-50">
       <picture className="absolute inset-0 h-full w-full">
-        <source media="(max-width: 767px)" srcSet={mobileSrc} />
+        {/* object-cover on a tall phone hero crops a landscape image, so it needs the widest variant anyway. */}
+        <source media="(max-width: 767px)" srcSet={responsiveSrcSet(mobileSrc)} sizes="100vw" />
         <img
-          src={hero.desktopImage}
+          {...responsiveImage(hero.desktopImage, '100vw')}
           alt={hero.heading}
           className="h-full w-full object-cover object-center opacity-80"
         />

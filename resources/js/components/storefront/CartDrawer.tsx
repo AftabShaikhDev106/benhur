@@ -6,6 +6,7 @@ import { settingsService } from '@/services/settingsService';
 import { useCartStore } from '@/stores/cartStore';
 import { formatPrice } from '@/utils/format';
 import { extrasLine } from '@/utils/storePromises';
+import { responsiveImage } from '@/utils/responsiveImage';
 
 export function CartDrawer() {
   const { items, isDrawerOpen, closeDrawer, updateQuantity, removeItem, getSubtotal } =
@@ -59,7 +60,7 @@ export function CartDrawer() {
                     className="h-24 w-20 shrink-0 border border-sand-200 bg-ivory-200 overflow-hidden"
                   >
                     <img
-                      src={item.image}
+                      {...responsiveImage(item.image, '80px')}
                       alt={item.name}
                       className="h-full w-full object-cover"
                     />

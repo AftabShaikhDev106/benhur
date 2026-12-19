@@ -8,6 +8,7 @@ import { settingsService } from '@/services/settingsService';
 import { useCartStore } from '@/stores/cartStore';
 import { formatPrice } from '@/utils/format';
 import { extrasLine } from '@/utils/storePromises';
+import { responsiveImage } from '@/utils/responsiveImage';
 
 export function CartPage() {
   const {
@@ -128,14 +129,14 @@ export function CartPage() {
                             {availability.isPublished ? (
                               <Link to={`/fragrances/${item.slug}`}>
                                 <img
-                                  src={item.image}
+                                  {...responsiveImage(item.image, '96px')}
                                   alt={item.name}
                                   className="h-full w-full object-cover"
                                 />
                               </Link>
                             ) : (
                               <img
-                                src={item.image}
+                                {...responsiveImage(item.image, '96px')}
                                 alt={item.name}
                                 className="h-full w-full object-cover opacity-60"
                               />

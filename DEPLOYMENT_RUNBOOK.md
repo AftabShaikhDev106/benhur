@@ -66,6 +66,11 @@ php artisan config:cache && php artisan route:cache && php artisan view:cache
 - **Do not run `db:seed` in production expecting accounts:** the seeder creates the demo admin/customer (`password`) only in `local`/`testing`.
 - Check before opening the site: `php artisan benhur:check-production-config` (exit 0; review any warnings — it compares the loaded config with §2 and prints setting names only), `php artisan benhur:check-consistency` (exit 0), `php artisan about`, sign in at `/login?mode=admin`, place no real orders until payment is decided (orders are Pending/unpaid and hold stock).
 
+### Static assets (audit D2)
+- Bundled photography is served from `public/images/responsive/` (JPEG variants + `srcset`); regenerate with `php artisan benhur:image-variants` whenever a file in `public/images` changes and commit the result (CI runs `--check`).
+- Configure the web server/CDN to send long-lived cache headers for `/build/*` (content-hashed) and `/images/*`, e.g. `Cache-Control: public, max-age=31536000, immutable` for `/build`, `max-age=604800` for `/images` and `/storage`. Enable gzip/brotli for HTML, JS, CSS and JSON.
+- Admin uploads are re-encoded to WebP (max 2400 px) but have no responsive variants yet.
+
 ## 4. Routine release
 
 ```bash

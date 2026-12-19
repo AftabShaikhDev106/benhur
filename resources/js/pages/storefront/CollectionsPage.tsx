@@ -2,6 +2,7 @@ import { ArrowRight } from 'lucide-react';
 import { Link } from '@/lib/navigation';
 import { EditorialHeading } from '@/components/common/EditorialHeading';
 import { useProductStore } from '@/stores/productStore';
+import { responsiveImage } from '@/utils/responsiveImage';
 
 export function CollectionsPage() {
   const allCollections = useProductStore((s) => s.collections);
@@ -37,7 +38,7 @@ export function CollectionsPage() {
               className="group aspect-[16/10] overflow-hidden border border-sand-200 bg-ivory-200 lg:col-span-7"
             >
               <img
-                src={featured[0].heroImage}
+                {...responsiveImage(featured[0].heroImage, '(min-width: 1024px) 58vw, 100vw')}
                 alt={featured[0].name}
                 className="h-full w-full object-cover object-center transition-transform duration-700 ease-luxury group-hover:scale-[1.03]"
               />
@@ -100,7 +101,7 @@ export function CollectionsPage() {
                     className="relative aspect-[16/10] overflow-hidden border-b border-sand-200 bg-ivory-200"
                   >
                     <img
-                      src={collection.heroImage}
+                      {...responsiveImage(collection.heroImage, '(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw')}
                       alt={collection.name}
                       className="h-full w-full object-cover object-center transition-transform duration-700 ease-luxury group-hover:scale-[1.03]"
                       loading="lazy"

@@ -1,0 +1,40 @@
+{
+    "/images/campaign-maceration.jpg": [
+        480,
+        960,
+        1344
+    ],
+    "/images/collection-jardin-grasse.jpg": [
+        480,
+        864
+    ],
+    "/images/flacon-ambre-imperial.jpg": [
+        480,
+        896
+    ],
+    "/images/flacon-iris-blanc.jpg": [
+        480,
+        896
+    ],
+    "/images/flacon-neroli-solaire.jpg": [
+        480,
+        864
+    ],
+    "/images/flacon-oud-celeste.jpg": [
+        480,
+        896
+    ],
+    "/images/flacon-rose-centifolia.jpg": [
+        480,
+        864
+    ],
+    "/images/flacon-vetiver-atelier.jpg": [
+        480,
+        864
+    ],
+    "/images/hero-atelier.jpg": [
+        480,
+        960,
+        1376
+    ]
+}

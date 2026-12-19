@@ -7,6 +7,7 @@ import { useCartStore } from '@/stores/cartStore';
 import { useWishlistStore } from '@/stores/wishlistStore';
 import type { Product, ProductVariant } from '@/types';
 import { formatPrice } from '@/utils/format';
+import { responsiveImage } from '@/utils/responsiveImage';
 
 interface ProductQuickViewModalProps {
   product: Product | null;
@@ -94,7 +95,7 @@ export function ProductQuickViewModal({ product, onClose }: ProductQuickViewModa
           {/* Left Visual */}
           <div className="aspect-[3/4] bg-ivory-200 md:col-span-5 md:aspect-auto">
             <img
-              src={product.mainImage}
+              {...responsiveImage(product.mainImage, '(min-width: 768px) 40vw, 100vw')}
               alt={product.name}
               className="h-full w-full object-cover object-center"
             />
