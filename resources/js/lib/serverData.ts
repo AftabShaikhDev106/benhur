@@ -3,8 +3,8 @@ import { catalogOf, type SharedProps } from '@/types/inertia';
 
 /**
  * Latest authoritative data received from Laravel (shared Inertia props).
- * Read-only services (productService, collectionService, settingsService,
- * homepageService) read from here so existing components keep their API.
+ * Read-only services (settingsService) and the stores read from here so
+ * existing components keep their API.
  * Updated before every render by <ServerStateSync />.
  */
 interface ServerSnapshot {
