@@ -102,9 +102,9 @@ class CatalogueTest extends TestCase
         Catalogue::flush();
 
         $this->actingAs($this->admin())->get('/admin/products')
-            ->assertInertia(fn (Assert $page) => $page->has('catalog.products', 6));
+            ->assertInertia(fn (Assert $page) => $page->has('adminCatalog.products', 6)->missing('catalog'));
         $this->actingAs($this->admin())->get('/')
-            ->assertInertia(fn (Assert $page) => $page->has('catalog.products', 5));
+            ->assertInertia(fn (Assert $page) => $page->has('catalog.products', 5)->missing('adminCatalog'));
         $customer = User::where('role', 'customer')->firstOrFail();
         $this->actingAs($customer)->get('/fragrances')
             ->assertInertia(fn (Assert $page) => $page->has('catalog.products', 5));

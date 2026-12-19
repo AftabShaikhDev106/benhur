@@ -1,5 +1,5 @@
 import type { Collection, HomepageConfig, Product, StoreSettings } from '@/types';
-import type { SharedProps } from '@/types/inertia';
+import { catalogOf, type SharedProps } from '@/types/inertia';
 
 /**
  * Latest authoritative data received from Laravel (shared Inertia props).
@@ -17,9 +17,10 @@ interface ServerSnapshot {
 let snapshot: ServerSnapshot | null = null;
 
 export function setServerSnapshot(props: SharedProps): ServerSnapshot {
+  const catalog = catalogOf(props);
   snapshot = {
-    products: props.catalog.products,
-    collections: props.catalog.collections,
+    products: catalog.products,
+    collections: catalog.collections,
     settings: props.settings,
     homepage: props.homepage,
   };

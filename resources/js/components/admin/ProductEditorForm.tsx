@@ -19,7 +19,7 @@ import type { Path } from 'react-hook-form';
 import { useNavigate } from '@/lib/navigation';
 import { uploadImage } from '@/lib/uploadImage';
 import { useFlashFeedback } from '@/lib/useFlashFeedback';
-import type { SharedProps } from '@/types/inertia';
+import { catalogOf, type SharedProps } from '@/types/inertia';
 import { z } from 'zod';
 import { Badge } from '@/components/common/Badge';
 import { Button } from '@/components/common/Button';
@@ -638,7 +638,7 @@ export function ProductEditorForm({ mode, initialProduct }: ProductEditorFormPro
       onSuccess: (page: { props: Record<string, unknown> }) => {
         if (mode !== 'edit' || !initialProduct) return; // create redirects to the new editor
         // Reset from the server's copy: new variants now have database ids and stock baselines.
-        const catalog = (page.props as unknown as SharedProps).catalog;
+        const catalog = catalogOf(page.props as unknown as SharedProps);
         const saved = catalog.products.find((p) => p.id === initialProduct.id);
         if (saved) {
           loadedStockRef.current = new Map(saved.variants.map((v) => [v.id, v.stock]));

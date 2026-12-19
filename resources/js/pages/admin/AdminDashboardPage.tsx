@@ -144,7 +144,7 @@ export function AdminDashboardPage({ dashboard }: AdminDashboardPageProps) {
 
   const handleRefresh = () => {
     router.reload({
-      only: ['dashboard', 'catalog', 'settings'],
+      only: ['dashboard', 'adminCatalog', 'settings'],
       onStart: () => setLoading(true),
       onFinish: () => setLoading(false),
     });

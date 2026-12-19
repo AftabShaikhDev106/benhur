@@ -7,15 +7,13 @@ import { useCartStore } from '@/stores/cartStore';
 import { useHomepageStore } from '@/stores/homepageStore';
 import { useProductStore } from '@/stores/productStore';
 import { useWishlistStore } from '@/stores/wishlistStore';
-import type { SharedProps } from '@/types/inertia';
+import { catalogOf, type SharedProps } from '@/types/inertia';
 
 function applySharedProps(props: SharedProps) {
   setServerSnapshot(props);
   useAuthStore.setState({ session: props.auth.user });
-  useProductStore.setState({
-    products: props.catalog.products,
-    collections: props.catalog.collections,
-  });
+  const catalog = catalogOf(props);
+  useProductStore.setState({ products: catalog.products, collections: catalog.collections });
   useHomepageStore.setState({ config: props.homepage });
   useCartStore.getState().setSummary(props.cart);
   useWishlistStore.getState().setProductIds(props.wishlist);

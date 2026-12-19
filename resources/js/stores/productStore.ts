@@ -30,7 +30,8 @@ export const useProductStore = create<ProductState>((set, get) => ({
 
   setCatalog: ({ products, collections }) => set({ products, collections }),
 
-  hydrate: () => router.reload({ only: ['catalog', 'settings', 'homepage'] }),
+  // Laravel shares whichever of catalog / adminCatalog applies to the current area.
+  hydrate: () => router.reload({ only: ['catalog', 'adminCatalog', 'settings', 'homepage'] }),
 
   deleteProduct: (id) => router.delete(`/admin/products/${id}`, preserve),
 

@@ -7,6 +7,7 @@ use App\Services\Catalogue;
 use App\Services\Shopper;
 use App\Services\Wishlist;
 use Illuminate\Http\Request;
+use Inertia\Inertia;
 use Inertia\Middleware;
 
 class HandleInertiaRequests extends Middleware
@@ -37,6 +38,47 @@ class HandleInertiaRequests extends Middleware
      *
      * @return array<string, mixed>
      */
+    /**
+     * The catalogue (audit D1). The storefront copy is a once-prop: the browser
+     * keeps it between Inertia visits and the server sends it again only when
+     * the catalogue version changes (any product, variant/stock or collection
+     * write) or after 10 minutes. Drafts are only ever serialised for
+     * administrators inside the atelier, under a separate, always-fresh
+     * `adminCatalog` prop — never in the `catalog` slot the browser keeps.
+     *
+     * @return array<string, mixed>
+     */
+    private function catalogue(Request $request): array
+    {
+        $atelier = $request->user()?->isAdmin() && $request->is('admin', 'admin/*');
+        $this->forgetShared($atelier ? 'catalog' : 'adminCatalog');
+
+        if ($atelier) {
+            return ['adminCatalog' => fn () => app(Catalogue::class)->forAdmin()];
+        }
+
+        return [
+            'catalog' => Inertia::once(fn () => app(Catalogue::class)->forStorefront())
+                ->as('catalog:'.app(Catalogue::class)->version())
+                ->until(600),
+        ];
+    }
+
+    /**
+     * Shared props live on a singleton: a long-lived worker (Octane, or several
+     * requests in one test) would otherwise carry the previous request's
+     * catalogue variant into this one.
+     */
+    private function forgetShared(string $key): void
+    {
+        $shared = Inertia::getShared();
+        if (array_key_exists($key, $shared)) {
+            unset($shared[$key]);
+            Inertia::flushShared();
+            Inertia::share($shared);
+        }
+    }
+
     public function share(Request $request): array
     {
         // Give guests their bag token on the first page view, so later
@@ -59,10 +101,7 @@ class HandleInertiaRequests extends Middleware
                     'isAuthenticated' => true,
                 ] : null,
             ],
-            // Drafts are only ever serialised for administrators inside the atelier.
-            'catalog' => fn () => $request->user()?->isAdmin() && $request->is('admin', 'admin/*')
-                ? app(Catalogue::class)->forAdmin()
-                : app(Catalogue::class)->forStorefront(),
+            ...$this->catalogue($request),
             'settings' => fn () => app(Catalogue::class)->settings(),
             'homepage' => fn () => app(Catalogue::class)->homepage(),
             // Bag and wishlist are server-authoritative; shared so the header,

@@ -8,6 +8,8 @@ use App\Models\Collection;
 use App\Models\Product;
 use App\Models\Setting;
 use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
 
 /**
  * Read model for the storefront and atelier. The catalogue of a haute
@@ -17,6 +19,8 @@ use Illuminate\Support\Facades\Cache;
 class Catalogue
 {
     private const PUBLIC_KEY = 'catalogue:public';
+
+    private const VERSION_KEY = 'catalogue:version';
 
     /** @return array{products: list<array>, collections: list<array>} */
     public function forStorefront(): array
@@ -64,8 +68,28 @@ class Catalogue
         return Setting::getValue(Setting::HOMEPAGE, []);
     }
 
+    /**
+     * Opaque token that changes whenever the public catalogue may have changed.
+     * Browsers keep the storefront catalogue between visits under this key
+     * (Inertia once-prop) and receive it again only when the token moves.
+     */
+    public function version(): string
+    {
+        return Cache::rememberForever(self::VERSION_KEY, fn () => Str::random(16));
+    }
+
     public static function flush(): void
     {
-        Cache::forget(self::PUBLIC_KEY);
+        $bump = function () {
+            Cache::forget(self::PUBLIC_KEY);
+            Cache::forever(self::VERSION_KEY, Str::random(16));
+        };
+        $bump();
+        // Called inside write transactions: a request between this point and the
+        // commit would re-cache the *old* rows under the new version. Bump again
+        // once the data is committed so that copy is replaced.
+        if (DB::transactionLevel() > 0) {
+            DB::afterCommit($bump);
+        }
     }
 }
