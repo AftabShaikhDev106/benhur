@@ -6,6 +6,8 @@ use App\Models\User;
 use Illuminate\Auth\Events\Lockout;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
@@ -29,7 +31,13 @@ class LoginRequest extends FormRequest
 
         $user = $this->findUser();
 
-        if (! $user || ! $user->password || ! Auth::getProvider()->validateCredentials($user, ['password' => $this->string('password')->value()])) {
+        $password = $this->string('password')->value();
+        if (! $user || ! $user->password) {
+            // Audit S6: hash anyway so an unknown account takes as long as a wrong password.
+            Hash::check($password, $this->timingHash());
+        }
+
+        if (! $user || ! $user->password || ! Auth::getProvider()->validateCredentials($user, ['password' => $password])) {
             RateLimiter::hit($this->throttleKey(), 60);
 
             throw ValidationException::withMessages([
@@ -41,6 +49,14 @@ class LoginRequest extends FormRequest
         RateLimiter::clear($this->throttleKey());
 
         return $user;
+    }
+
+    /** A throwaway hash at the current cost settings (created once, then cached). */
+    private function timingHash(): string
+    {
+        $key = 'auth:timing-hash:'.config('hashing.driver').':'.config('hashing.bcrypt.rounds').':'.config('hashing.argon.time');
+
+        return Cache::rememberForever($key, fn () => Hash::make(Str::random(40)));
     }
 
     private function findUser(): ?User

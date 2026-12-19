@@ -4,6 +4,9 @@ namespace Tests\Feature;
 
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Hashing\HashManager;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Hash;
 use Inertia\Testing\AssertableInertia as Assert;
 use Tests\TestCase;
 
@@ -236,5 +239,36 @@ class AuthenticationTest extends TestCase
             'dateOfBirth' => now()->addDay()->toDateString(),
             'preferredLanguage' => 'Klingon',
         ])->assertSessionHasErrors(['email', 'dateOfBirth', 'preferredLanguage']);
+    }
+
+    public function test_unknown_accounts_still_cost_one_password_hash(): void
+    {
+        // Audit S6: no fast path that reveals whether an account exists.
+        $this->customer(['email' => 'known@example.com']);
+        User::factory()->create(['email' => 'imported@example.com', 'password' => null, 'phone' => null]);
+        $this->post('/login', ['identifier' => 'nobody@example.com', 'password' => 'x']); // warms the cached timing hash
+
+        $hasher = new class($this->app) extends HashManager
+        {
+            public int $checks = 0;
+
+            public function check($value, $hashedValue, array $options = []): bool
+            {
+                $this->checks++;
+
+                return parent::check($value, $hashedValue, $options);
+            }
+        };
+        $this->app->instance('hash', $hasher);
+        Hash::clearResolvedInstance('hash');
+        Auth::forgetGuards();
+
+        foreach (['nobody2@example.com', 'imported@example.com', 'known@example.com', '+91 00000 00000'] as $identifier) {
+            $hasher->checks = 0;
+            $this->post('/login', ['identifier' => $identifier, 'password' => 'wrong-password'])
+                ->assertSessionHasErrors(['identifier' => 'These credentials do not match our records.']);
+            $this->assertSame(1, $hasher->checks, "exactly one hash check for {$identifier}");
+            $this->assertGuest();
+        }
     }
 }
