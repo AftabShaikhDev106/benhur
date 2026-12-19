@@ -6,12 +6,15 @@ use App\Models\Order;
 use App\Models\User;
 use App\Models\WishlistItem;
 use App\Services\ConsistencyCheck;
+use App\Services\OperationsHealth;
 use App\Services\OrphanedImages;
 use App\Services\ProductionConfigCheck;
 use App\Services\ResponsiveImages;
 use Illuminate\Foundation\Inspiring;
 use Illuminate\Support\Facades\Artisan;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Schedule;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Facades\Validator;
@@ -86,6 +89,32 @@ Artisan::command('benhur:check-consistency', function (ConsistencyCheck $check) 
 
     return 1;
 })->purpose('Report order/inventory inconsistencies (read-only)');
+
+/*
+| Operations health (audit D7/H2): database, queue worker, failed jobs,
+| scheduler heartbeat. Exit 1 on errors (cron/uptime hook). --log writes each
+| problem to the application log at error level instead of only printing it.
+*/
+Artisan::command('benhur:health {--log : Also write problems to the application log} {--queue-lag=10 : Minutes a job may wait}', function (OperationsHealth $health) {
+    $issues = $health->run((int) $this->option('queue-lag'));
+    foreach ($issues as $i) {
+        $this->line(strtoupper($i['level'])." {$i['check']}: {$i['detail']}");
+        if ($this->option('log')) {
+            Log::log($i['level'] === 'error' ? 'error' : 'warning', "Operations health: {$i['check']} — {$i['detail']}");
+        }
+    }
+    $errors = count(array_filter($issues, fn ($i) => $i['level'] === 'error'));
+    if ($errors === 0) {
+        $this->info('Operations healthy'.($issues ? ' ('.count($issues).' warning(s)).' : '.'));
+    }
+
+    return $errors ? 1 : 0;
+})->purpose('Check database, queue worker, failed jobs and scheduler (read-only)');
+
+// The scheduler proves it is alive every minute; benhur:health reads the heartbeat.
+Schedule::call(fn () => Cache::forever(OperationsHealth::HEARTBEAT_KEY, now()->getTimestamp()))
+    ->everyMinute()->name('ops-heartbeat');
+Schedule::command('benhur:health --log')->everyFiveMinutes()->withoutOverlapping();
 
 /*
 | Responsive JPEG variants of the bundled photography in public/images and the

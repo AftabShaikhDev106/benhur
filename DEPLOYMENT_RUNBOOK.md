@@ -11,7 +11,7 @@
 | Database | PostgreSQL 16 |
 | Node | 22 — build time only (`npm ci && npm run build`); not needed at runtime |
 | Queue worker | `php artisan queue:work --tries=5` (order-confirmation and newsletter-confirmation emails; password-reset mail is sent during the request) — keep alive with systemd/Supervisor |
-| Scheduler | cron `* * * * * php artisan schedule:run` (guest-cart prune daily; unpaid-reservation expiry hourly — no-op until enabled) |
+| Scheduler | cron `* * * * * php artisan schedule:run` (guest-cart prune daily; unpaid-reservation expiry hourly — no-op until enabled; heartbeat every minute; `benhur:health --log` every 5 min) |
 | Storage | `storage/app/public` persistent and writable; `php artisan storage:link` |
 
 ## 2. Environment (`.env`) — production values
@@ -85,6 +85,35 @@ php artisan up
 ```
 
 Rollback: redeploy the previous commit; `php artisan migrate:rollback --step=N` only for migrations of that release and only after a backup (every migration in this repo has a `down()`; FK-index migration verified reversible).
+
+### Keeping the worker and scheduler alive (provider-neutral templates)
+
+```ini
+# /etc/systemd/system/benhur-queue.service
+[Unit]
+Description=Maison Benhur queue worker
+After=network.target postgresql.service
+
+[Service]
+User=www-data
+WorkingDirectory=/srv/benhur/current
+ExecStart=/usr/bin/php artisan queue:work --tries=5 --sleep=3 --max-time=3600
+Restart=always
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target
+```
+
+```cron
+# crontab -u www-data -e
+* * * * * cd /srv/benhur/current && php artisan schedule:run >> /dev/null 2>&1
+```
+
+After each release: `php artisan queue:restart` (workers finish the current job and reload code).
+
+### Operations health (audit D7/H2)
+`php artisan benhur:health` (read-only, exit 1 on errors) checks the database, a queue backlog older than 10 min (= no worker, emails not sent), failed jobs, and the scheduler heartbeat. The scheduler runs it every 5 minutes with `--log`, so problems are written to the application log at error level; point the chosen log shipping / error tracker / uptime monitor at that (service choice is open — H2). It can also back an external cron or uptime probe directly via its exit code.
 
 ## 5. Backups and data
 
