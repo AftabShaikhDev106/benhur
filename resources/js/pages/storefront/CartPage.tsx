@@ -1,4 +1,5 @@
 import { ArrowLeft, ArrowRight, AlertCircle, Minus, Plus, ShoppingBag, Trash2 } from 'lucide-react';
+import { usePage } from '@inertiajs/react';
 import { useState } from 'react';
 import { Link, useNavigate } from '@/lib/navigation';
 import { Button } from '@/components/common/Button';
@@ -9,6 +10,7 @@ import { useCartStore } from '@/stores/cartStore';
 import { formatPrice } from '@/utils/format';
 import { extrasLine } from '@/utils/storePromises';
 import { responsiveImage } from '@/utils/responsiveImage';
+import type { SharedProps } from '@/types/inertia';
 
 export function CartPage() {
   const {
@@ -27,6 +29,7 @@ export function CartPage() {
   const [confirmClear, setConfirmClear] = useState(false);
 
   const settings = settingsService.get();
+  const checkoutEnabled = usePage<SharedProps>().props.checkoutEnabled !== false;
   const subtotal = getSubtotal();
   const shippingFee = getShippingFee();
   const total = getTotal();
@@ -335,13 +338,19 @@ export function CartPage() {
                     </p>
                   )}
 
+                  {!checkoutEnabled && (
+                    <p role="status" className="mt-4 border border-sand-300 bg-ivory-50 p-3 font-sans text-xs text-ink-700">
+                      Online ordering is paused for the moment. Your bag is saved.
+                    </p>
+                  )}
+
                   <div className="mt-6">
                     <Button
                       type="button"
                       variant="primary"
                       size="lg"
                       fullWidth
-                      disabled={hasUnavailableItems || isSyncing}
+                      disabled={hasUnavailableItems || isSyncing || !checkoutEnabled}
                       onClick={() => navigate('/checkout')}
                     >
                       Proceed to Checkout

@@ -4,6 +4,7 @@ namespace Tests\Feature;
 
 use App\Actions\Checkout\PlaceOrder;
 use App\Exceptions\CheckoutException;
+use App\Http\Controllers\Checkout\CheckoutController;
 use App\Models\Address;
 use App\Models\CartItem;
 use App\Models\Order;
@@ -240,5 +241,25 @@ class CheckoutTest extends TestCase
         $order = Order::latest('id')->first();
 
         $this->actingAs(User::factory()->create())->get("/checkout/confirmation/{$order->order_number}")->assertNotFound();
+    }
+
+    public function test_paused_checkout_refuses_the_page_and_places_nothing(): void
+    {
+        // Audit C1 interim switch: CHECKOUT_ENABLED=false.
+        config(['storefront.checkout_enabled' => false]);
+        $this->fillBag(2);
+
+        $this->actingAs($this->user)->get('/cart')->assertInertia(fn (Assert $page) => $page->where('checkoutEnabled', false));
+        $this->get('/checkout')->assertRedirect('/cart')->assertSessionHas('error', CheckoutController::PAUSED_MESSAGE);
+        $this->post('/checkout', ['address' => $this->address(), 'expectedTotal' => 16000])
+            ->assertRedirect('/cart')->assertSessionHas('error', CheckoutController::PAUSED_MESSAGE);
+
+        $this->assertSame(0, Order::whereNull('legacy_id')->count());
+        $this->assertSame(5, $this->variant->fresh()->stock, 'nothing reserved');
+        $this->assertSame(1, CartItem::where('user_id', $this->user->id)->count(), 'bag kept');
+
+        config(['storefront.checkout_enabled' => true]);
+        $this->get('/cart')->assertInertia(fn (Assert $page) => $page->where('checkoutEnabled', true));
+        $this->get('/checkout')->assertOk();
     }
 }

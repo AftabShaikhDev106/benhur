@@ -36,4 +36,6 @@ export interface SharedProps {
   cart: CartSummary;
   /** Saved (published) product ids, most recent first. */
   wishlist: string[];
+  /** CHECKOUT_ENABLED — false while online ordering is paused (enforced by Laravel). */
+  checkoutEnabled: boolean;
 }

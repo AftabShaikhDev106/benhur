@@ -20,8 +20,20 @@ use Inertia\Response;
 
 class CheckoutController extends Controller
 {
+    public const PAUSED_MESSAGE = 'Online ordering is paused for the moment. Your bag is saved.';
+
+    private function paused(): ?RedirectResponse
+    {
+        return config('storefront.checkout_enabled')
+            ? null
+            : redirect()->route('cart')->with('error', self::PAUSED_MESSAGE);
+    }
+
     public function create(Request $request): Response|RedirectResponse
     {
+        if ($paused = $this->paused()) {
+            return $paused;
+        }
         $summary = Cart::for($request->user(), $request->session())->summary();
         if ($summary['items'] === []) {
             return redirect()->route('cart')->with('error', 'Your bag is empty.');
@@ -34,6 +46,9 @@ class CheckoutController extends Controller
 
     public function store(Request $request, PlaceOrder $placeOrder): RedirectResponse
     {
+        if ($paused = $this->paused()) {
+            return $paused; // refused before validation: nothing is reserved
+        }
         $user = $request->user();
         $useSaved = $request->filled('addressId');
 

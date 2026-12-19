@@ -24,6 +24,7 @@ class ProductionConfigCheckTest extends TestCase
             'logging.channels.stack.channels' => ['single'],
             'logging.channels.single.level' => 'warning',
             'trustedproxy.proxies' => '10.0.0.0/8',
+            'storefront.checkout_enabled' => false,
         ], $overrides));
     }
 
@@ -53,6 +54,15 @@ class ProductionConfigCheckTest extends TestCase
             ->expectsOutputToContain('TRUSTED_PROXIES')
             ->expectsOutputToContain('LOG_LEVEL')
             ->expectsOutputToContain('2 warning(s) to review')
+            ->assertExitCode(0);
+    }
+
+    public function test_open_checkout_without_payment_is_flagged(): void
+    {
+        $this->production(['storefront.checkout_enabled' => true]);
+        $this->artisan('benhur:check-production-config')
+            ->expectsOutputToContain('CHECKOUT_ENABLED')
+            ->expectsOutputToContain('unpaid orders')
             ->assertExitCode(0);
     }
 

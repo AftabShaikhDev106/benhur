@@ -30,6 +30,15 @@ return [
         : null,
 
     /*
+    | Online checkout switch (audit C1 interim option). On by default — today's
+    | behaviour: signed-in clients can place Pending/unpaid orders that hold
+    | stock. Set CHECKOUT_ENABLED=false to pause ordering (e.g. before a payment
+    | gateway exists) without taking the storefront down: the bag still works,
+    | checkout pages and order placement are refused server-side.
+    */
+    'checkout_enabled' => filter_var(env('CHECKOUT_ENABLED', true), FILTER_VALIDATE_BOOL),
+
+    /*
     | Calendar used for admin reporting (dashboard day/month boundaries).
     | Timestamps are stored in UTC; the boutique reports in Indian time.
     */

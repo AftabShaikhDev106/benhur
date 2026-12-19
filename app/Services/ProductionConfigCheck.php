@@ -61,6 +61,9 @@ class ProductionConfigCheck
         if ($level === 'debug') {
             $add('warning', 'LOG_LEVEL', 'is "debug"; logs grow quickly and may contain request detail. Use warning or error.');
         }
+        if (config('storefront.checkout_enabled')) {
+            $add('warning', 'CHECKOUT_ENABLED', 'is on; with no payment gateway, checkout creates unpaid orders that hold stock until cancelled (audit C1). Set false to pause ordering.');
+        }
         if (in_array(trim((string) config('trustedproxy.proxies')), ['*', '**'], true)) {
             $add('warning', 'TRUSTED_PROXIES', 'trusts every caller; only safe if PHP is unreachable except through the proxy. Prefer the proxy\'s IP range.');
         }

@@ -103,6 +103,7 @@ class HandleInertiaRequests extends Middleware
             ],
             ...$this->catalogue($request),
             'settings' => fn () => app(Catalogue::class)->settings(),
+            'checkoutEnabled' => (bool) config('storefront.checkout_enabled'),
             'homepage' => fn () => app(Catalogue::class)->homepage(),
             // Bag and wishlist are server-authoritative; shared so the header,
             // drawer and pages always show live prices and stock.
