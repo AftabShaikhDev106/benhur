@@ -1,9 +1,10 @@
-import { router } from '@inertiajs/react';
+import { router, usePage } from '@inertiajs/react';
 import { ArrowRight } from 'lucide-react';
 import { useState } from 'react';
 import { Link } from '@/lib/navigation';
 import { BrandMark } from '@/components/common/BrandMark';
 import { settingsService } from '@/services/settingsService';
+import type { SharedProps } from '@/types/inertia';
 import { getCurrencyConfig } from '@/utils/currency';
 
 export function StorefrontFooter() {
@@ -13,6 +14,7 @@ export function StorefrontFooter() {
   const [submitting, setSubmitting] = useState(false);
   const settings = settingsService.get();
   const currencyConfig = getCurrencyConfig(settings.currency);
+  const policies = usePage<SharedProps>().props.policies ?? [];
 
   const handleSubscribe = (e: React.FormEvent) => {
     e.preventDefault();
@@ -168,6 +170,15 @@ export function StorefrontFooter() {
 
         <div className="mt-14 flex flex-col items-start justify-between gap-4 border-t border-ink-800 pt-8 text-[11px] text-sand-400 sm:flex-row sm:items-center">
           <p>© {new Date().getFullYear()} Maison Benhur Parfums. All rights reserved.</p>
+          {policies.length > 0 && (
+            <nav aria-label="Policies" className="flex flex-wrap items-center gap-x-6 gap-y-3">
+              {policies.map((p) => (
+                <Link key={p.slug} to={`/policies/${p.slug}`} className="relative hit-area [--hit-x:0px] [--hit-y:6px] hover:text-ivory-50">
+                  {p.title}
+                </Link>
+              ))}
+            </nav>
+          )}
           <div className="flex items-center gap-6">
             <span>Grasse · Paris · Mumbai</span>
             <span>Currency: {currencyConfig.label}</span>

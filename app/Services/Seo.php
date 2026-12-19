@@ -3,6 +3,7 @@
 namespace App\Services;
 
 use App\Models\Collection;
+use App\Models\PolicyPage;
 use App\Models\Product;
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;
@@ -47,6 +48,12 @@ class Seo
                     'image' => $collection->hero_image ?: null, 'type' => 'website']
                 : ['title' => 'Collection not found'] + $meta;
             $missing = ! $collection;
+        } elseif ($name === 'policies.show') {
+            $policy = PolicyPage::query()->published()->where('slug', (string) $request->route('slug'))->first();
+            $meta = $policy
+                ? ['title' => $policy->title, 'description' => Str::limit(preg_replace('/^## /m', '', $policy->body), 155)] + $meta
+                : ['title' => 'Page not found'] + $meta;
+            $missing = ! $policy;
         } else {
             $meta['title'] = match ($name) {
                 'home' => null,

@@ -138,6 +138,7 @@ export function AdminAuditLogPage({ entries, pagination, filters }: AdminAuditLo
           <option value="collection">Collections</option>
           <option value="homepage">Homepage</option>
           <option value="settings">Settings</option>
+          <option value="policy">Policies</option>
         </Select>
       </form>
 

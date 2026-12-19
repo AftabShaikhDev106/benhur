@@ -14,7 +14,7 @@ class AuditLogController extends Controller
 {
     public const PER_PAGE = 30;
 
-    public const AREAS = ['settings', 'homepage', 'product', 'collection'];
+    public const AREAS = ['settings', 'homepage', 'product', 'collection', 'policy'];
 
     public function index(Request $request): Response
     {

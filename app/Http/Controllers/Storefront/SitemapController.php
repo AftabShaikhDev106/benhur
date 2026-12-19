@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Storefront;
 
 use App\Http\Controllers\Controller;
 use App\Models\Collection;
+use App\Models\PolicyPage;
 use App\Models\Product;
 use Illuminate\Http\Response;
 
@@ -19,6 +20,9 @@ class SitemapController extends Controller
         ];
         foreach (Collection::query()->published()->orderBy('sort_order')->orderBy('id')->get(['slug', 'updated_at']) as $c) {
             $urls[] = ['loc' => url('/collections/'.rawurlencode($c->slug)), 'lastmod' => $c->updated_at];
+        }
+        foreach (PolicyPage::query()->published()->orderBy('id')->get(['slug', 'updated_at']) as $page) {
+            $urls[] = ['loc' => url('/policies/'.rawurlencode($page->slug)), 'lastmod' => $page->updated_at];
         }
         foreach (Product::query()->published()->orderBy('id')->get(['slug', 'updated_at']) as $p) {
             $urls[] = ['loc' => url('/fragrances/'.rawurlencode($p->slug)), 'lastmod' => $p->updated_at];

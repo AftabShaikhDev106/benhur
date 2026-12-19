@@ -2,6 +2,7 @@
 
 namespace App\Http\Middleware;
 
+use App\Models\PolicyPage;
 use App\Services\Cart;
 use App\Services\Catalogue;
 use App\Services\Shopper;
@@ -104,6 +105,8 @@ class HandleInertiaRequests extends Middleware
             ...$this->catalogue($request),
             'settings' => fn () => app(Catalogue::class)->settings(),
             'checkoutEnabled' => (bool) config('storefront.checkout_enabled'),
+            // Published policy pages [{slug, title}] for the footer and registration (audit C2).
+            'policies' => fn () => PolicyPage::navigation(),
             'homepage' => fn () => app(Catalogue::class)->homepage(),
             // Bag and wishlist are server-authoritative; shared so the header,
             // drawer and pages always show live prices and stock.

@@ -11,6 +11,7 @@ import {
   Mail,
   Menu,
   Package,
+  ScrollText,
   Settings,
   ShoppingBag,
   Users,
@@ -61,6 +62,7 @@ const ADMIN_NAV_GROUPS: AdminNavGroup[] = [
     items: [
       { to: '/admin/homepage', label: 'Homepage Studio', icon: LayoutTemplate },
       { to: '/admin/settings', label: 'Storefront Settings', icon: Settings },
+      { to: '/admin/policies', label: 'Policies', icon: ScrollText },
       { to: '/admin/audit', label: 'Audit Trail', icon: History },
     ],
   },

@@ -38,4 +38,6 @@ export interface SharedProps {
   wishlist: string[];
   /** CHECKOUT_ENABLED — false while online ordering is paused (enforced by Laravel). */
   checkoutEnabled: boolean;
+  /** Published policy pages, for the footer and the registration terms (audit C2). */
+  policies: { slug: string; title: string }[];
 }

@@ -5,9 +5,9 @@ const AXE = require('fs').readFileSync(require.resolve('axe-core/axe.min.js'), '
 const B = process.env.APP_URL || 'http://127.0.0.1:8000';
 const ok = (c, m) => { if (!c) throw new Error('ASSERT: ' + m); console.log('✓', m); };
 const PAGES = {
-  guest: ['/', '/fragrances', '/fragrances/oud-celeste', '/collections', '/collections/jardin-de-grasse', '/cart', '/login', '/register', '/forgot-password', '/search?q=rose'],
+  guest: ['/', '/fragrances', '/fragrances/oud-celeste', '/collections', '/collections/jardin-de-grasse', '/cart', '/login', '/register', '/forgot-password', '/search?q=rose', '/policies/terms-of-sale'],
   customer: ['/account', '/account/profile', '/account/orders', '/account/addresses', '/checkout'],
-  admin: ['/admin', '/admin/products', '/admin/orders', '/admin/customers', '/admin/customers/1', '/admin/inventory', '/admin/settings', '/admin/homepage', '/admin/newsletter', '/admin/audit'],
+  admin: ['/admin', '/admin/products', '/admin/orders', '/admin/customers', '/admin/customers/1', '/admin/inventory', '/admin/settings', '/admin/homepage', '/admin/newsletter', '/admin/audit', '/admin/policies', '/admin/policies/terms-of-sale'],
 };
 const scan = async (p) => {
   await p.addScriptTag({ content: AXE });

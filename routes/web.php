@@ -14,6 +14,7 @@ use App\Http\Controllers\Admin\ImageUploadController;
 use App\Http\Controllers\Admin\InventoryController;
 use App\Http\Controllers\Admin\NewsletterController as AdminNewsletterController;
 use App\Http\Controllers\Admin\OrderController as AdminOrderController;
+use App\Http\Controllers\Admin\PolicyPageController as AdminPolicyPageController;
 use App\Http\Controllers\Admin\ProductController as AdminProductController;
 use App\Http\Controllers\Admin\SettingsController;
 use App\Http\Controllers\Auth\AuthenticatedSessionController;
@@ -23,6 +24,7 @@ use App\Http\Controllers\Checkout\CheckoutController;
 use App\Http\Controllers\Newsletter\NewsletterController;
 use App\Http\Controllers\Storefront\CartController;
 use App\Http\Controllers\Storefront\CatalogueController;
+use App\Http\Controllers\Storefront\PolicyPageController;
 use App\Http\Controllers\Storefront\SitemapController;
 use App\Http\Controllers\Storefront\WishlistController;
 use Illuminate\Support\Facades\Route;
@@ -40,6 +42,8 @@ Route::inertia('/fragrances', 'storefront/CataloguePage')->name('fragrances.inde
 Route::get('/fragrances/{slug}', [CatalogueController::class, 'fragrance'])->name('fragrances.show');
 Route::inertia('/collections', 'storefront/CollectionsPage')->name('collections.index');
 Route::get('/collections/{slug}', [CatalogueController::class, 'collection'])->name('collections.show');
+// Owner-written policy pages (audit C2): 404 until published.
+Route::get('/policies/{slug}', [PolicyPageController::class, 'show'])->where('slug', '[a-z0-9-]+')->name('policies.show');
 Route::inertia('/search', 'storefront/SearchPage')->name('search');
 Route::inertia('/cart', 'storefront/CartPage')->name('cart');
 Route::inertia('/wishlist', 'storefront/WishlistPage')->name('wishlist');
@@ -187,6 +191,9 @@ Route::middleware('admin')->prefix('admin')->name('admin.')->group(function () {
     Route::get('/newsletter/export', [AdminNewsletterController::class, 'export'])->name('newsletter.export');
 
     Route::get('/inventory', [InventoryController::class, 'index'])->name('inventory');
+    Route::get('/policies', [AdminPolicyPageController::class, 'index'])->name('policies');
+    Route::get('/policies/{page:slug}', [AdminPolicyPageController::class, 'edit'])->name('policies.edit');
+    Route::put('/policies/{page:slug}', [AdminPolicyPageController::class, 'update'])->middleware('throttle:30,1,policies')->name('policies.update');
     Route::get('/settings', [SettingsController::class, 'edit'])->name('settings');
     Route::put('/settings', [SettingsController::class, 'update'])->name('settings.update');
 

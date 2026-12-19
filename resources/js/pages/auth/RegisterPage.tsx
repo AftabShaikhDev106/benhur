@@ -2,13 +2,14 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { Eye, EyeOff } from 'lucide-react';
 import { useState } from 'react';
 import { useForm } from 'react-hook-form';
-import { router } from '@inertiajs/react';
+import { router, usePage } from '@inertiajs/react';
 import { Link } from '@/lib/navigation';
 import { z } from 'zod';
 import { Button } from '@/components/common/Button';
 import { EditorialHeading } from '@/components/common/EditorialHeading';
 import { Input } from '@/components/common/Input';
 import { applyServerErrors } from '@/lib/forms';
+import type { SharedProps } from '@/types/inertia';
 
 const registerSchema = z
   .object({
@@ -174,7 +175,9 @@ export function RegisterPage() {
                   {...register('acceptTerms')}
                 />
                 <span>
-                  I accept the Maison Benhur terms of sale and privacy policy.
+                  I accept the Maison Benhur{' '}
+                  <PolicyLink slug="terms-of-sale">terms of sale</PolicyLink> and{' '}
+                  <PolicyLink slug="privacy-policy">privacy policy</PolicyLink>.
                 </span>
               </label>
               {errors.acceptTerms && (
@@ -210,5 +213,16 @@ export function RegisterPage() {
         </div>
       </div>
     </section>
+  );
+}
+
+/** Links a policy name to its page once published (opens a new tab so the form is kept); plain text until then. */
+function PolicyLink({ slug, children }: { slug: string; children: React.ReactNode }) {
+  const published = (usePage<SharedProps>().props.policies ?? []).some((p) => p.slug === slug);
+  if (!published) return <>{children}</>;
+  return (
+    <a href={`/policies/${slug}`} target="_blank" rel="noopener" className="text-ink-950 underline underline-offset-4 hover:text-gold-600">
+      {children}
+    </a>
   );
 }
