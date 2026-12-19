@@ -61,6 +61,7 @@ _Last updated: 2026-12-20 (session 7 — pre-launch audit remediation, no-decisi
    - **D1** storefront catalogue is a versioned Inertia once-prop (later visits 13.2 KB → 4.0 KB at 6 products); drafts in a separate `adminCatalog` (TD-054).
    - **D2** responsive images: bundled JPEG variants + srcset (phone home first view 4,316 KB → 1,509 KB); uploads get WebP siblings.
    - **Hygiene:** dead Phase 1 services and screenshot removed; README / FRONTEND_ARCHITECTURE / BACKEND_INTEGRATION_GUIDE rewritten for the actual architecture.
+   - **D4** phone sign-in uses an expression index (35 ms → 0.02 ms at 50k users) · **D3** order history and dossier paginated (dossier totals in SQL) · **S9** fonts self-hosted (no third-party requests) · **F3** 24 px tap targets with a probe in the a11y flow · **E6** parallel last-unit checkout verified on a multi-process server (never oversold).
 4. **Independent review** of the first half found a real bug in my F4 handler (302 instead of 303 after PUT/PATCH/DELETE) plus host-injection, cache-race and test-strength issues — all fixed in `a79e565`.
 
 ## Session 6 (2026-12-19, from 09:21 IST) — owner decisions applied

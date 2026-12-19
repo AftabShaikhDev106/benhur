@@ -292,3 +292,17 @@ Environment: fresh sandbox; PostgreSQL 16 started, role/databases created, `.env
 | `scripts/browser-tests.sh` | **14 flows** (12 previous + `form-errors`, `catalog-once`, `images`) all pass — last full run before the upload-variant commit; studio/editors/images re-run after it | ✅ |
 
 Correction: commit `a79e565`'s message says "239 PHPUnit tests"; at that commit the suite had **235** (239 was reached two commits later). Commits are pushed and not rewritten.
+
+## 2026-12-20 — Session 7 (continued): D2 uploads, D4, D3, S9, F3, E6
+
+| Item | Tests / evidence | Result |
+| :--- | :--- | :--- |
+| D2 upload variants | upload test: stored as `-full.webp` 1200×1600, siblings 480×640 / 960×1280 / 1200×1600 (never upscaled); `OrphanedImagesTest`: siblings kept with a referenced original, deleted with an orphaned one (Deleted 4); `homepage-studio.cjs`: public hero served from `-1600.webp` with a `960w` candidate | ✅ |
+| D4 phone index | EXPLAIN on 50,000 synthetic users (rolled back): seq scan 34.96 ms → index scan 0.022 ms; `AuthenticationTest` asserts the planner uses `users_phone_digits_index` with the shared expression; rollback + re-migrate clean | ✅ |
+| D3 pagination | `OrderHistoryPaginationTest` (2): 10/page newest first, last page, no cross-account rows, dossier 15/page with SQL totals equal to in-memory totals over 30+ orders; visual check of the control | ✅ |
+| S9 fonts | `images.cjs`: Cormorant Garamond + Inter loaded, **0 third-party requests**; typography screenshot unchanged; `npm audit --omit=dev` 0, `composer audit` clean | ✅ |
+| F3 tap targets | `a11y.cjs` probes effective hit areas ±11.5 px on 7 phone pages: **fails on the previous build** (search, wishlist, bag, footer links, editorial links…), passes now; exemptions: inline text links, sr-only, checkboxes inside labels | ✅ |
+| E6 parallel checkout | `tests/load/concurrent-checkout.cjs` vs `PHP_CLI_SERVER_WORKERS=16` (18 PHP processes): 19 buyers/5 units → 5 placed, 14 refused, stock 0, 5 ledger sales; 15/3 → 3/12; 6/1 ×3 → 1/5 each; consistency check clean every run; no 5xx. First 6/1 runs showed a ledger-count mismatch that was a harness bug (counted earlier runs' sales) — fixed and re-run | ✅ |
+| `php artisan test` | **242 tests / 2736 assertions** | ✅ |
+| `scripts/browser-tests.sh` | **14 flows** all pass (a11y now 49 checks, images 12) | ✅ |
+
