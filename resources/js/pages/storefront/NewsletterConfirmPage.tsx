@@ -40,7 +40,7 @@ export function NewsletterConfirmPage({ state, email, action }: NewsletterConfir
     setError(null);
     router.post(action, {}, {
       preserveScroll: true,
-      onError: () => setError('We could not confirm your subscription. Please try again.'),
+      onError: (errors) => setError(errors.request ?? 'We could not confirm your subscription. Please try again.'),
       onFinish: () => setSubmitting(false),
     });
   };
@@ -55,7 +55,7 @@ export function NewsletterConfirmPage({ state, email, action }: NewsletterConfir
               <Button type="button" variant="primary" size="lg" fullWidth disabled={submitting} onClick={confirm}>
                 {submitting ? 'Confirming…' : 'Confirm Subscription'}
               </Button>
-              {error && <p className="mt-4 font-sans text-xs text-maison-burgundy">{error}</p>}
+              {error && <p role="alert" className="mt-4 font-sans text-xs text-maison-burgundy">{error}</p>}
             </div>
           )}
           {(state === 'confirmed' || state === 'subscribed') && (

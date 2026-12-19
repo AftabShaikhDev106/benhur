@@ -22,7 +22,7 @@ export function NewsletterUnsubscribePage({ email, unsubscribed, action }: Newsl
     setError(null);
     router.post(action, {}, {
       preserveScroll: true,
-      onError: () => setError('We could not update your preferences. Please try again.'),
+      onError: (errors) => setError(errors.request ?? 'We could not update your preferences. Please try again.'),
       onFinish: () => setSubmitting(false),
     });
   };
@@ -51,7 +51,7 @@ export function NewsletterUnsubscribePage({ email, unsubscribed, action }: Newsl
               <Button type="button" variant="primary" size="lg" fullWidth disabled={submitting} onClick={confirm}>
                 {submitting ? 'Updating…' : 'Unsubscribe'}
               </Button>
-              {error && <p className="mt-4 font-sans text-xs text-maison-burgundy">{error}</p>}
+              {error && <p role="alert" className="mt-4 font-sans text-xs text-maison-burgundy">{error}</p>}
             </div>
           )}
           <div className="mt-8">

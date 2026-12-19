@@ -62,7 +62,7 @@ export function AdminOrderDetailPage({ order, allowedTransitions, events }: Admi
           setNote('');
           setConfirmCancel(false);
         },
-        onError: (errors) => setError(errors.status ?? errors.note ?? 'The status could not be changed.'),
+        onError: (errors) => setError(errors.status ?? errors.note ?? errors.request ?? 'The status could not be changed.'),
         onFinish: () => setSubmitting(false),
       },
     );

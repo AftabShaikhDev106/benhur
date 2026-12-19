@@ -10,6 +10,7 @@ use Illuminate\Foundation\Configuration\Middleware;
 use Illuminate\Http\Middleware\AddLinkHeadersForPreloadedAssets;
 use Illuminate\Http\Request;
 use Illuminate\Routing\Middleware\SubstituteBindings;
+use Symfony\Component\HttpFoundation\Response as SymfonyResponse;
 
 return Application::configure(basePath: dirname(__DIR__))
     ->withRouting(
@@ -43,4 +44,22 @@ return Application::configure(basePath: dirname(__DIR__))
         $exceptions->shouldRenderJsonWhen(
             fn (Request $request) => $request->is('api/*') || $request->expectsJson(),
         );
+        // Inertia form posts that are throttled, expired (CSRF) or refused would
+        // otherwise open Inertia's raw-HTML error modal (audit F4). Send the
+        // visitor back to the form with a readable message in the `request`
+        // error key instead, which the page's onError handler shows.
+        $exceptions->respond(function (SymfonyResponse $response, Throwable $e, Request $request) {
+            $status = $response->getStatusCode();
+            if (! $request->header('X-Inertia') || $request->isMethod('GET') || ! in_array($status, [403, 419, 429], true)) {
+                return $response;
+            }
+            $retryAfter = (int) $response->headers->get('Retry-After', 0);
+            $message = match ($status) {
+                429 => 'Too many attempts. Please try again in '.max(1, $retryAfter).' '.($retryAfter === 1 ? 'second' : 'seconds').'.',
+                419 => 'Your session expired. Please try again.',
+                403 => 'This action is not permitted.',
+            };
+
+            return back()->withErrors(['request' => $message]);
+        });
     })->create();
