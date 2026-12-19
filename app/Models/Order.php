@@ -11,9 +11,11 @@ class Order extends Model
     public const STATUSES = ['Pending', 'Processing', 'Dispatched', 'Delivered', 'Cancelled'];
 
     /**
-     * Allowed admin transitions — PROVISIONAL, forward-only, using the Phase 1
-     * statuses. The lifecycle (returns/refunds, cancelling after dispatch) is an
-     * open owner decision (IMPLEMENTATION_ROADMAP.md, decision 5).
+     * Allowed admin transitions — owner-approved provisional policy
+     * (2026-12-19, decision 5): no ordinary cancellation after dispatch;
+     * Delivered and Cancelled are final. Returns and refunds are separate
+     * future workflows with their own approved policy — no refund or return
+     * rules are implied here. Locked by OrderLifecyclePolicyTest.
      */
     public const TRANSITIONS = [
         'Pending' => ['Processing', 'Cancelled'],
