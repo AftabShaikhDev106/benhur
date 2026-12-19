@@ -2,6 +2,9 @@ import variants from '@/data/imageVariants.json';
 
 const MANIFEST = variants as Record<string, number[]>;
 
+/** Widths App\Services\ImageStorage writes next to every `-full.webp` upload. */
+const UPLOAD_WIDTHS = [480, 960, 1600];
+
 export interface ResponsiveImageProps {
   src: string;
   srcSet?: string;
@@ -18,6 +21,11 @@ export interface ResponsiveImageProps {
  */
 export function responsiveImage(src: string | undefined | null, sizes: string): ResponsiveImageProps {
   const url = src ?? '';
+  const upload = /^\/storage\/[A-Za-z0-9._/-]+-full\.webp$/.exec(url);
+  if (upload) {
+    const base = url.slice(0, -'-full.webp'.length);
+    return { src: url, srcSet: UPLOAD_WIDTHS.map((w) => `${base}-${w}.webp ${w}w`).join(', '), sizes };
+  }
   const widths = MANIFEST[url];
   if (!widths || widths.length === 0) return { src: url };
   const base = url.replace(/^\/images\//, '/images/responsive/').replace(/\.jpe?g$/i, '');

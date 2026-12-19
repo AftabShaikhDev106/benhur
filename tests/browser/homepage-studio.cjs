@@ -38,6 +38,9 @@ const ok = (c, m) => { if (!c) throw new Error('ASSERT: ' + m); console.log('✓
   const shop = await b.newPage(); await shop.goto(B + '/');
   ok(await shop.locator('h1, h2', { hasText: 'Nuit de Grasse' }).count() > 0, 'public homepage shows the new hero heading');
   ok((await shop.content()).includes(heroSrc), 'public homepage uses the uploaded hero image');
+  const hero = await shop.evaluate(() => { const i = document.querySelector('section picture img'); return i && { current: i.currentSrc, set: i.getAttribute('srcset'), w: i.naturalWidth }; });
+  ok(hero && /-(480|960|1600)\.webp$/.test(hero.current) && hero.w > 0 && /-960\.webp 960w/.test(hero.set || ''),
+    'uploaded hero served from a responsive WebP variant: ' + (hero && hero.current));
   await shop.screenshot({ path: OUT + '/homepage-public.png', fullPage: false });
   ok(errs.length === 0, 'no console errors: ' + JSON.stringify(errs)); await b.close();
 })().catch(e => { console.error(e.message); process.exit(1); });

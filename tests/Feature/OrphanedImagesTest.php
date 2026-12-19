@@ -65,4 +65,22 @@ class OrphanedImagesTest extends TestCase
         }
         $this->artisan('benhur:prune-orphaned-images')->expectsOutputToContain('No orphaned uploads found.');
     }
+
+    public function test_responsive_siblings_follow_their_original(): void
+    {
+        $kept = $this->file('products/2026/12/kept-full.webp');
+        foreach ([480, 960, 1600] as $w) {
+            $this->file("products/2026/12/kept-{$w}.webp");
+            $this->file("products/2026/12/gone-{$w}.webp");
+        }
+        $this->file('products/2026/12/gone-full.webp');
+        Product::orderBy('id')->first()->update(['main_image' => $kept]);
+
+        $this->artisan('benhur:prune-orphaned-images', ['--force' => true])->expectsOutputToContain('Deleted 4')->assertExitCode(0);
+        foreach ([480, 960, 1600] as $w) {
+            Storage::disk('public')->assertExists("products/2026/12/kept-{$w}.webp");
+            Storage::disk('public')->assertMissing("products/2026/12/gone-{$w}.webp");
+        }
+        Storage::disk('public')->assertExists('products/2026/12/kept-full.webp');
+    }
 }

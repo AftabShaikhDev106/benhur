@@ -46,6 +46,10 @@ class OrphanedImages
             if ($text && preg_match_all(self::PATTERN, $text, $m)) {
                 foreach ($m[1] as $path) {
                     $refs[$path] = true;
+                    // Responsive siblings live and die with their original upload.
+                    foreach (ImageStorage::variantPaths($path) as $variant) {
+                        $refs[$variant] = true;
+                    }
                 }
             }
         };

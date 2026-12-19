@@ -330,9 +330,16 @@ class CatalogueTest extends TestCase
             ->assertCreated();
 
         $url = $response->json('url');
-        $this->assertMatchesRegularExpression('#^/storage/products/\d{4}/\d{2}/[0-9a-f-]{36}\.webp$#', $url);
-        $stored = Storage::disk('public')->get(substr($url, strlen('/storage/')));
+        $this->assertMatchesRegularExpression('#^/storage/products/\d{4}/\d{2}/[0-9a-f-]{36}-full\.webp$#', $url);
+        $path = substr($url, strlen('/storage/'));
+        $stored = Storage::disk('public')->get($path);
         $this->assertSame('image/webp', getimagesizefromstring($stored)['mime']);
+        $this->assertSame([1200, 1600], array_slice(getimagesizefromstring($stored), 0, 2));
+        // Responsive siblings for srcset (audit D2); never upscaled beyond the original.
+        foreach ([480 => 640, 960 => 1280, 1600 => 1600] as $w => $h) {
+            $variant = getimagesizefromstring(Storage::disk('public')->get(str_replace('-full.webp', "-{$w}.webp", $path)));
+            $this->assertSame(['image/webp', min($w, 1200), min($h, 1600)], [$variant['mime'], $variant[0], $variant[1]], "{$w}w");
+        }
 
         $this->postJson('/admin/uploads/images', ['image' => UploadedFile::fake()->create('x.php', 10, 'application/x-php'), 'folder' => 'products'])
             ->assertUnprocessable();
