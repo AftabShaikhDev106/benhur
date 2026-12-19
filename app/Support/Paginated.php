@@ -3,6 +3,7 @@
 namespace App\Support;
 
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
+use Illuminate\Http\RedirectResponse;
 
 /** The `pagination` prop shape the frontend Pagination component expects. */
 final class Paginated
@@ -16,5 +17,11 @@ final class Paginated
             'total' => $page->total(),
             'perPage' => $page->perPage(),
         ];
+    }
+
+    /** A redirect to the last page when ?page= points past it (e.g. a stale bookmark). */
+    public static function beyondLast(LengthAwarePaginator $page): ?RedirectResponse
+    {
+        return $page->currentPage() > $page->lastPage() ? redirect($page->url($page->lastPage())) : null;
     }
 }

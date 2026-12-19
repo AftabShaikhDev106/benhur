@@ -9,6 +9,7 @@ use App\Models\User;
 use App\Models\WishlistItem;
 use App\Services\CustomerDirectory;
 use App\Support\Paginated;
+use Illuminate\Http\RedirectResponse;
 use Inertia\Inertia;
 use Inertia\Response;
 
@@ -25,7 +26,7 @@ class CustomerController extends Controller
     }
 
     /** Read-only client dossier: profile, addresses, wishlist size and order history. */
-    public function show(User $customer): Response
+    public function show(User $customer): Response|RedirectResponse
     {
         abort_unless($customer->role === User::ROLE_CUSTOMER, 404);
         // Totals in SQL; the order list itself is paginated (audit D3).
@@ -37,6 +38,9 @@ class CustomerController extends Controller
         $page = $customer->orders()->reorder()->withSum('items as units', 'quantity')
             ->orderByDesc('created_at')->orderByDesc('id')
             ->paginate(self::DOSSIER_ORDERS_PER_PAGE)->withQueryString();
+        if ($beyond = Paginated::beyondLast($page)) {
+            return $beyond;
+        }
 
         return Inertia::render('admin/AdminCustomerDetailPage', [
             'customer' => [

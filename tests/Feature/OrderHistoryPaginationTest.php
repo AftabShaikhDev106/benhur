@@ -50,9 +50,14 @@ class OrderHistoryPaginationTest extends TestCase
             ->has('orders', $total - ($last - 1) * OrderController::PER_PAGE)
             ->where('orders', fn ($orders) => collect($orders)->every(fn ($o) => $o['customerEmail'] === $this->client->email)));
 
+        // A page past the end (stale bookmark) goes to the last page.
+        $this->get('/account/orders?page=999')->assertRedirect("/account/orders?page={$last}");
+        $this->get("/account/orders?page={$last}")->assertOk();
+
         // Someone else's history never leaks onto any page.
         $other = User::factory()->create();
-        $this->actingAs($other)->get('/account/orders?page=2')->assertInertia(fn (Assert $page) => $page
+        $this->actingAs($other)->get('/account/orders?page=2')->assertRedirect('/account/orders?page=1');
+        $this->get('/account/orders')->assertInertia(fn (Assert $page) => $page
             ->has('orders', 0)->where('pagination.total', 0));
     }
 
@@ -72,5 +77,7 @@ class OrderHistoryPaginationTest extends TestCase
         $this->get("/admin/customers/{$this->client->id}?page=2")->assertInertia(fn (Assert $page) => $page
             ->where('pagination.currentPage', 2)
             ->has('orders', min(CustomerController::DOSSIER_ORDERS_PER_PAGE, $all->count() - CustomerController::DOSSIER_ORDERS_PER_PAGE)));
+        $lastDossier = (int) ceil($all->count() / CustomerController::DOSSIER_ORDERS_PER_PAGE);
+        $this->get("/admin/customers/{$this->client->id}?page=50")->assertRedirect("/admin/customers/{$this->client->id}?page={$lastDossier}");
     }
 }

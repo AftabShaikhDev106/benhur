@@ -12,11 +12,12 @@ use RuntimeException;
  * decoded and re-encoded with GD (WebP, max 2400 px), which strips metadata
  * (EXIF/GPS) and guarantees the stored file is a genuine image.
  *
- * Responsive variants (audit D2): the upload is stored as `<uuid>-full.webp`
- * with siblings `<uuid>-480.webp`, `-960.webp`, `-1600.webp` (never upscaled).
- * The `-full.webp` suffix is what tells the frontend (utils/responsiveImage)
- * the siblings exist; uploads made before this have plain `<uuid>.webp` names
- * and are served as-is. OrphanedImages keeps siblings with their original.
+ * Responsive variants (audit D2): the upload is stored as `<uuid>-full-<W>.webp`
+ * (W = its real width) with siblings `<uuid>-480.webp`, `-960.webp`,
+ * `-1600.webp` for each width below W only. The `-full-<W>.webp` name is what
+ * tells the frontend (utils/responsiveImage) which candidates exist; uploads
+ * made before this have plain `<uuid>.webp` names and are served as-is.
+ * OrphanedImages keeps every file of an upload together.
  */
 class ImageStorage
 {
@@ -41,12 +42,14 @@ class ImageStorage
 
         $base = trim($folder, '/').'/'.now()->format('Y/m').'/'.Str::uuid();
         $disk = Storage::disk('public');
-        $disk->put("{$base}-full.webp", $this->encode($source, $width, $height, $fullW));
+        $path = "{$base}-full-{$fullW}.webp";
+        $disk->put($path, $this->encode($source, $width, $height, $fullW));
         foreach (self::VARIANT_WIDTHS as $target) {
-            $disk->put("{$base}-{$target}.webp", $this->encode($source, $width, $height, min($target, $fullW)));
+            if ($target < $fullW) {
+                $disk->put("{$base}-{$target}.webp", $this->encode($source, $width, $height, $target));
+            }
         }
         imagedestroy($source);
-        $path = "{$base}-full.webp";
 
         // Root-relative so stored references survive domain changes and match Fragrance::IMAGE_REFERENCE_REGEX.
         return '/storage/'.$path;
@@ -68,16 +71,12 @@ class ImageStorage
     }
 
     /**
-     * Disk-relative sibling variant paths of a stored `-full.webp` upload ([] for other paths).
-     *
-     * @return list<string>
+     * The upload a stored file belongs to (`products/2026/12/<uuid>`), for the
+     * full image and any of its siblings; null for other paths.
      */
-    public static function variantPaths(string $diskPath): array
+    public static function uploadBase(string $diskPath): ?string
     {
-        if (! preg_match('#^(.+)-full\.webp$#', $diskPath, $m)) {
-            return [];
-        }
-
-        return array_map(fn ($w) => "{$m[1]}-{$w}.webp", self::VARIANT_WIDTHS);
+        return preg_match('#^(.+/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})-(?:full-\d+|\d+)\.webp$#', $diskPath, $m)
+            ? $m[1] : null;
     }
 }

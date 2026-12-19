@@ -1,13 +1,17 @@
 // Audit E6: true parallel checkouts competing for the last units.
 //
 //   PHP_CLI_SERVER_WORKERS=16 php artisan serve --port=8010   (multi-process server)
-//   APP_URL=http://127.0.0.1:8010 node tests/load/concurrent-checkout.cjs [buyers=15] [stock=3]
+//   LOAD_TEST_WRITES=1 APP_URL=http://127.0.0.1:8010 node tests/load/concurrent-checkout.cjs [buyers=15] [stock=3]
 //
 // Creates `buyers` throwaway clients (load-N@example.com), puts 1 unit of one
 // variant in each bag, sets that variant's stock to `stock`, then fires every
 // checkout at the same moment. Expects exactly `stock` orders, stock 0 (never
 // negative), every other buyer refused, a ledger entry per sale and a clean
-// `benhur:check-consistency`. Run on a disposable, freshly seeded database.
+// `benhur:check-consistency`.
+//
+// It WRITES to the database in .env (users, bag rows, stock, ledger, orders):
+// run only on a disposable, freshly seeded local database, and confirm with
+// LOAD_TEST_WRITES=1. It refuses to run when APP_ENV is production.
 const { request } = require('playwright');
 const { execFileSync } = require('child_process');
 const B = process.env.APP_URL || 'http://127.0.0.1:8010';
@@ -17,6 +21,8 @@ const ok = (c, m) => { if (!c) { console.error('✗ ' + m); process.exitCode = 1
 const address = { fullName: 'Load Test', line1: '14 Marine Drive', city: 'Mumbai', state: 'Maharashtra', postalCode: '400020', country: 'India', phone: '+91 98201 55148' };
 
 (async () => {
+  if (process.env.LOAD_TEST_WRITES !== '1') throw new Error('Refusing to write test data: set LOAD_TEST_WRITES=1 (disposable local database only).');
+  if (php("echo app()->environment();") === 'production') throw new Error('Refusing to run against a production environment.');
   const variantId = Number(php(`
     $v = App\\Models\\ProductVariant::whereHas('product', fn ($q) => $q->published())->orderBy('id')->first();
     for ($i = 1; $i <= ${BUYERS}; $i++) {

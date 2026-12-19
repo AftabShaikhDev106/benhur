@@ -28,7 +28,9 @@ class OrphanedImages
         $orphans = [];
         foreach (self::FOLDERS as $folder) {
             foreach ($disk->allFiles($folder) as $path) {
-                if (! isset($referenced[$path]) && $disk->lastModified($path) < $cutoff) {
+                $base = ImageStorage::uploadBase($path);
+                $inUse = isset($referenced[$path]) || ($base && isset($referenced['base:'.$base]));
+                if (! $inUse && $disk->lastModified($path) < $cutoff) {
                     $orphans[] = $path;
                 }
             }
@@ -46,9 +48,10 @@ class OrphanedImages
             if ($text && preg_match_all(self::PATTERN, $text, $m)) {
                 foreach ($m[1] as $path) {
                     $refs[$path] = true;
-                    // Responsive siblings live and die with their original upload.
-                    foreach (ImageStorage::variantPaths($path) as $variant) {
-                        $refs[$variant] = true;
+                    // All files of one upload (full + responsive siblings) live and die
+                    // together, whichever of them is referenced.
+                    if ($base = ImageStorage::uploadBase($path)) {
+                        $refs['base:'.$base] = true;
                     }
                 }
             }

@@ -71,7 +71,7 @@ php artisan config:cache && php artisan route:cache && php artisan view:cache
 ### Static assets (audit D2)
 - Bundled photography is served from `public/images/responsive/` (JPEG variants + `srcset`); regenerate with `php artisan benhur:image-variants` whenever a file in `public/images` changes and commit the result (CI runs `--check`).
 - Configure the web server/CDN to send long-lived cache headers for `/build/*` (content-hashed) and `/images/*`, e.g. `Cache-Control: public, max-age=31536000, immutable` for `/build`, `max-age=604800` for `/images` and `/storage`. Enable gzip/brotli for HTML, JS, CSS and JSON.
-- Admin uploads are re-encoded to WebP (max 2400 px) and stored as `<uuid>-full.webp` with `-480/-960/-1600` siblings used for `srcset`. Uploads made before 2026-12-20 have plain names and are served without variants (re-upload to optimise). `benhur:prune-orphaned-images` keeps or removes siblings together with their original.
+- Admin uploads are re-encoded to WebP (max 2400 px) and stored as `<uuid>-full-<width>.webp` with `-480/-960/-1600` siblings (narrower widths only) used for `srcset`. Uploads made before 2026-12-20 have plain names and are served without variants (re-upload to optimise). `benhur:prune-orphaned-images` keeps or removes siblings together with their original.
 
 ## 4. Routine release
 

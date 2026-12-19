@@ -66,21 +66,26 @@ class OrphanedImagesTest extends TestCase
         $this->artisan('benhur:prune-orphaned-images')->expectsOutputToContain('No orphaned uploads found.');
     }
 
-    public function test_responsive_siblings_follow_their_original(): void
+    public function test_all_files_of_an_upload_are_kept_or_pruned_together(): void
     {
-        $kept = $this->file('products/2026/12/kept-full.webp');
-        foreach ([480, 960, 1600] as $w) {
-            $this->file("products/2026/12/kept-{$w}.webp");
-            $this->file("products/2026/12/gone-{$w}.webp");
+        $u = fn (string $id) => "products/2026/12/{$id}0000-0000-4000-8000-000000000000";
+        $files = fn (string $id) => ["{$u($id)}-full-1800.webp", "{$u($id)}-480.webp", "{$u($id)}-960.webp", "{$u($id)}-1600.webp"];
+        foreach (['aaaa', 'bbbb', 'cccc'] as $id) {
+            foreach ($files($id) as $f) {
+                $this->file($f);
+            }
         }
-        $this->file('products/2026/12/gone-full.webp');
-        Product::orderBy('id')->first()->update(['main_image' => $kept]);
+        // aaaa referenced by its full image, bbbb only by a sibling (e.g. a pasted -960 URL), cccc not at all.
+        [$a, $b] = Product::orderBy('id')->take(2)->get()->all();
+        $a->update(['main_image' => '/storage/'.$files('aaaa')[0]]);
+        $b->update(['main_image' => '/storage/'.$files('bbbb')[2]]);
 
         $this->artisan('benhur:prune-orphaned-images', ['--force' => true])->expectsOutputToContain('Deleted 4')->assertExitCode(0);
-        foreach ([480, 960, 1600] as $w) {
-            Storage::disk('public')->assertExists("products/2026/12/kept-{$w}.webp");
-            Storage::disk('public')->assertMissing("products/2026/12/gone-{$w}.webp");
+        foreach ([...$files('aaaa'), ...$files('bbbb')] as $f) {
+            Storage::disk('public')->assertExists($f);
         }
-        Storage::disk('public')->assertExists('products/2026/12/kept-full.webp');
+        foreach ($files('cccc') as $f) {
+            Storage::disk('public')->assertMissing($f);
+        }
     }
 }
