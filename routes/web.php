@@ -70,11 +70,17 @@ Route::middleware('throttle:120,1,bag')->group(function () {
 
 /*
 |--------------------------------------------------------------------------
-| Private Salon newsletter (single opt-in; no dispatches sent yet — TD-037)
+| Private Salon newsletter — double opt-in; no campaigns are sent (TD-037, TD-049)
 |--------------------------------------------------------------------------
 */
 
 Route::post('/newsletter', [NewsletterController::class, 'store'])->middleware('throttle:6,1,newsletter')->name('newsletter.subscribe');
+// Signature (incl. expiry) is checked in the controller so an expired link
+// gets a helpful page instead of a bare 403.
+Route::get('/newsletter/confirm/{subscriber}/{token}', [NewsletterController::class, 'showConfirm'])
+    ->whereNumber('subscriber')->where('token', '[A-Za-z0-9]{64}')->name('newsletter.confirm');
+Route::post('/newsletter/confirm/{subscriber}/{token}', [NewsletterController::class, 'confirm'])
+    ->middleware('throttle:20,1,newsletter-confirm')->whereNumber('subscriber')->where('token', '[A-Za-z0-9]{64}')->name('newsletter.confirm.store');
 Route::get('/newsletter/unsubscribe/{subscriber}', [NewsletterController::class, 'confirmUnsubscribe'])
     ->middleware('signed')->whereNumber('subscriber')->name('newsletter.unsubscribe');
 Route::post('/newsletter/unsubscribe/{subscriber}', [NewsletterController::class, 'unsubscribe'])

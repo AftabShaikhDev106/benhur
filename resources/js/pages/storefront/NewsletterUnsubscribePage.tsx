@@ -37,7 +37,7 @@ export function NewsletterUnsubscribePage({ email, unsubscribed, action }: Newsl
             title={unsubscribed ? 'You Have Left the Salon' : 'Leave the Private Salon?'}
             description={
               unsubscribed
-                ? `${email} will no longer receive letters from Grasse. To rejoin later, write to our concierge.`
+                ? `${email} will no longer receive letters from Grasse. You may rejoin from our homepage at any time; we will ask you to confirm by email.`
                 : `Confirm that ${email} should no longer receive letters from Grasse.`
             }
           />

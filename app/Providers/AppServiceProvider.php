@@ -17,7 +17,13 @@ class AppServiceProvider extends ServiceProvider
      */
     public function register(): void
     {
-        //
+        // No newsletter provider chosen yet (owner decision): list stays in PostgreSQL.
+        $this->app->bind(\App\Contracts\NewsletterProvider::class, function () {
+            return match (config('newsletter.provider')) {
+                'none', null, '' => new \App\Services\Newsletter\NullNewsletterProvider,
+                default => throw new \RuntimeException('Unknown NEWSLETTER_PROVIDER "'.config('newsletter.provider').'". Only "none" is implemented.'),
+            };
+        });
     }
 
     /**

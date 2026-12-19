@@ -8,7 +8,8 @@ import { formatDate } from '@/utils/format';
 interface SubscriberRow {
   id: string;
   email: string;
-  status: 'subscribed' | 'unsubscribed';
+  status: 'pending' | 'subscribed' | 'unsubscribed';
+  confirmedAt: string | null;
   source: string;
   subscribedAt: string | null;
   unsubscribedAt: string | null;
@@ -29,6 +30,7 @@ interface AdminNewsletterPageProps {
 const STATUS_TABS = [
   { value: '', label: 'All' },
   { value: 'subscribed', label: 'Subscribed' },
+  { value: 'pending', label: 'Awaiting confirmation' },
   { value: 'unsubscribed', label: 'Unsubscribed' },
 ];
 
@@ -60,8 +62,8 @@ export function AdminNewsletterPage({ subscribers, pagination, filters, statusCo
           <p className="editorial-eyebrow">Sales</p>
           <h1 className="mt-1 font-serif text-4xl text-ink-950">Private Salon List</h1>
           <p className="mt-2 max-w-2xl font-sans text-xs text-ink-500">
-            Addresses collected by the storefront newsletter forms. No dispatches are sent from the Maison yet — export the
-            subscribed addresses to your mailing tool.
+            Addresses collected by the storefront newsletter forms (double opt-in). Only “Subscribed” addresses have confirmed by
+            email — export those for a mailing tool. No campaigns are sent from the Maison.
           </p>
         </div>
         <a
@@ -73,7 +75,7 @@ export function AdminNewsletterPage({ subscribers, pagination, filters, statusCo
         </a>
       </div>
 
-      <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+      <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
         {STATUS_TABS.map((tab) => (
           <button
             key={tab.label}
@@ -112,7 +114,7 @@ export function AdminNewsletterPage({ subscribers, pagination, filters, statusCo
               <th className="px-5 py-3 font-medium">Email</th>
               <th className="px-5 py-3 font-medium">Status</th>
               <th className="px-5 py-3 font-medium">Source</th>
-              <th className="px-5 py-3 font-medium">Subscribed</th>
+              <th className="px-5 py-3 font-medium">Confirmed</th>
               <th className="px-5 py-3 font-medium">Unsubscribed</th>
             </tr>
           </thead>
@@ -126,10 +128,12 @@ export function AdminNewsletterPage({ subscribers, pagination, filters, statusCo
                 <tr key={s.id} className="hover:bg-ivory-50">
                   <td className="px-5 py-4 text-ink-950">{s.email}</td>
                   <td className="px-5 py-4">
-                    <Badge variant={s.status === 'subscribed' ? 'emerald' : 'neutral'}>{s.status}</Badge>
+                    <Badge variant={s.status === 'subscribed' ? 'emerald' : s.status === 'pending' ? 'gold' : 'neutral'}>
+                      {s.status === 'pending' ? 'awaiting confirmation' : s.status}
+                    </Badge>
                   </td>
                   <td className="px-5 py-4 capitalize text-ink-700">{s.source}</td>
-                  <td className="px-5 py-4 text-ink-700">{s.subscribedAt ? formatDate(s.subscribedAt) : '—'}</td>
+                  <td className="px-5 py-4 text-ink-700">{s.confirmedAt ? formatDate(s.confirmedAt) : s.subscribedAt ? `${formatDate(s.subscribedAt)} (pre-double opt-in)` : '—'}</td>
                   <td className="px-5 py-4 text-ink-700">{s.unsubscribedAt ? formatDate(s.unsubscribedAt) : '—'}</td>
                 </tr>
               ))

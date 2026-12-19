@@ -3,12 +3,16 @@
 // on a freshly seeded database.
 const { chromium } = require('playwright');
 const { execFileSync } = require('child_process');
+const fs = require('fs'); const path = require('path');
+const LOG = path.join(__dirname, '../../storage/logs/laravel.log');
+const php = (code) => execFileSync('php', ['artisan', 'tinker', '--execute', code]).toString().trim().split('\n').pop();
 const B = process.env.APP_URL || 'http://127.0.0.1:8000';
 const ok = (c, m) => { if (!c) throw new Error('ASSERT: ' + m); console.log('✓', m); };
 const stamp = Date.now();
 const homeEmail = `salon.home.${stamp}@example.com`;
 const footEmail = `salon.foot.${stamp}@example.com`;
 (async () => {
+  const logStart = fs.existsSync(LOG) ? fs.statSync(LOG).size : 0;
   const b = await chromium.launch(); const ctx = await b.newContext({ acceptDownloads: true }); const p = await ctx.newPage(); const errs = [];
   p.on('pageerror', e => errs.push(e.message)); p.on('console', m => m.type() === 'error' && errs.push(m.text()));
 
@@ -20,7 +24,8 @@ const footEmail = `salon.foot.${stamp}@example.com`;
   await salon.locator('input[type=email]').fill(homeEmail.toUpperCase());
   await salon.getByRole('button', { name: 'Subscribe' }).click();
   await salon.locator(`text=${homeEmail}`).waitFor();
-  ok(true, 'homepage form: server confirmation shows normalised address');
+  ok(await salon.locator('text=check').count() > 0 && await salon.locator('text=Your subscription starts once you confirm').count() === 1,
+    'homepage form: asks to confirm by email (double opt-in)');
 
   const footer = p.locator('footer');
   await footer.locator('input[type=email]').fill('bad@');
@@ -28,8 +33,25 @@ const footEmail = `salon.foot.${stamp}@example.com`;
   ok(await footer.locator('[role=alert]').count() > 0, 'footer form: invalid address refused');
   await footer.locator('input[type=email]').fill(footEmail);
   await footer.getByRole('button', { name: 'Subscribe to newsletter' }).click();
-  await footer.locator('text=Your address is on our list.').waitFor();
-  ok(true, 'footer form: subscribed');
+  await footer.locator('text=please confirm through the link we have emailed you').waitFor();
+  ok(true, 'footer form: confirmation requested');
+  ok(php(`echo App\\Models\\NewsletterSubscriber::where('email','${footEmail}')->value('status');`) === 'pending', 'not subscribed before confirmation');
+
+  // Deliver the queued confirmation emails (database queue → log mailer) and read the link.
+  execFileSync('php', ['artisan', 'queue:work', '--stop-when-empty', '--tries=1']);
+  const footId = php(`echo App\\Models\\NewsletterSubscriber::where('email','${footEmail}')->value('id');`);
+  const mail = fs.readFileSync(LOG, 'utf8').slice(logStart).replace(/=\r?\n/g, '').replace(/=3D/g, '=').replace(/&amp;/g, '&');
+  const confirmUrl = (mail.match(new RegExp(`https?://[^\\s"<>]+/newsletter/confirm/${footId}/[A-Za-z0-9]{64}\\?expires=\\d+&signature=[0-9a-f]+`)) || [])[0];
+  ok(!!confirmUrl, 'confirmation email delivered with a signed link');
+  await p.goto(confirmUrl);
+  ok(await p.locator('text=Confirm Your Subscription').count() === 1, 'link opens a confirm step (GET changes nothing)');
+  ok(php(`echo App\\Models\\NewsletterSubscriber::where('email','${footEmail}')->value('status');`) === 'pending', 'still pending after GET');
+  await p.getByRole('button', { name: 'Confirm Subscription' }).click();
+  await p.locator('text=Welcome to the Salon').waitFor();
+  ok(php(`echo App\\Models\\NewsletterSubscriber::where('email','${footEmail}')->value('status');`) === 'subscribed', 'subscribed after confirming');
+  await p.goto(confirmUrl);
+  ok(await p.locator('text=Already Subscribed').count() === 1 && await p.getByRole('button', { name: 'Confirm Subscription' }).count() === 0, 'link cannot be used again');
+  await p.goto(B + '/');
 
   // Admin: list, filter, CSV.
   await p.goto(B + '/login?mode=admin');
@@ -49,6 +71,7 @@ const footEmail = `salon.foot.${stamp}@example.com`;
 
   await p.goto(B + '/admin/newsletter');
   ok(await p.locator(`text=${homeEmail}`).count() === 1 && await p.locator(`text=${footEmail}`).count() === 1, 'admin list shows both addresses');
+  ok(await p.locator('tr', { hasText: homeEmail }).locator('text=awaiting confirmation').count() === 1, 'unconfirmed address shown as awaiting confirmation');
   await p.fill('#newsletter-search', `salon.foot.${stamp}`); await p.keyboard.press('Enter');
   await p.waitForURL(/search=/); await p.waitForTimeout(300);
   ok(await p.locator(`text=${homeEmail}`).count() === 0 && await p.locator(`text=${footEmail}`).count() === 1, 'admin search filters');

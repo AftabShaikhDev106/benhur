@@ -90,13 +90,13 @@ export function NewsletterSection() {
             <div className="mt-5 inline-flex items-center gap-2 border border-maison-emerald/25 bg-maison-emerald/10 px-4 py-2 font-sans text-xs text-maison-emerald">
               <Check className="h-3.5 w-3.5" />
               <span>
-                Thank you — <strong>{submittedEmail}</strong> is on the Private Salon list.
+                Almost there — check <strong>{submittedEmail}</strong> for a confirmation link. Your subscription starts once you confirm.
               </span>
             </div>
           )}
 
           <p className="mt-5 font-sans text-[11px] text-ink-500">
-            Every letter will carry a link to unsubscribe at any time.
+            We ask you to confirm by email. Every letter carries a link to unsubscribe.
           </p>
         </div>
       </div>

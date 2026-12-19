@@ -28,6 +28,7 @@ class NewsletterController extends Controller
                 'status' => $s->status,
                 'source' => $s->source,
                 'subscribedAt' => $s->subscribed_at?->toISOString(),
+                'confirmedAt' => $s->confirmed_at?->toISOString(),
                 'unsubscribedAt' => $s->unsubscribed_at?->toISOString(),
             ])->all(),
             'pagination' => [
@@ -53,11 +54,12 @@ class NewsletterController extends Controller
 
         return response()->streamDownload(function () use ($query) {
             $out = fopen('php://output', 'w');
-            fputcsv($out, ['email', 'status', 'source', 'subscribed_at', 'unsubscribed_at']);
+            fputcsv($out, ['email', 'status', 'source', 'confirmed_at', 'subscribed_at', 'unsubscribed_at']);
             $query->chunkById(500, function ($rows) use ($out) {
                 foreach ($rows as $s) {
                     fputcsv($out, array_map([self::class, 'csvCell'], [
                         $s->email, $s->status, $s->source,
+                        $s->confirmed_at?->toIso8601String() ?? '',
                         $s->subscribed_at?->toIso8601String() ?? '',
                         $s->unsubscribed_at?->toIso8601String() ?? '',
                     ]));

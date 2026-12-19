@@ -72,7 +72,7 @@ export function StorefrontFooter() {
               {error && <p role="alert" className="mt-2 font-sans text-[11px] text-sand-200">{error}</p>}
               {subscribed && !error && (
                 <p className="mt-2 font-sans text-[11px] text-gold-300">
-                  Welcome to the Private Salon. Your address is on our list.
+                  Almost there — please confirm through the link we have emailed you.
                 </p>
               )}
             </form>
