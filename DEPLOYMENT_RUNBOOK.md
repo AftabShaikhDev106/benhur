@@ -10,7 +10,7 @@
 | Web server | Nginx/Apache (or a PaaS) pointing at `public/`; HTTPS only |
 | Database | PostgreSQL 16 |
 | Node | 22 — build time only (`npm ci && npm run build`); not needed at runtime |
-| Queue worker | `php artisan queue:work --tries=5` (order-confirmation and password-reset emails) — keep alive with systemd/Supervisor |
+| Queue worker | `php artisan queue:work --tries=5` (order-confirmation and newsletter-confirmation emails; password-reset mail is sent during the request) — keep alive with systemd/Supervisor |
 | Scheduler | cron `* * * * * php artisan schedule:run` (guest-cart prune daily; unpaid-reservation expiry hourly — no-op until enabled) |
 | Storage | `storage/app/public` persistent and writable; `php artisan storage:link` |
 
@@ -33,12 +33,17 @@ SESSION_SECURE_COOKIE=true          # required on HTTPS (TD-042)
 QUEUE_CONNECTION=database
 CACHE_STORE=database
 
-MAIL_MAILER=smtp                    # provider = owner decision; keep `log` until then
+MAIL_MAILER=smtp                    # transactional provider = owner decision; never a personal mailbox.
+                                    # With `log`, nothing is delivered: password reset, order
+                                    # confirmations and newsletter double opt-in cannot work.
 MAIL_FROM_ADDRESS="concierge@<domain>"
 MAIL_FROM_NAME="Maison Benhur"
 
 STORE_REPORTING_TIMEZONE=Asia/Kolkata
-UNPAID_RESERVATION_HOURS=           # empty = off (owner decision 7)
+UNPAID_RESERVATION_HOURS=           # leave EMPTY — expiry disabled by owner decision (TD-050)
+NEWSLETTER_PROVIDER=none            # no mailing provider chosen; list stays in PostgreSQL
+NEWSLETTER_CONFIRMATION_HOURS=48    # double opt-in link lifetime
+NEWSLETTER_RESEND_COOLDOWN_MINUTES=10
 ```
 
 ## 3. First deployment
@@ -85,6 +90,6 @@ Rollback: redeploy the previous commit; `php artisan migrate:rollback --step=N` 
 1. Payment gateway (decision 1) — until then orders are unpaid reservations.
 2. GST treatment and invoices (decision 3).
 3. Shipping provider (decision 2).
-4. Mail provider (+ newsletter opt-in policy, decision 8) — transactional mail is queued but needs a real mailer.
+4. Transactional mail provider — required before launch: without it no one can confirm a newsletter subscription, reset a password or receive an order confirmation. Mailing-list provider for campaigns (none chosen; no campaigns are sent).
 5. Content-Security-Policy, to be defined with the payment provider's origins (TD-042).
 6. Hosting choice, domain, TLS, backups.
