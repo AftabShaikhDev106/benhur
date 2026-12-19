@@ -1,7 +1,6 @@
 import { ArrowRight } from 'lucide-react';
 import { useMemo, useState } from 'react';
-import { Link } from '@/lib/navigation';
-import { Button } from '@/components/common/Button';
+import { ButtonLink } from '@/components/common/ButtonLink';
 import { EditorialHeading } from '@/components/common/EditorialHeading';
 import { ProductCard } from '@/components/common/ProductCard';
 import type { HomepageSectionProps } from './types';
@@ -61,12 +60,10 @@ export function CataloguePreviewSection({ products, onQuickView }: HomepageSecti
         </div>
 
         <div className="mt-14 flex justify-center">
-          <Link to="/fragrances">
-            <Button variant="outline" size="lg">
+          <ButtonLink to="/fragrances" variant="outline" size="lg">
               Explore Full Catalogue
               <ArrowRight className="h-3.5 w-3.5" />
-            </Button>
-          </Link>
+            </ButtonLink>
         </div>
       </div>
     </section>

@@ -1,8 +1,8 @@
 import { ArrowLeft, CheckCircle2, Edit3, ExternalLink, EyeOff } from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
-import { Link, useParams } from '@/lib/navigation';
+import { useParams } from '@/lib/navigation';
 import { Badge } from '@/components/common/Badge';
-import { Button } from '@/components/common/Button';
+import { ButtonLink } from '@/components/common/ButtonLink';
 import { ProductGallery } from '@/components/storefront/ProductGallery';
 import { settingsService } from '@/services/settingsService';
 import { useProductStore } from '@/stores/productStore';
@@ -36,12 +36,10 @@ export function AdminProductPreviewPage() {
           No fragrance matching this identifier exists in the local admin catalogue.
         </p>
         <div className="mt-6">
-          <Link to="/admin/products">
-            <Button variant="primary" size="md">
+          <ButtonLink to="/admin/products" variant="primary" size="md">
               <ArrowLeft className="h-3.5 w-3.5" />
               Back to Catalogue
-            </Button>
-          </Link>
+            </ButtonLink>
         </div>
       </div>
     );
@@ -92,25 +90,19 @@ export function AdminProductPreviewPage() {
         </div>
 
         <div className="flex flex-wrap items-center gap-2.5">
-          <Link to="/admin/products">
-            <Button variant="ghost" size="sm">
+          <ButtonLink to="/admin/products" variant="ghost" size="sm">
               <ArrowLeft className="h-3.5 w-3.5" />
               Catalogue
-            </Button>
-          </Link>
-          <Link to={`/admin/products/${product.id}/edit`}>
-            <Button variant="primary" size="sm">
+            </ButtonLink>
+          <ButtonLink to={`/admin/products/${product.id}/edit`} variant="primary" size="sm">
               <Edit3 className="h-3.5 w-3.5" />
               Edit Formulation
-            </Button>
-          </Link>
+            </ButtonLink>
           {product.status === 'published' && (
-            <Link to={`/fragrances/${product.slug}`}>
-              <Button variant="outline" size="sm">
+            <ButtonLink to={`/fragrances/${product.slug}`} variant="outline" size="sm">
                 <ExternalLink className="h-3.5 w-3.5" />
                 Storefront PDP
-              </Button>
-            </Link>
+              </ButtonLink>
           )}
         </div>
       </div>

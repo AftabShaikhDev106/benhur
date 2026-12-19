@@ -1,7 +1,6 @@
 import { ArrowRight, Package } from 'lucide-react';
-import { Link } from '@/lib/navigation';
 import { Badge } from '@/components/common/Badge';
-import { Button } from '@/components/common/Button';
+import { ButtonLink } from '@/components/common/ButtonLink';
 import { settingsService } from '@/services/settingsService';
 import { useAuthStore } from '@/stores/authStore';
 import type { Order, OrderStatus } from '@/types';
@@ -45,12 +44,10 @@ export function AccountOrdersPage({ orders }: { orders: Order[] }) {
             No orders are currently linked to this profile. Explore our Grasse extraits to begin curating your collection.
           </p>
           <div className="mt-7">
-            <Link to="/fragrances">
-              <Button variant="primary">
+            <ButtonLink to="/fragrances" variant="primary">
                 Explore Fragrances
                 <ArrowRight className="h-3.5 w-3.5" />
-              </Button>
-            </Link>
+              </ButtonLink>
           </div>
         </div>
       ) : (
@@ -87,12 +84,10 @@ export function AccountOrdersPage({ orders }: { orders: Order[] }) {
                         {formatPrice(order.total, settings.currency)}
                       </span>
                     </div>
-                    <Link to={`/account/orders/${order.orderNumber}`}>
-                      <Button variant="outline" size="sm">
+                    <ButtonLink to={`/account/orders/${order.orderNumber}`} variant="outline" size="sm">
                         View Order
                         <ArrowRight className="h-3.5 w-3.5" />
-                      </Button>
-                    </Link>
+                      </ButtonLink>
                   </div>
                 </div>
 

@@ -2,6 +2,7 @@ import { ArrowLeft, ArrowRight, Heart, ShoppingBag, Trash2 } from 'lucide-react'
 import { useMemo, useState } from 'react';
 import { Link } from '@/lib/navigation';
 import { Button } from '@/components/common/Button';
+import { ButtonLink } from '@/components/common/ButtonLink';
 import { EditorialHeading } from '@/components/common/EditorialHeading';
 import { ProductCard } from '@/components/common/ProductCard';
 import { ProductQuickViewModal } from '@/components/storefront/ProductQuickViewModal';
@@ -132,17 +133,13 @@ export function WishlistPage() {
                   Save fragrances as you explore the Maison catalogue to compare notes, bottle volumes, and collections.
                 </p>
                 <div className="mt-8 flex flex-wrap justify-center gap-3">
-                  <Link to="/fragrances">
-                    <Button variant="primary" size="lg">
+                  <ButtonLink to="/fragrances" variant="primary" size="lg">
                       Discover Fragrances
                       <ArrowRight className="h-3.5 w-3.5" />
-                    </Button>
-                  </Link>
-                  <Link to="/collections">
-                    <Button variant="outline" size="lg">
+                    </ButtonLink>
+                  <ButtonLink to="/collections" variant="outline" size="lg">
                       Explore Collections
-                    </Button>
-                  </Link>
+                    </ButtonLink>
                 </div>
               </div>
             ) : (

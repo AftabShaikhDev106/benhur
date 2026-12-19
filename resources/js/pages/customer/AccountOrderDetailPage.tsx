@@ -1,7 +1,7 @@
 import { ArrowLeft } from 'lucide-react';
 import { Link, useParams } from '@/lib/navigation';
 import { Badge } from '@/components/common/Badge';
-import { Button } from '@/components/common/Button';
+import { ButtonLink } from '@/components/common/ButtonLink';
 import { settingsService } from '@/services/settingsService';
 import { useAuthStore } from '@/stores/authStore';
 import type { Order } from '@/types';
@@ -24,12 +24,10 @@ export function AccountOrderDetailPage({ order }: { order: (Order & { paymentSta
           We could not locate an order matching reference “{orderId}” in your client history.
         </p>
         <div className="mt-7">
-          <Link to="/account/orders">
-            <Button variant="primary">
+          <ButtonLink to="/account/orders" variant="primary">
               <ArrowLeft className="h-3.5 w-3.5" />
               Return to Order History
-            </Button>
-          </Link>
+            </ButtonLink>
         </div>
       </div>
     );

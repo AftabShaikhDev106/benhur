@@ -1,6 +1,6 @@
 import { Minus, Plus, ShoppingBag, Trash2 } from 'lucide-react';
 import { Link } from '@/lib/navigation';
-import { Button } from '@/components/common/Button';
+import { ButtonLink } from '@/components/common/ButtonLink';
 import { Drawer } from '@/components/common/Drawer';
 import { settingsService } from '@/services/settingsService';
 import { useCartStore } from '@/stores/cartStore';
@@ -42,9 +42,7 @@ export function CartDrawer() {
                 Explore our Grasse extraits and botanical infusions.
               </p>
               <div className="mt-8">
-                <Link to="/fragrances" onClick={closeDrawer}>
-                  <Button variant="primary">Explore Fragrances</Button>
-                </Link>
+                <ButtonLink to="/fragrances" onClick={closeDrawer} variant="primary">Explore Fragrances</ButtonLink>
               </div>
             </div>
           ) : (
@@ -143,11 +141,9 @@ export function CartDrawer() {
               Complimentary signature gift wrapping & 2 discovery vials included.
             </p>
             <div className="mt-5 grid gap-2.5">
-              <Link to="/cart" onClick={closeDrawer}>
-                <Button variant="primary" fullWidth>
+              <ButtonLink to="/cart" onClick={closeDrawer} variant="primary" fullWidth>
                   View Bag & Checkout
-                </Button>
-              </Link>
+                </ButtonLink>
             </div>
           </div>
         )}

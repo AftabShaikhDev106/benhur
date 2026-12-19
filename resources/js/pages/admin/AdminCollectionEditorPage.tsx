@@ -1,7 +1,7 @@
 import { ArrowLeft } from 'lucide-react';
-import { Link, useParams } from '@/lib/navigation';
+import { useParams } from '@/lib/navigation';
 import { CollectionEditorForm } from '@/components/admin/CollectionEditorForm';
-import { Button } from '@/components/common/Button';
+import { ButtonLink } from '@/components/common/ButtonLink';
 import { useProductStore } from '@/stores/productStore';
 
 
@@ -28,12 +28,10 @@ export function AdminCollectionEditorPage() {
           The requested collection ID does not exist in the local directory or was removed.
         </p>
         <div className="mt-6">
-          <Link to="/admin/collections">
-            <Button variant="primary" size="md">
+          <ButtonLink to="/admin/collections" variant="primary" size="md">
               <ArrowLeft className="h-3.5 w-3.5" />
               Return to Collections
-            </Button>
-          </Link>
+            </ButtonLink>
         </div>
       </div>
     );

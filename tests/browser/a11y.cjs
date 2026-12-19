@@ -39,6 +39,34 @@ const login = async (p, id) => {
   await p.goto(B + '/'); await p.waitForLoadState('networkidle');
   await p.getByRole('button', { name: /search/i }).first().click(); await p.waitForTimeout(500);
   ok((await scan(p)).length === 0, 'search overlay: no violations');
+  // Decision 4 — gold button: contrast in base/hover, visible focus ring, one tab stop.
+  const lum = (rgb) => { const c = rgb.match(/\d+/g).slice(0, 3).map((v) => v / 255).map((v) => (v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4)); return 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2]; };
+  const ratio = (a, b) => { const [x, y] = [lum(a), lum(b)].sort((m, n) => n - m); return (x + 0.05) / (y + 0.05); };
+  await p.goto(B + '/'); await p.waitForLoadState('networkidle');
+  const gold = p.locator('a', { hasText: 'Discover the Collection' }).first();
+  const style = () => gold.evaluate((e) => { const s = getComputedStyle(e); return { bg: s.backgroundColor, fg: s.color, os: s.outlineStyle, oc: s.outlineColor, ow: s.outlineWidth }; });
+  let g = await style();
+  ok(ratio(g.bg, g.fg) >= 4.5, `gold button text contrast ${ratio(g.bg, g.fg).toFixed(2)}:1 ≥ 4.5`);
+  ok(await gold.evaluate((e) => e.tagName === 'A' && !e.querySelector('button')), 'gold CTA is a single link (no nested button)');
+  await gold.hover(); await p.waitForTimeout(400); const hov = await style();
+  ok(hov.bg !== g.bg && ratio(hov.bg, hov.fg) >= 4.5, `gold hover stays gold and readable ${ratio(hov.bg, hov.fg).toFixed(2)}:1 (${hov.bg})`);
+  await p.mouse.move(0, 0); await gold.focus(); await p.keyboard.press('Shift+Tab'); await p.keyboard.press('Tab'); await p.waitForTimeout(400);
+  g = await style();
+  ok(g.os === 'solid' && parseFloat(g.ow) >= 1 && ratio(g.oc, 'rgb(20, 18, 16)') >= 3, `gold focus ring visible (${g.os} ${g.ow} ${g.oc})`);
+  await p.keyboard.press('Tab');
+  ok(await p.evaluate(() => document.activeElement.textContent.trim().startsWith('Explore Collections')), 'next Tab goes to the next CTA (single stop)');
+  for (const u of ['/', '/fragrances', '/wishlist', '/cart']) {
+    await p.goto(B + u); await p.waitForLoadState('networkidle');
+    ok(await p.evaluate(() => document.querySelectorAll('a button, a a, button a, button button').length) === 0, `${u}: no nested interactive elements`);
+  }
+  // Product card actions are reachable and visible by keyboard.
+  await p.goto(B + '/fragrances'); await p.waitForLoadState('networkidle');
+  const addBtn = p.locator('article').first().getByRole('button', { name: 'Add to Bag' });
+  await addBtn.focus(); await p.waitForTimeout(450);
+  ok(await addBtn.evaluate((e) => e === document.activeElement), 'card action reachable by keyboard');
+  const bar = await addBtn.evaluate((e) => { const r = e.getBoundingClientRect(); const c = e.closest('.overflow-hidden').getBoundingClientRect(); return r.bottom <= c.bottom + 1 && r.top >= c.top; });
+  ok(bar, 'card action bar slides into view on keyboard focus');
+
   await p.goto(B + '/'); await p.waitForLoadState('networkidle');
   await p.keyboard.press('Tab');
   ok(await p.evaluate(() => document.activeElement.textContent.trim()) === 'Skip to content', 'first Tab reaches the skip link');

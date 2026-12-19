@@ -1,7 +1,7 @@
 import { ArrowLeft } from 'lucide-react';
-import { Link, useParams } from '@/lib/navigation';
+import { useParams } from '@/lib/navigation';
 import { ProductEditorForm } from '@/components/admin/ProductEditorForm';
-import { Button } from '@/components/common/Button';
+import { ButtonLink } from '@/components/common/ButtonLink';
 import { useProductStore } from '@/stores/productStore';
 
 
@@ -28,12 +28,10 @@ export function AdminProductEditorPage() {
           The requested fragrance ID does not exist in the catalogue or may have been deleted.
         </p>
         <div className="mt-6">
-          <Link to="/admin/products">
-            <Button variant="primary" size="md">
+          <ButtonLink to="/admin/products" variant="primary" size="md">
               <ArrowLeft className="h-3.5 w-3.5" />
               Return to Catalogue
-            </Button>
-          </Link>
+            </ButtonLink>
         </div>
       </div>
     );

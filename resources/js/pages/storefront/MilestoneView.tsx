@@ -1,7 +1,8 @@
 import { ArrowLeft, ArrowRight } from 'lucide-react';
-import { Link, useParams } from '@/lib/navigation';
+import { useParams } from '@/lib/navigation';
 import { Badge } from '@/components/common/Badge';
 import { Button } from '@/components/common/Button';
+import { ButtonLink } from '@/components/common/ButtonLink';
 import { EditorialHeading } from '@/components/common/EditorialHeading';
 import { useAuthStore } from '@/stores/authStore';
 import { useCartStore } from '@/stores/cartStore';
@@ -86,16 +87,12 @@ export function MilestoneView({ eyebrow, title, description, milestone }: Milest
               <div className="flex gap-2">
                 {session.role === 'customer' && (
                   <>
-                    <Link to="/account/profile">
-                      <Button variant="outline" size="sm">
+                    <ButtonLink to="/account/profile" variant="outline" size="sm">
                         Profile
-                      </Button>
-                    </Link>
-                    <Link to="/account/orders">
-                      <Button variant="outline" size="sm">
+                      </ButtonLink>
+                    <ButtonLink to="/account/orders" variant="outline" size="sm">
                         Orders
-                      </Button>
-                    </Link>
+                      </ButtonLink>
                   </>
                 )}
                 <Button variant="secondary" size="sm" onClick={logout}>
@@ -106,18 +103,14 @@ export function MilestoneView({ eyebrow, title, description, milestone }: Milest
           )}
 
           <div className="mt-8 flex flex-wrap items-center gap-4">
-            <Link to="/">
-              <Button variant="primary">
+            <ButtonLink to="/" variant="primary">
                 <ArrowLeft className="h-3.5 w-3.5" />
                 Return Home
-              </Button>
-            </Link>
-            <Link to="/fragrances">
-              <Button variant="outline">
+              </ButtonLink>
+            <ButtonLink to="/fragrances" variant="outline">
                 Fragrance Catalogue
                 <ArrowRight className="h-3.5 w-3.5" />
-              </Button>
-            </Link>
+              </ButtonLink>
           </div>
         </div>
       </div>

@@ -1,7 +1,7 @@
 import { ArrowLeft, CheckCircle2, Edit3, ExternalLink, EyeOff } from 'lucide-react';
 import { Link, useParams } from '@/lib/navigation';
 import { Badge } from '@/components/common/Badge';
-import { Button } from '@/components/common/Button';
+import { ButtonLink } from '@/components/common/ButtonLink';
 import { useProductStore } from '@/stores/productStore';
 import { getLowestProductPrice } from '@/utils/catalogue';
 import { formatDate, formatPrice } from '@/utils/format';
@@ -25,12 +25,10 @@ export function AdminCollectionPreviewPage() {
           No collection matching this identifier exists in the local directory.
         </p>
         <div className="mt-6">
-          <Link to="/admin/collections">
-            <Button variant="primary" size="md">
+          <ButtonLink to="/admin/collections" variant="primary" size="md">
               <ArrowLeft className="h-3.5 w-3.5" />
               Back to Collections
-            </Button>
-          </Link>
+            </ButtonLink>
         </div>
       </div>
     );
@@ -72,25 +70,19 @@ export function AdminCollectionPreviewPage() {
         </div>
 
         <div className="flex flex-wrap items-center gap-2.5">
-          <Link to="/admin/collections">
-            <Button variant="ghost" size="sm">
+          <ButtonLink to="/admin/collections" variant="ghost" size="sm">
               <ArrowLeft className="h-3.5 w-3.5" />
               Collections
-            </Button>
-          </Link>
-          <Link to={`/admin/collections/${collection.id}/edit`}>
-            <Button variant="primary" size="sm">
+            </ButtonLink>
+          <ButtonLink to={`/admin/collections/${collection.id}/edit`} variant="primary" size="sm">
               <Edit3 className="h-3.5 w-3.5" />
               Edit Collection
-            </Button>
-          </Link>
+            </ButtonLink>
           {collection.status === 'published' && (
-            <Link to={`/collections/${collection.slug}`}>
-              <Button variant="outline" size="sm">
+            <ButtonLink to={`/collections/${collection.slug}`} variant="outline" size="sm">
                 <ExternalLink className="h-3.5 w-3.5" />
                 Storefront Page
-              </Button>
-            </Link>
+              </ButtonLink>
           )}
         </div>
       </div>

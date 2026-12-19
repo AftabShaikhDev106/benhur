@@ -2,6 +2,7 @@ import { ArrowRight, Search, X } from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
 import { Link, useSearchParams } from '@/lib/navigation';
 import { Button } from '@/components/common/Button';
+import { ButtonLink } from '@/components/common/ButtonLink';
 import { EditorialHeading } from '@/components/common/EditorialHeading';
 import { ProductCard } from '@/components/common/ProductCard';
 import { Select } from '@/components/common/Select';
@@ -146,12 +147,10 @@ export function SearchPage() {
                     Type a keyword above or select an olfactory note to explore matching Maison Benhur compositions.
                   </p>
                   <div className="mt-7">
-                    <Link to="/fragrances">
-                      <Button variant="outline">
+                    <ButtonLink to="/fragrances" variant="outline">
                         Browse Full Catalogue
                         <ArrowRight className="h-3.5 w-3.5" />
-                      </Button>
-                    </Link>
+                      </ButtonLink>
                   </div>
                 </div>
 
@@ -227,12 +226,10 @@ export function SearchPage() {
                       <Button type="button" variant="secondary" onClick={handleClearSearch}>
                         Clear Search
                       </Button>
-                      <Link to="/fragrances">
-                        <Button variant="primary">
+                      <ButtonLink to="/fragrances" variant="primary">
                           Explore Full Catalogue
                           <ArrowRight className="h-3.5 w-3.5" />
-                        </Button>
-                      </Link>
+                        </ButtonLink>
                     </div>
                   </div>
                 ) : (

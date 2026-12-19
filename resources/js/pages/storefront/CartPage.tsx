@@ -2,6 +2,7 @@ import { ArrowLeft, ArrowRight, AlertCircle, Minus, Plus, ShoppingBag, Trash2 } 
 import { useState } from 'react';
 import { Link, useNavigate } from '@/lib/navigation';
 import { Button } from '@/components/common/Button';
+import { ButtonLink } from '@/components/common/ButtonLink';
 import { EditorialHeading } from '@/components/common/EditorialHeading';
 import { settingsService } from '@/services/settingsService';
 import { useCartStore } from '@/stores/cartStore';
@@ -78,17 +79,13 @@ export function CartPage() {
                 Discover our Grasse extraits and botanical compositions to begin curating your order.
               </p>
               <div className="mt-8 flex flex-wrap justify-center gap-3">
-                <Link to="/fragrances">
-                  <Button variant="primary" size="lg">
+                <ButtonLink to="/fragrances" variant="primary" size="lg">
                     Explore Fragrances
                     <ArrowRight className="h-3.5 w-3.5" />
-                  </Button>
-                </Link>
-                <Link to="/collections">
-                  <Button variant="outline" size="lg">
+                  </ButtonLink>
+                <ButtonLink to="/collections" variant="outline" size="lg">
                     View Collections
-                  </Button>
-                </Link>
+                  </ButtonLink>
               </div>
             </div>
           ) : (

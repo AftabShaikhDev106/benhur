@@ -1,6 +1,5 @@
 import { ArrowRight } from 'lucide-react';
-import { Link } from '@/lib/navigation';
-import { Button } from '@/components/common/Button';
+import { ButtonLink } from '@/components/common/ButtonLink';
 import type { HomepageSectionProps } from './types';
 
 export function EditorialCampaignSection({ config }: HomepageSectionProps) {
@@ -30,12 +29,10 @@ export function EditorialCampaignSection({ config }: HomepageSectionProps) {
               {editorialCampaign.description}
             </p>
             <div className="mt-8">
-              <Link to={editorialCampaign.ctaHref}>
-                <Button variant="gold" size="lg">
+              <ButtonLink to={editorialCampaign.ctaHref} variant="gold" size="lg">
                   {editorialCampaign.ctaLabel}
                   <ArrowRight className="h-3.5 w-3.5" />
-                </Button>
-              </Link>
+                </ButtonLink>
             </div>
           </div>
         </div>

@@ -12,6 +12,7 @@ import { useMemo, useState } from 'react';
 import { Link } from '@/lib/navigation';
 import { Badge } from '@/components/common/Badge';
 import { Button } from '@/components/common/Button';
+import { ButtonLink } from '@/components/common/ButtonLink';
 import { Select } from '@/components/common/Select';
 import { settingsService } from '@/services/settingsService';
 import { useFlashFeedback } from '@/lib/useFlashFeedback';
@@ -162,12 +163,10 @@ export function AdminProductsPage() {
           </p>
         </div>
         <div className="flex flex-wrap items-center gap-3">
-          <Link to="/admin/products/new">
-            <Button variant="primary" size="md">
+          <ButtonLink to="/admin/products/new" variant="primary" size="md">
               <Plus className="h-3.5 w-3.5" />
               Compose Fragrance
-            </Button>
-          </Link>
+            </ButtonLink>
         </div>
       </div>
 
@@ -361,12 +360,10 @@ export function AdminProductsPage() {
             Begin by composing your first fragrance creation with bottle variants, INR pricing, and olfactory notes.
           </p>
           <div className="mt-6">
-            <Link to="/admin/products/new">
-              <Button variant="primary" size="md">
+            <ButtonLink to="/admin/products/new" variant="primary" size="md">
                 <Plus className="h-3.5 w-3.5" />
                 Compose First Fragrance
-              </Button>
-            </Link>
+              </ButtonLink>
           </div>
         </div>
       ) : filteredProducts.length === 0 ? (

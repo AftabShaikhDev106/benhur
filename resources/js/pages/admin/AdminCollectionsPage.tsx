@@ -11,6 +11,7 @@ import { useMemo, useState } from 'react';
 import { Link } from '@/lib/navigation';
 import { Badge } from '@/components/common/Badge';
 import { Button } from '@/components/common/Button';
+import { ButtonLink } from '@/components/common/ButtonLink';
 import { Select } from '@/components/common/Select';
 import { useFlashFeedback } from '@/lib/useFlashFeedback';
 import { useProductStore } from '@/stores/productStore';
@@ -108,12 +109,10 @@ export function AdminCollectionsPage() {
           </p>
         </div>
         <div className="flex flex-wrap items-center gap-3">
-          <Link to="/admin/collections/new">
-            <Button variant="primary" size="md">
+          <ButtonLink to="/admin/collections/new" variant="primary" size="md">
               <Plus className="h-3.5 w-3.5" />
               New Collection
-            </Button>
-          </Link>
+            </ButtonLink>
         </div>
       </div>
 
@@ -265,12 +264,10 @@ export function AdminCollectionsPage() {
             Create an editorial collection to organize your fragrances and showcase curated themes on the storefront.
           </p>
           <div className="mt-6">
-            <Link to="/admin/collections/new">
-              <Button variant="primary" size="md">
+            <ButtonLink to="/admin/collections/new" variant="primary" size="md">
                 <Plus className="h-3.5 w-3.5" />
                 Create First Collection
-              </Button>
-            </Link>
+              </ButtonLink>
           </div>
         </div>
       ) : filteredCollections.length === 0 ? (

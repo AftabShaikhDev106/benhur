@@ -2,6 +2,7 @@ import { ArrowLeft, Heart, Minus, Plus, ShoppingBag } from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
 import { Link, useNavigate, useParams } from '@/lib/navigation';
 import { Button } from '@/components/common/Button';
+import { ButtonLink } from '@/components/common/ButtonLink';
 import { EditorialHeading } from '@/components/common/EditorialHeading';
 import { ProductCard } from '@/components/common/ProductCard';
 import { ProductGallery } from '@/components/storefront/ProductGallery';
@@ -87,15 +88,11 @@ export function ProductDetailPage() {
               This fragrance could not be located in our currently published repertoire, or is resting in private atelier preparation.
             </p>
             <div className="mt-8 flex flex-wrap justify-center gap-3">
-              <Link to="/fragrances">
-                <Button variant="primary">
+              <ButtonLink to="/fragrances" variant="primary">
                   <ArrowLeft className="h-3.5 w-3.5" />
                   Explore Catalogue
-                </Button>
-              </Link>
-              <Link to="/collections">
-                <Button variant="outline">View Collections</Button>
-              </Link>
+                </ButtonLink>
+              <ButtonLink to="/collections" variant="outline">View Collections</ButtonLink>
             </div>
           </div>
         </div>

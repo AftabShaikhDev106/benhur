@@ -1,6 +1,5 @@
 import { ArrowRight, Check } from 'lucide-react';
-import { Button } from '@/components/common/Button';
-import { Link } from '@/lib/navigation';
+import { ButtonLink } from '@/components/common/ButtonLink';
 import { settingsService } from '@/services/settingsService';
 import type { Order } from '@/types';
 import { formatPrice } from '@/utils/format';
@@ -83,17 +82,13 @@ export function OrderConfirmationPage({ order }: OrderConfirmationPageProps) {
         </div>
 
         <div className="mt-8 flex flex-wrap justify-center gap-3">
-          <Link to={`/account/orders/${order.orderNumber}`}>
-            <Button variant="primary" size="lg">
+          <ButtonLink to={`/account/orders/${order.orderNumber}`} variant="primary" size="lg">
               View Order
               <ArrowRight className="h-3.5 w-3.5" />
-            </Button>
-          </Link>
-          <Link to="/fragrances">
-            <Button variant="outline" size="lg">
+            </ButtonLink>
+          <ButtonLink to="/fragrances" variant="outline" size="lg">
               Continue Exploring
-            </Button>
-          </Link>
+            </ButtonLink>
         </div>
       </div>
     </section>

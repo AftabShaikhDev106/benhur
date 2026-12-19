@@ -37,10 +37,11 @@ export function ProductCard({ product, onQuickView }: ProductCardProps) {
 
   return (
     <article className="group flex flex-col">
-      <Link
-        to={`/fragrances/${product.slug}`}
-        className="relative block aspect-[3/4] w-full overflow-hidden bg-ivory-200 border border-sand-200/70"
-      >
+      {/* Image area: the image link and the action buttons are siblings — buttons
+          must not sit inside a link. The product-name link below is the one
+          keyboard/screen-reader link; this image link duplicates it for pointers. */}
+      <div className="relative block aspect-[3/4] w-full overflow-hidden bg-ivory-200 border border-sand-200/70">
+      <Link to={`/fragrances/${product.slug}`} tabIndex={-1} aria-hidden="true" className="absolute inset-0 block">
         <img
           src={product.mainImage}
           alt={product.name}
@@ -69,6 +70,7 @@ export function ProductCard({ product, onQuickView }: ProductCardProps) {
             </span>
           )}
         </div>
+      </Link>
 
         {/* Wishlist toggle */}
         <button
@@ -81,7 +83,8 @@ export function ProductCard({ product, onQuickView }: ProductCardProps) {
         </button>
 
         {/* Subtle bottom hover action bar */}
-        <div className="absolute inset-x-0 bottom-0 flex translate-y-full items-center border-t border-sand-200 bg-ivory-50/95 backdrop-blur-sm transition-transform duration-300 ease-luxury group-hover:translate-y-0">
+        {/* Also revealed when a button inside receives keyboard focus. */}
+        <div className="absolute inset-x-0 bottom-0 flex translate-y-full items-center border-t border-sand-200 bg-ivory-50/95 backdrop-blur-sm transition-transform duration-300 ease-luxury group-hover:translate-y-0 group-focus-within:translate-y-0">
           {onQuickView && (
             <button
               type="button"
@@ -104,7 +107,7 @@ export function ProductCard({ product, onQuickView }: ProductCardProps) {
             Add to Bag
           </button>
         </div>
-      </Link>
+      </div>
 
       <div className="mt-4 flex flex-col items-center text-center">
         <p className="font-sans text-[10px] uppercase tracking-editorial text-gold-600">

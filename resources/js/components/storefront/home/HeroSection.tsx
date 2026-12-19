@@ -1,7 +1,6 @@
 import { motion } from 'framer-motion';
 import { ArrowRight } from 'lucide-react';
-import { Link } from '@/lib/navigation';
-import { Button } from '@/components/common/Button';
+import { ButtonLink } from '@/components/common/ButtonLink';
 import type { HomepageSectionProps } from './types';
 
 export function HeroSection({ config }: HomepageSectionProps) {
@@ -37,22 +36,18 @@ export function HeroSection({ config }: HomepageSectionProps) {
             {hero.description}
           </p>
           <div className="mt-9 flex flex-wrap items-center gap-4">
-            <Link to={hero.ctaHref}>
-              <Button variant="gold" size="lg">
+            <ButtonLink to={hero.ctaHref} variant="gold" size="lg">
                 {hero.ctaLabel}
                 <ArrowRight className="h-3.5 w-3.5" />
-              </Button>
-            </Link>
+              </ButtonLink>
             {hero.secondaryCtaLabel && (
-              <Link to={hero.secondaryCtaHref}>
-                <Button
+              <ButtonLink to={hero.secondaryCtaHref}
                   variant="outline"
                   size="lg"
-                  className="border-ivory-200/70 text-ivory-50 hover:bg-ivory-50 hover:text-ink-950"
+                  className="border-ivory-200/70 text-ivory-50 hover:bg-ivory-50 hover:text-ink-950 [--btn-ring:var(--color-ivory-50)]"
                 >
                   {hero.secondaryCtaLabel}
-                </Button>
-              </Link>
+                </ButtonLink>
             )}
           </div>
         </motion.div>
