@@ -44,7 +44,7 @@ export function AccountLayout({ children }: { children?: ReactNode }) {
             className="inline-flex items-center gap-2 border border-sand-200 bg-ivory-50 px-4 py-2.5 font-sans text-[11px] uppercase tracking-editorial text-ink-900 transition-colors hover:border-ink-950"
           >
             <LogOut className="h-3.5 w-3.5 stroke-[1.4]" />
-            Sign Out (Demo)
+            Sign Out
           </button>
         </div>
 

@@ -7,6 +7,7 @@ import { EditorialHeading } from '@/components/common/EditorialHeading';
 import { settingsService } from '@/services/settingsService';
 import { useCartStore } from '@/stores/cartStore';
 import { formatPrice } from '@/utils/format';
+import { extrasLine } from '@/utils/storePromises';
 
 export function CartPage() {
   const {
@@ -56,7 +57,7 @@ export function CartPage() {
               description={
                 itemCount > 0
                   ? `${itemCount} ${itemCount === 1 ? 'creation' : 'creations'} selected for your personal repertoire.`
-                  : 'Review selected flacons, complimentary discovery vials, and courier privileges.'
+                  : 'Your selected flacons will appear here.'
               }
             />
             <Link to="/fragrances" className="editorial-link shrink-0">
@@ -97,8 +98,8 @@ export function CartPage() {
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <p className="font-sans text-xs text-ink-800">
                       {remainingForFreeShipping === 0
-                        ? `Your order qualifies for complimentary courier delivery & ${settings.complimentarySamplesCount} discovery vials.`
-                        : `Add ${formatPrice(remainingForFreeShipping, settings.currency)} more to unlock complimentary courier delivery (threshold ${formatPrice(settings.complimentaryShippingThreshold, settings.currency)}).`}
+                        ? 'Your order qualifies for complimentary delivery.'
+                        : `Add ${formatPrice(remainingForFreeShipping, settings.currency)} more to unlock complimentary delivery (threshold ${formatPrice(settings.complimentaryShippingThreshold, settings.currency)}).`}
                     </p>
                     <span className="font-sans text-[11px] uppercase tracking-editorial text-gold-600">
                       {Math.round(shippingProgress)}%
@@ -323,9 +324,9 @@ export function CartPage() {
                     </span>
                   </div>
 
-                  <p className="mt-2 font-sans text-[11px] text-ink-500">
-                    Includes {settings.complimentarySamplesCount} complimentary 2 ml discovery vials and signature gift wrapping.
-                  </p>
+                  {extrasLine(settings) && (
+                    <p className="mt-2 font-sans text-[11px] text-ink-500">{extrasLine(settings)}.</p>
+                  )}
 
                   {hasUnavailableItems && (
                     <p className="mt-4 border border-maison-burgundy/30 bg-maison-burgundy/5 p-3 font-sans text-xs text-maison-burgundy">

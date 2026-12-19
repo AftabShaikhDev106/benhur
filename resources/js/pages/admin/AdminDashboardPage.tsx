@@ -446,7 +446,7 @@ export function AdminDashboardPage({ dashboard }: AdminDashboardPageProps) {
               <h2 className="mt-1 font-serif text-2xl text-ink-950">Recent Orders</h2>
             </div>
             <Link to="/admin/orders" className="editorial-link">
-              Order Queue (Milestone 5)
+              All Orders
               <ArrowRight className="h-3.5 w-3.5" />
             </Link>
           </div>
@@ -575,7 +575,7 @@ export function AdminDashboardPage({ dashboard }: AdminDashboardPageProps) {
               <h2 className="mt-1 font-serif text-2xl text-ink-950">Inventory Alerts</h2>
             </div>
             <Link to="/admin/products" className="editorial-link">
-              Products (Milestone 4B)
+              Manage Products
               <ArrowRight className="h-3.5 w-3.5" />
             </Link>
           </div>
@@ -638,7 +638,7 @@ export function AdminDashboardPage({ dashboard }: AdminDashboardPageProps) {
               <h2 className="mt-1 font-serif text-2xl text-ink-950">Customer Activity</h2>
             </div>
             <Link to="/admin/customers" className="editorial-link">
-              Clients (Milestone 5)
+              All Clients
               <ArrowRight className="h-3.5 w-3.5" />
             </Link>
           </div>
@@ -770,7 +770,7 @@ export function AdminDashboardPage({ dashboard }: AdminDashboardPageProps) {
             </div>
 
             <p className="border border-sand-200 bg-ivory-50 p-3 font-sans text-[11px] text-ink-500">
-              Read-only order preview. Full order fulfillment and status updates arrive in Milestone 5.
+              Read-only preview. Open the order to change its status.
             </p>
           </div>
         )}

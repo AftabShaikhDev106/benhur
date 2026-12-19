@@ -161,18 +161,13 @@ export function StorefrontFooter() {
                     Client Sign In
                   </Link>
                 </li>
-                <li>
-                  <Link to="/admin/dashboard" className="text-gold-300 hover:text-gold-400">
-                    Admin Atelier
-                  </Link>
-                </li>
               </ul>
             </div>
           </div>
         </div>
 
         <div className="mt-14 flex flex-col items-start justify-between gap-4 border-t border-ink-800 pt-8 text-[11px] text-sand-400 sm:flex-row sm:items-center">
-          <p>© {new Date().getFullYear()} Maison Benhur Parfums. All rights reserved. (Phase 1 Prototype)</p>
+          <p>© {new Date().getFullYear()} Maison Benhur Parfums. All rights reserved.</p>
           <div className="flex items-center gap-6">
             <span>Grasse · Paris · Mumbai</span>
             <span>Currency: {currencyConfig.label}</span>

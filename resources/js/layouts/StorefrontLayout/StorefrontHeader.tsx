@@ -331,13 +331,12 @@ export function StorefrontHeader() {
             <Link to={accountHref} onClick={() => setMobileMenuOpen(false)}>
               {session ? 'My Account' : 'Sign In / Register'}
             </Link>
-            <Link
-              to="/admin/dashboard"
-              onClick={() => setMobileMenuOpen(false)}
-              className="text-gold-600"
-            >
-              Admin Atelier Portal
-            </Link>
+            {/* Only for signed-in administrators; the atelier is also reachable at /admin. */}
+            {session?.role === 'admin' && (
+              <Link to="/admin" onClick={() => setMobileMenuOpen(false)} className="text-gold-600">
+                Admin Atelier
+              </Link>
+            )}
           </div>
         </div>
       </Drawer>

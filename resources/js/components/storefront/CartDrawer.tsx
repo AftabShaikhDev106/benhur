@@ -5,6 +5,7 @@ import { Drawer } from '@/components/common/Drawer';
 import { settingsService } from '@/services/settingsService';
 import { useCartStore } from '@/stores/cartStore';
 import { formatPrice } from '@/utils/format';
+import { extrasLine } from '@/utils/storePromises';
 
 export function CartDrawer() {
   const { items, isDrawerOpen, closeDrawer, updateQuantity, removeItem, getSubtotal } =
@@ -21,7 +22,7 @@ export function CartDrawer() {
           <div className="mb-6 border border-sand-200 bg-ivory-200/70 p-4">
             <p className="font-sans text-xs text-ink-700">
               {remainingForFreeShipping === 0
-                ? 'Your order qualifies for complimentary Parisian courier delivery & 2 discovery vials.'
+                ? 'Your order qualifies for complimentary delivery.'
                 : `Add ${formatPrice(remainingForFreeShipping, settings.currency)} more for complimentary delivery.`}
             </p>
             <div className="mt-2.5 h-1 w-full bg-sand-200">
@@ -137,9 +138,9 @@ export function CartDrawer() {
                 {formatPrice(subtotal, settings.currency)}
               </span>
             </div>
-            <p className="mt-1 font-sans text-[11px] text-ink-500">
-              Complimentary signature gift wrapping & 2 discovery vials included.
-            </p>
+            {extrasLine(settings) && (
+              <p className="mt-1 font-sans text-[11px] text-ink-500">{extrasLine(settings)}.</p>
+            )}
             <div className="mt-5 grid gap-2.5">
               <ButtonLink to="/cart" onClick={closeDrawer} variant="primary" fullWidth>
                   View Bag & Checkout

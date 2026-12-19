@@ -13,6 +13,7 @@ import { useProductStore } from '@/stores/productStore';
 import { useWishlistStore } from '@/stores/wishlistStore';
 import type { Product, ProductVariant } from '@/types';
 import { formatPrice } from '@/utils/currency';
+import { deliveryLine, extrasLine } from '@/utils/storePromises';
 
 function getInitialVariant(product: Product): ProductVariant | undefined {
   if (product.variants.length === 0) return undefined;
@@ -393,9 +394,8 @@ export function ProductDetailPage() {
                 </div>
 
                 <p className="font-sans text-xs text-ink-500">
-                  Complimentary courier delivery above{' '}
-                  {formatPrice(settings.complimentaryShippingThreshold, settings.currency)} ·{' '}
-                  {settings.complimentarySamplesCount} discovery vials included with every order.
+                  {deliveryLine(settings)}
+                  {extrasLine(settings) ? ` · ${extrasLine(settings)}` : ''}.
                 </p>
               </div>
             </div>
