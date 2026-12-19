@@ -33,6 +33,7 @@ class PolicyPageTest extends TestCase
 
         $this->get('/policies/terms-of-sale')->assertNotFound()
             ->assertInertia(fn (Assert $page) => $page->component('storefront/PolicyPage')->where('page', null));
+        $this->assertStringContainsString('noindex, nofollow', $this->get('/policies/terms-of-sale')->getContent());
         $this->get('/policies/unknown')->assertNotFound();
         $this->get('/')->assertInertia(fn (Assert $page) => $page->where('policies', []));
         $this->assertStringNotContainsString('/policies/', $this->get('/sitemap.xml')->getContent());

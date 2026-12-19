@@ -5,6 +5,7 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\DB;
 
 /**
  * An owner-written policy page (terms, privacy, shipping, returns, contact).
@@ -25,7 +26,9 @@ class PolicyPage extends Model
 
     protected static function booted(): void
     {
-        static::saved(fn () => Cache::forget(self::NAV_CACHE));
+        // After commit: forgetting inside the write transaction lets a concurrent
+        // request re-cache the old rows (same pattern as Catalogue::flush).
+        static::saved(fn () => DB::afterCommit(fn () => Cache::forget(self::NAV_CACHE)));
     }
 
     public function scopePublished(Builder $query): Builder

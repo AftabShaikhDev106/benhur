@@ -22,11 +22,13 @@ export function AdminPolicyEditorPage({ page }: PolicyEditorProps) {
   const [saving, setSaving] = useState(false);
   const [saved, setSaved] = useState(false);
 
+  // Re-sync only when the saved page itself changed (successful save or another
+  // page) — not on the redirect after a refused save, which would wipe the text.
   useEffect(() => {
     setTitle(page.title);
     setBody(page.body);
     setPublished(page.published);
-  }, [page]);
+  }, [page.slug, page.updatedAt]);
 
   const dirty = title !== page.title || body !== page.body || published !== page.published;
 

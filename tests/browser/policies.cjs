@@ -24,6 +24,13 @@ const ok = (c, m) => { if (!c) throw new Error('ASSERT: ' + m); console.log('✓
   await p.check('input[name=published]');
   await p.getByRole('button', { name: 'Save Page' }).click();
   ok(await p.locator('text=Write the page before publishing it.').count() === 1, 'cannot publish an empty page');
+  // A save the server refuses (title too short) must keep what was typed.
+  await p.uncheck('input[name=published]');
+  await p.fill('#policy-body', 'Draft text that must survive.'); await p.fill('input[name=title]', 'x');
+  await p.getByRole('button', { name: 'Save Page' }).click();
+  await p.locator('text=/at least 2 characters/').waitFor();
+  ok(await p.inputValue('#policy-body') === 'Draft text that must survive.' && await p.inputValue('input[name=title]') === 'x', 'refused save keeps the typed text');
+  await p.fill('input[name=title]', 'Terms of Sale'); await p.check('input[name=published]');
   await p.fill('#policy-body', '## Orders\n\nEvery order is confirmed by email.\n\n- First point\n- Second point');
   ok(await p.locator('section[aria-label=Preview] h2', { hasText: 'Orders' }).count() === 1 && await p.locator('section[aria-label=Preview] li').count() === 2, 'live preview renders heading and list');
   await p.getByRole('button', { name: 'Save Page' }).click();

@@ -63,7 +63,7 @@ class PolicyPageController extends Controller
 
             $changes = AuditTrail::diff($before, $after);
             if (isset($changes['body'])) {
-                $changes['body'] = ['from' => mb_strlen($before['body']).' characters', 'to' => mb_strlen($after['body']).' characters'];
+                $changes['body'] = ['from' => mb_strlen($before['body']).' characters', 'to' => mb_strlen($after['body']).' characters (text changed)'];
             }
             if ($changes) {
                 $audit->record('policy.updated', $page, $changes, $page->title);

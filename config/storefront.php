@@ -36,7 +36,10 @@ return [
     | gateway exists) without taking the storefront down: the bag still works,
     | checkout pages and order placement are refused server-side.
     */
-    'checkout_enabled' => filter_var(env('CHECKOUT_ENABLED', true), FILTER_VALIDATE_BOOL),
+    // Unset or empty = on; only an explicit false/0/off/no pauses ordering.
+    'checkout_enabled' => in_array(env('CHECKOUT_ENABLED'), [null, ''], true)
+        ? true
+        : filter_var(env('CHECKOUT_ENABLED'), FILTER_VALIDATE_BOOL),
 
     /*
     | Calendar used for admin reporting (dashboard day/month boundaries).
