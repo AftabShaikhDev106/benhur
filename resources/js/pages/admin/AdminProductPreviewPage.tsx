@@ -137,7 +137,7 @@ export function AdminProductPreviewPage() {
                 </span>
                 {product.salePrice && product.salePrice < displayPrice && (
                   <span className="font-sans text-xs text-gold-600">
-                    Promotional offer from {formatPrice(product.salePrice, product.currency)}
+                    Saved promotional price {formatPrice(product.salePrice, product.currency)} — not shown to customers or charged
                   </span>
                 )}
                 {activeStock <= 0 ? (

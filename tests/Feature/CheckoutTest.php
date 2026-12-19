@@ -109,6 +109,31 @@ class CheckoutTest extends TestCase
             ->where('order.paymentStatus', 'unpaid'));
     }
 
+    /**
+     * PRE_LAUNCH_AUDIT E2 / TD-053: the product-level "sale price" is not a
+     * pricing rule. Customers are shown and charged the variant price; a
+     * promotions feature must change this deliberately (with approval).
+     */
+    public function test_product_level_sale_price_does_not_change_what_the_customer_pays(): void
+    {
+        $this->variant->product->update(['sale_price' => '5000.00']);
+        $this->fillBag(2);
+        $before = Order::count();
+
+        $this->actingAs($this->user)->get('/cart')->assertInertia(fn ($page) => $page
+            ->where('cart.subtotal', 16000)->where('cart.total', 16000));
+        // A client that "expects" the sale total is refused, nothing is created.
+        $this->actingAs($this->user)->post('/checkout', ['address' => $this->address(), 'expectedTotal' => 10450])
+            ->assertRedirect('/cart')->assertSessionHas('error');
+        $this->assertSame($before, Order::count());
+
+        $this->actingAs($this->user)->post('/checkout', ['address' => $this->address(), 'expectedTotal' => 16000])->assertRedirect();
+        $order = Order::with('items')->latest('id')->first();
+        $this->assertSame($before + 1, Order::count());
+        $this->assertSame('8000.00', $order->items[0]->unit_price);
+        $this->assertSame('16000.00', $order->total);
+    }
+
     public function test_shipping_fee_applies_below_the_threshold(): void
     {
         $this->fillBag(1);

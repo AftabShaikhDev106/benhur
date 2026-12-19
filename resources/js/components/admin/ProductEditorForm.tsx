@@ -1343,7 +1343,7 @@ export function ProductEditorForm({ mode, initialProduct }: ProductEditorFormPro
             step="1"
             placeholder="Leave empty for standard pricing"
             error={errors.salePrice?.message}
-            helperText="If set, must not exceed the highest bottle price."
+            helperText="Not applied yet: customers see and pay the bottle prices above. Saved for a future promotions feature (pending owner approval)."
             {...register('salePrice')}
           />
         </div>
