@@ -44,6 +44,18 @@ const ok = (c, m) => { if (!c) throw new Error('ASSERT: ' + m); console.log('✓
   await p.fill('input[name=identifier], #identifier', 'camille.laurent@example.com'); await p.fill('input[type=password]', 'grasse-rose-7');
   await p.locator('main form button[type=submit]').first().click(); await p.waitForURL(/\/account$/);
   ok(true, 'signed in with the new password');
+
+  // Email change needs the current password.
+  await p.goto(B + '/account/profile');
+  await p.fill('input[name=email]', 'camille.new@example.com');
+  const confirmPw = p.getByLabel('Current Password (to confirm the new email)');
+  ok(await confirmPw.isVisible(), 'password field appears when the email changes');
+  await p.getByRole('button', { name: 'Save Changes' }).click(); await p.waitForTimeout(800);
+  ok(await p.locator('text=Enter your current password to change your email address.').count() === 1, 'email change without password refused');
+  await confirmPw.fill('grasse-rose-7');
+  await p.getByRole('button', { name: 'Save Changes' }).click(); await p.waitForTimeout(1000);
+  await p.reload();
+  ok(await p.inputValue('input[name=email]') === 'camille.new@example.com', 'email changed with the current password');
   ok(errs.filter(e => !/422/.test(e)).length === 0, 'no console errors: ' + JSON.stringify(errs));
   console.log('errors', errs); await b.close();
 })().catch(e => { console.error(e.message); process.exit(1); });

@@ -131,7 +131,8 @@ Route::redirect('/account/register', '/register')->name('account.register');
 Route::middleware('auth')->prefix('account')->name('account.')->group(function () {
     Route::get('/', OverviewController::class)->name('overview');
     Route::get('/profile', [ProfileController::class, 'edit'])->name('profile');
-    Route::put('/profile', [ProfileController::class, 'update'])->name('profile.update');
+    // Throttled: the email-change path checks the current password.
+    Route::put('/profile', [ProfileController::class, 'update'])->middleware('throttle:10,1,profile')->name('profile.update');
     Route::put('/password', [PasswordController::class, 'update'])->middleware('throttle:6,1,account-password')->name('password.update');
     Route::get('/orders', [AccountOrderController::class, 'index'])->name('orders.index');
     Route::get('/orders/{orderId}', [AccountOrderController::class, 'show'])->name('orders.show');

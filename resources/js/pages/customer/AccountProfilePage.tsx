@@ -30,12 +30,14 @@ const profileSchema = z.object({
       return !Number.isNaN(parsed.getTime()) && parsed <= new Date();
     }, 'Date of birth cannot be in the future.'),
   preferredLanguage: z.enum(['English', 'Français', 'हिन्दी']),
+  // Required by the server only when the email changes (shown then).
+  currentPassword: z.string(),
 });
 
 type ProfileFormValues = z.infer<typeof profileSchema>;
 
 interface AccountProfilePageProps {
-  profile: ProfileFormValues;
+  profile: Omit<ProfileFormValues, 'currentPassword'>;
   hasPassword: boolean;
 }
 
@@ -43,23 +45,30 @@ export function AccountProfilePage({ profile, hasPassword }: AccountProfilePageP
   const [savedFeedback, setSavedFeedback] = useState(false);
   const [saveError, setSaveError] = useState<string | null>(null);
 
-  const getDefaults = (): ProfileFormValues => ({ ...profile });
+  const getDefaults = (): ProfileFormValues => ({ ...profile, currentPassword: '' });
 
   const {
     register,
     handleSubmit,
     reset,
     setError,
+    watch,
     formState: { errors, isDirty, isSubmitting },
   } = useForm<ProfileFormValues>({
     resolver: zodResolver(profileSchema),
     defaultValues: getDefaults(),
   });
 
-  // Re-sync the form whenever the server returns a fresh profile (after save).
+  // Re-sync only when the saved profile actually changes (after a successful
+  // save). Every Inertia response carries a new `profile` object — resetting on
+  // identity would wipe server validation errors and the user's typing.
+  const profileKey = JSON.stringify(profile);
   useEffect(() => {
     reset(getDefaults());
-  }, [profile]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [profileKey]);
+
+  const emailChanging = (watch('email') ?? '').trim().toLowerCase() !== profile.email.toLowerCase();
 
   const onSubmit = (values: ProfileFormValues) =>
     new Promise<void>((resolve) => {
@@ -76,6 +85,7 @@ export function AccountProfilePage({ profile, hasPassword }: AccountProfilePageP
             'phone',
             'dateOfBirth',
             'preferredLanguage',
+            'currentPassword',
           ]);
           if (rest.length > 0) setSaveError(rest[0]);
         },
@@ -147,6 +157,27 @@ export function AccountProfilePage({ profile, hasPassword }: AccountProfilePageP
             <option value="हिन्दी">हिन्दी</option>
           </Select>
         </div>
+
+        {emailChanging && (
+          <div className="border border-sand-200 bg-ivory-50 p-5">
+            <p className="mb-4 font-sans text-xs text-ink-700">
+              {hasPassword
+                ? 'Changing your sign-in email requires your current password. Other devices will be signed out.'
+                : 'Set a password below before changing your email address.'}
+            </p>
+            {hasPassword && (
+              <div className="sm:max-w-[calc(50%-0.625rem)]">
+                <Input
+                  label="Current Password (to confirm the new email)"
+                  type="password"
+                  autoComplete="current-password"
+                  error={errors.currentPassword?.message}
+                  {...register('currentPassword')}
+                />
+              </div>
+            )}
+          </div>
+        )}
 
         {savedFeedback && (
           <div className="flex items-center gap-2 border border-maison-emerald/30 bg-maison-emerald/10 px-4 py-3 font-sans text-xs text-maison-emerald">

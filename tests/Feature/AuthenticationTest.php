@@ -215,6 +215,7 @@ class AuthenticationTest extends TestCase
             'phone' => '',
             'dateOfBirth' => '1990-04-02',
             'preferredLanguage' => 'Français',
+            'currentPassword' => 'password', // required because the email changes
         ])->assertRedirect()->assertSessionHas('success');
 
         $user->refresh();
