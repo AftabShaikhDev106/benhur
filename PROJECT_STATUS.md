@@ -1,6 +1,6 @@
 # PROJECT STATUS — MAISON BENHUR
 
-_Last updated: 2026-12-19 (session 5 — `claude/amazing-thompson-ooufzn`)_
+_Last updated: 2026-12-19 (session 6 — owner decisions applied — `claude/amazing-thompson-ooufzn`)_
 
 ## Current state (summary)
 
@@ -45,6 +45,15 @@ _Last updated: 2026-12-19 (session 5 — `claude/amazing-thompson-ooufzn`)_
 4. **Order-confirmation email** (step 11B): queued after commit, at most once per order, branded template, honest unpaid wording (TD-034).
 5. **Phase 3 (started):** authorization sweep over all admin routes found and fixed an order-number existence oracle (TD-035); dependency audit recorded (TD-036). Remaining Phase 3 items listed in the roadmap's next priority.
 
+## Session 6 (2026-12-19, from 09:21 IST) — owner decisions applied
+
+1. **Git verified first:** `claude/amazing-thompson-ooufzn` contains all of `claude/amazing-thompson-ztirde` (`ztirde@91076c7` is an ancestor; 0 commits missing); tree clean and equal to origin at `0535e1b`; no other activity. No reset/force-push/merge.
+2. **Decision 1 — newsletter double opt-in** implemented (TD-049): pending until confirmed; signed, single-use, 48 h confirmation links (token hashed); confirm step on GET, confirmation on POST; expired / replaced / forged handled; unsubscribed never silently re-subscribed; per-address resend cooldown; branded HTML + text email; provider configurable (`NEWSLETTER_PROVIDER=none`); no campaigns.
+3. **Decision 2 — unpaid reservation expiry stays disabled** (TD-050) — no code change needed; regression test added.
+4. **Decision 3 — order lifecycle** (TD-051) — already matched; all 25 transitions now pinned by tests. Returns/refunds remain a future, separately approved workflow.
+5. **Decision 4 — gold button** (TD-052): darker gold kept (5.76:1); hover now a deeper gold (7.33:1) instead of black; visible focus ring on every button variant; also fixed 39 `<a><button>` nestings (`ButtonLink`) and the product-card nesting; card actions now appear on keyboard focus.
+6. **Decision 5 — payment / shipping / GST** untouched; integration requirements documented in `IMPLEMENTATION_ROADMAP.md`.
+
 ## Session 5 (2026-12-19, from 04:01 IST)
 
 1. Verified state: no other session active (latest work on `ztirde`, 15 h old); fresh sandbox set up (Postgres role/DBs, `.env`, Composer from source ≈ 10 min, `storage:link`). Baseline: tests green.
@@ -70,10 +79,10 @@ _Last updated: 2026-12-19 (session 5 — `claude/amazing-thompson-ooufzn`)_
 
 ## Known gaps / risks (current)
 
-- **Unpaid orders hold stock until an admin cancels them** unless the owner enables `UNPAID_RESERVATION_HOURS` (roadmap decision 7; production also needs the Laravel scheduler running).
-- Order lifecycle is provisional (decision 5): no cancel-after-dispatch, no returns/refunds.
+- **Unpaid orders hold stock until an admin cancels them** — by owner decision (TD-050) until the payment workflow exists.
+- Order lifecycle = approved provisional policy (TD-051); returns/refunds not implemented (need a separately approved policy).
 - Homepage studio has no draft/preview or revision history: publishing replaces the live document (previous version not kept). Adding new section *types* requires code.
-- Newsletter is single opt-in and nothing is mailed yet (decision 8).
+- Newsletter: double opt-in; confirmation emails need a production transactional mail provider + queue worker (not chosen); no campaigns; mailing provider not chosen.
 - Audit trail starts with this release; earlier admin changes are not recorded.
 - Inventory ledger starts with this release (no historical movements); seed/import stock changes are not recorded.
 - Production email needs a mail provider and a running queue worker + scheduler (owner/infra decision); development uses the log mailer.

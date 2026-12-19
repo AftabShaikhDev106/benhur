@@ -245,3 +245,18 @@ Fresh sandbox (PostgreSQL 16 started, role + `benhur`/`benhur_test` DBs created,
 | `npx tsc -b` / `npm run build` | ✅ / ✅ |
 | `scripts/browser-tests.sh` | ✅ all 10 flows exit 0 |
 | Real 404 for unknown/unpublished fragrance & collection slugs (follow-up) | `SeoTest` asserts 404 + Inertia component for unknown fragrance, draft fragrance, unknown collection and 200 for published ones; `InertiaRoutingTest` now seeds before requesting a detail page; Playwright `seo.cjs` checks HTTP 404 + "Composition Unavailable" + noindex (first run failed only on the browser's console log of that intentional 404 — filtered; full suite then 10/10); manual client visit to a fragrance unpublished after page load rendered the not-found page without the Inertia error modal; `php artisan test` ✅ 177 tests |
+
+## 2026-12-19 — Session 6: owner decisions (newsletter double opt-in, lifecycle, expiry, gold button)
+
+| Check | Result |
+| :--- | :--- |
+| Git pre-check | `ooufzn` contains `ztirde` (ancestor, 0 missing commits); clean; equal to origin `0535e1b` |
+| `NewsletterTest` (17; rewritten for double opt-in) | pending row + exactly one queued confirmation email; DB stores sha256 of the token, URL carries `expires` + `signature`; GET shows confirm step and changes nothing; POST subscribes once, replay → "already subscribed"; expired link (49 h) → `expired`, stays pending; tampered signature, altered expiry, other id, unsigned → 403; resend within 10 min sends nothing, after cooldown a new link replaces the old (old → `used`); identical responses for member and stranger, member gets no email; unsubscribed address re-submitted stays unsubscribed and only the emailed link re-subscribes it; unsubscribing a pending address kills its link; HTML + text email content; unknown provider refused; admin list `pending` count/filter, token never in props, CSV excludes unconfirmed; CSV > 500 rows; throttles; CSV cell neutralisation |
+| `OrderLifecyclePolicyTest` (4, new) | transition map equals the approved policy; all 25 pairs via `ChangeOrderStatus` (allowed → one audit event, Cancelled restores 1 unit; refused → no status/event/stock change); admin cannot cancel Dispatched/Delivered; customer 403; expiry unconfigured, command reports "disabled", year-old unpaid order stays Pending with stock held |
+| `php artisan test` | ✅ **189 tests, 2293 assertions** |
+| `npx tsc -b` | ✅ (first attempt after the ButtonLink conversion had unused-import errors that a pipe in my check masked — fixed before commit) |
+| `npm run build` | ✅ |
+| Playwright `newsletter-dashboard.cjs` (24 checks) | form asks to confirm by email; still pending; `queue:work` delivers the email to the log mailer; signed link opens confirm step (GET → still pending); Confirm → subscribed; reopening the link → "Already Subscribed", no button; admin shows "awaiting confirmation"; unsubscribe flow; 0 console errors |
+| Playwright `a11y.cjs` (41 checks) | 25 pages + overlays 0 WCAG A/AA violations; gold text 5.76:1; hover rgb(106,79,46) 7.33:1; focus ring solid 1 px rgb(212,188,139); single Tab stop; 0 nested interactive elements on `/`, `/fragrances`, `/wishlist`, `/cart`; card action focusable and slid into view. First probe found the ring computed as `outline-style: none` (Tailwind v4 `focus:outline-none` overrides the variable) → fixed with `outline-solid` |
+| `scripts/browser-tests.sh` | ✅ all 10 flows exit 0 |
+| `npm audit --omit=dev` / `composer audit` | ✅ 0 vulnerabilities / ✅ no advisories |
