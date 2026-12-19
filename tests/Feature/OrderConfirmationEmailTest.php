@@ -11,6 +11,10 @@ use App\Models\Order;
 use App\Models\ProductVariant;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Mail\Events\MessageSending;
+use Illuminate\Queue\Middleware\WithoutOverlapping;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Queue;
 use Tests\TestCase;
@@ -93,5 +97,52 @@ class OrderConfirmationEmailTest extends TestCase
         $html = (new OrderConfirmation($order))->render();
         $this->assertStringNotContainsString('<script>alert(1)</script>', $html);
         $this->assertStringNotContainsString('<img src=x', $html);
+    }
+
+    public function test_mail_is_sent_outside_any_transaction_or_row_lock(): void
+    {
+        // Real (array) mailer, not Mail::fake(), so MessageSending fires.
+        $order = app(PlaceOrder::class)->handle($this->user, $this->address, null, '16000.00');
+        $order->forceFill(['confirmation_sent_at' => null])->save();
+
+        $baseline = DB::transactionLevel(); // RefreshDatabase wraps each test in one transaction
+        $levels = [];
+        Event::listen(MessageSending::class, function () use (&$levels) {
+            $levels[] = DB::transactionLevel();
+        });
+
+        (new SendOrderConfirmation($order->id))->handle();
+
+        $this->assertSame([$baseline], $levels, 'SMTP hand-off must not happen inside a transaction');
+        $this->assertNotNull($order->fresh()->confirmation_sent_at);
+    }
+
+    public function test_failed_send_leaves_order_unstamped_so_the_job_retries(): void
+    {
+        $order = app(PlaceOrder::class)->handle($this->user, $this->address, null, '16000.00');
+        $order->forceFill(['confirmation_sent_at' => null])->save();
+        Event::listen(MessageSending::class, fn () => throw new \RuntimeException('SMTP down'));
+
+        try {
+            (new SendOrderConfirmation($order->id))->handle();
+            $this->fail('Expected the send to fail');
+        } catch (\RuntimeException $e) {
+            $this->assertSame('SMTP down', $e->getMessage());
+        }
+        $this->assertNull($order->fresh()->confirmation_sent_at);
+    }
+
+    public function test_stamp_is_never_overwritten_and_jobs_do_not_overlap(): void
+    {
+        Mail::fake();
+        $order = app(PlaceOrder::class)->handle($this->user, $this->address, null, '16000.00');
+        $first = $order->fresh()->confirmation_sent_at;
+        $this->travel(5)->minutes();
+        (new SendOrderConfirmation($order->id))->handle();
+        $this->assertTrue($first->equalTo($order->fresh()->confirmation_sent_at));
+
+        $middleware = (new SendOrderConfirmation($order->id))->middleware();
+        $this->assertInstanceOf(WithoutOverlapping::class, $middleware[0]);
+        $this->assertSame('order-confirmation:'.$order->id, $middleware[0]->key);
     }
 }
