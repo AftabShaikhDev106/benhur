@@ -12,6 +12,8 @@
     "data:export": "esbuild scripts/export-phase1-data.ts --bundle --platform=node --alias:@=./resources/js --outfile=storage/framework/cache/export-phase1.cjs --log-level=warning && node storage/framework/cache/export-phase1.cjs"
   },
   "dependencies": {
+    "@fontsource/cormorant-garamond": "5.3.0",
+    "@fontsource/inter": "5.3.0",
     "@hookform/resolvers": "^5.9.2",
     "@inertiajs/react": "^2.3.29",
     "framer-motion": "^11.15.0",

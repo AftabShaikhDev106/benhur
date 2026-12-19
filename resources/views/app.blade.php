@@ -18,12 +18,7 @@
     <meta property="og:url" content="{{ $seo['canonical'] }}" inertia="og:url" />
     @if($seo['image'])<meta property="og:image" content="{{ $seo['image'] }}" inertia="og:image" />
     @endif
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link
-      href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;1,300;1,400;1,500&family=Inter:wght@300;400;500;600&display=swap"
-      rel="stylesheet"
-    />
+    {{-- Fonts are self-hosted (Fontsource, bundled by Vite; audit S9): no request to Google. --}}
     @viteReactRefresh
     @vite(['resources/css/app.css', 'resources/js/app.tsx'])
     @inertiaHead
