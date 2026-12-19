@@ -81,5 +81,30 @@ const login = async (p, id) => {
   ok(await p.evaluate(() => document.activeElement.textContent.trim()) === 'Skip to content', 'first Tab reaches the skip link');
   await p.keyboard.press('Enter');
   ok(await p.evaluate(() => document.activeElement.id) === 'main-content', 'skip link moves focus to the main content');
+  // Audit F3 (WCAG 2.5.8): every control offers a ≥ 24 × 24 px tap target on a phone.
+  // Probes the effective hit area (incl. invisible hit-area pseudo-elements) at ±11.5 px
+  // from the centre. Exempt: inline links inside text, sr-only, checkboxes inside their label.
+  const { devices } = require('playwright');
+  const phone = await (await b.newContext({ ...devices['iPhone 13'] })).newPage();
+  for (const u of ['/', '/fragrances', '/fragrances/ambre-imperial', '/collections', '/cart', '/login', '/register']) {
+    await phone.goto(B + u, { waitUntil: 'networkidle' });
+    const small = await phone.evaluate(async () => {
+      document.documentElement.style.scrollBehavior = 'auto';
+      const bad = [];
+      for (const e of document.querySelectorAll('a[href], button, input:not([type=hidden]), select')) {
+        const r0 = e.getBoundingClientRect();
+        if (r0.width < 2 || r0.height < 2 || getComputedStyle(e).visibility === 'hidden') continue;
+        if ((e.tagName === 'A' && e.closest('p')) || (e.type === 'checkbox' && e.closest('label'))) continue;
+        if (r0.width >= 24 && r0.height >= 24) continue;
+        e.scrollIntoView({ block: 'center', inline: 'center', behavior: 'instant' });
+        const r = e.getBoundingClientRect(); const cx = r.left + r.width / 2, cy = r.top + r.height / 2;
+        const inside = [[0, -11.5], [0, 11.5], [-11.5, 0], [11.5, 0]].every(([dx, dy]) => { const t = document.elementFromPoint(cx + dx, cy + dy); return t && (t === e || e.contains(t)); });
+        if (!inside) bad.push(`${e.tagName.toLowerCase()} "${(e.getAttribute('aria-label') || e.textContent || '').trim().slice(0, 30)}"`);
+      }
+      return bad;
+    });
+    ok(small.length === 0, `${u}: all tap targets ≥ 24 px on phone` + (small.length ? ' — ' + small.join(', ') : ''));
+  }
+
   ok(errs.length === 0, 'no page errors: ' + JSON.stringify(errs)); await b.close();
 })().catch((e) => { console.error(e.message); process.exit(1); });

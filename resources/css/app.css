@@ -111,6 +111,12 @@
     @apply absolute -bottom-1 left-0 h-px w-full origin-right scale-x-0 bg-ink-900 transition-transform duration-300 ease-luxury;
   }
 
+  /* Invisible 24 px tall hit area (WCAG 2.5.8, audit F3); ::after is the underline. */
+  .editorial-link::before {
+    content: '';
+    @apply absolute -inset-y-1 inset-x-0;
+  }
+
   .editorial-link:hover::after {
     @apply origin-left scale-x-100 bg-gold-600;
   }
@@ -136,4 +142,18 @@
 
 ::-webkit-scrollbar-thumb:hover {
   background: #9E7B4F;
+}
+
+/*
+ * Enlarges a small control's tap target without changing its look or layout
+ * (WCAG 2.5.8 target size, audit F3). The element needs a positioning context
+ * (`relative`, or already `absolute`). Tune per use with --hit-x / --hit-y so
+ * neighbouring hit areas never overlap.
+ */
+@utility hit-area {
+  &::before {
+    content: '';
+    position: absolute;
+    inset: calc(var(--hit-y, 8px) * -1) calc(var(--hit-x, 8px) * -1);
+  }
 }

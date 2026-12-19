@@ -157,17 +157,17 @@ export function ProductDetailPage() {
         <div className="border-b border-sand-200 bg-ivory-50">
           <div className="editorial-container flex flex-wrap items-center justify-between gap-4 py-4">
             <nav aria-label="Breadcrumb" className="flex flex-wrap items-center gap-2 font-sans text-[11px] uppercase tracking-editorial text-ink-500">
-              <Link to="/" className="hover:text-ink-950">
+              <Link to="/" className="relative hit-area [--hit-x:0px] [--hit-y:4px] hover:text-ink-950">
                 Home
               </Link>
               <span>/</span>
-              <Link to="/fragrances" className="hover:text-ink-950">
+              <Link to="/fragrances" className="relative hit-area [--hit-x:0px] [--hit-y:4px] hover:text-ink-950">
                 Fragrances
               </Link>
               {collection && (
                 <>
                   <span>/</span>
-                  <Link to={`/collections/${collection.slug}`} className="hover:text-ink-950">
+                  <Link to={`/collections/${collection.slug}`} className="relative hit-area [--hit-x:0px] [--hit-y:4px] hover:text-ink-950">
                     {collection.name}
                   </Link>
                 </>
@@ -179,7 +179,7 @@ export function ProductDetailPage() {
             <button
               type="button"
               onClick={handleBack}
-              className="inline-flex items-center gap-1.5 font-sans text-[11px] uppercase tracking-editorial text-ink-700 transition-colors hover:text-gold-600"
+              className="relative hit-area [--hit-x:0px] [--hit-y:4px] inline-flex items-center gap-1.5 font-sans text-[11px] uppercase tracking-editorial text-ink-700 transition-colors hover:text-gold-600"
             >
               <ArrowLeft className="h-3.5 w-3.5" />
               Back
@@ -206,7 +206,7 @@ export function ProductDetailPage() {
                 {collection ? (
                   <Link
                     to={`/collections/${collection.slug}`}
-                    className="editorial-eyebrow hover:underline underline-offset-4"
+                    className="editorial-eyebrow relative hit-area [--hit-x:0px] [--hit-y:5px] hover:underline underline-offset-4"
                   >
                     {product.collectionName}
                   </Link>

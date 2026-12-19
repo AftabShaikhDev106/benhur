@@ -129,7 +129,7 @@ export function LoginPage({ adminMode = false, demoAccounts = null }: LoginPageP
                   type="button"
                   onClick={() => setShowPassword((prev) => !prev)}
                   aria-label={showPassword ? 'Hide password' : 'Show password'}
-                  className="absolute right-3 top-1/2 -translate-y-1/2 text-ink-500 hover:text-ink-950"
+                  className="absolute right-3 top-1/2 -translate-y-1/2 text-ink-500 hit-area hover:text-ink-950"
                 >
                   {showPassword ? (
                     <EyeOff className="h-4 w-4 stroke-[1.4]" />
@@ -154,7 +154,7 @@ export function LoginPage({ adminMode = false, demoAccounts = null }: LoginPageP
                 />
                 <span>Keep me signed in</span>
               </label>
-              <Link to="/forgot-password" className="font-sans text-xs text-ink-700 underline underline-offset-4 hover:text-gold-600">
+              <Link to="/forgot-password" className="relative hit-area [--hit-x:0px] [--hit-y:4px] font-sans text-xs text-ink-700 underline underline-offset-4 hover:text-gold-600">
                 Forgot your password?
               </Link>
             </div>

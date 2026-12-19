@@ -58,13 +58,13 @@ export function StorefrontFooter() {
                   onChange={(e) => setEmail(e.target.value)}
                   placeholder="Your email address"
                   aria-label="Newsletter email address"
-                  className="w-full bg-transparent font-sans text-xs text-ivory-50 placeholder:text-sand-400 focus:outline-none"
+                  className="-my-2 w-full bg-transparent py-2 font-sans text-xs text-ivory-50 placeholder:text-sand-400 focus:outline-none"
                 />
                 <button
                   type="submit"
                   disabled={submitting}
                   aria-label="Subscribe to newsletter"
-                  className="ml-3 text-gold-300 transition-transform hover:translate-x-1"
+                  className="relative ml-3 text-gold-300 transition-transform hit-area hover:translate-x-1"
                 >
                   <ArrowRight className="h-4 w-4 stroke-[1.4]" />
                 </button>
@@ -86,27 +86,27 @@ export function StorefrontFooter() {
               </p>
               <ul className="mt-4 space-y-2.5 font-sans text-xs text-sand-200">
                 <li>
-                  <Link to="/fragrances" className="hover:text-ivory-50">
+                  <Link to="/fragrances" className="relative hit-area [--hit-x:0px] [--hit-y:5px] hover:text-ivory-50">
                     All Fragrances
                   </Link>
                 </li>
                 <li>
-                  <Link to="/collections/l-art-botanique" className="hover:text-ivory-50">
+                  <Link to="/collections/l-art-botanique" className="relative hit-area [--hit-x:0px] [--hit-y:5px] hover:text-ivory-50">
                     L’Art Botanique
                   </Link>
                 </li>
                 <li>
-                  <Link to="/collections/jardin-de-grasse" className="hover:text-ivory-50">
+                  <Link to="/collections/jardin-de-grasse" className="relative hit-area [--hit-x:0px] [--hit-y:5px] hover:text-ivory-50">
                     Jardin de Grasse
                   </Link>
                 </li>
                 <li>
-                  <Link to="/collections/oud-souverain" className="hover:text-ivory-50">
+                  <Link to="/collections/oud-souverain" className="relative hit-area [--hit-x:0px] [--hit-y:5px] hover:text-ivory-50">
                     Oud Souverain
                   </Link>
                 </li>
                 <li>
-                  <Link to="/collections/archives-1924" className="hover:text-ivory-50">
+                  <Link to="/collections/archives-1924" className="relative hit-area [--hit-x:0px] [--hit-y:5px] hover:text-ivory-50">
                     Archives 1924
                   </Link>
                 </li>
@@ -119,22 +119,22 @@ export function StorefrontFooter() {
               </p>
               <ul className="mt-4 space-y-2.5 font-sans text-xs text-sand-200">
                 <li>
-                  <Link to="/account" className="hover:text-ivory-50">
+                  <Link to="/account" className="relative hit-area [--hit-x:0px] [--hit-y:5px] hover:text-ivory-50">
                     Private Account
                   </Link>
                 </li>
                 <li>
-                  <Link to="/account/orders" className="hover:text-ivory-50">
+                  <Link to="/account/orders" className="relative hit-area [--hit-x:0px] [--hit-y:5px] hover:text-ivory-50">
                     Orders & Tracking
                   </Link>
                 </li>
                 <li>
-                  <Link to="/wishlist" className="hover:text-ivory-50">
+                  <Link to="/wishlist" className="relative hit-area [--hit-x:0px] [--hit-y:5px] hover:text-ivory-50">
                     Saved Wishlist
                   </Link>
                 </li>
                 <li>
-                  <Link to="/cart" className="hover:text-ivory-50">
+                  <Link to="/cart" className="relative hit-area [--hit-x:0px] [--hit-y:5px] hover:text-ivory-50">
                     Shopping Bag
                   </Link>
                 </li>
@@ -147,17 +147,17 @@ export function StorefrontFooter() {
               </p>
               <ul className="mt-4 space-y-2.5 font-sans text-xs text-sand-200">
                 <li>
-                  <Link to="/collections" className="hover:text-ivory-50">
+                  <Link to="/collections" className="relative hit-area [--hit-x:0px] [--hit-y:5px] hover:text-ivory-50">
                     Heritage Since 1924
                   </Link>
                 </li>
                 <li>
-                  <Link to="/search" className="hover:text-ivory-50">
+                  <Link to="/search" className="relative hit-area [--hit-x:0px] [--hit-y:5px] hover:text-ivory-50">
                     Olfactory Search
                   </Link>
                 </li>
                 <li>
-                  <Link to="/account/login" className="hover:text-ivory-50">
+                  <Link to="/account/login" className="relative hit-area [--hit-x:0px] [--hit-y:5px] hover:text-ivory-50">
                     Client Sign In
                   </Link>
                 </li>

@@ -40,7 +40,7 @@ export function StorefrontHeader() {
             {announcement.linkLabel && (
               <Link
                 to={announcement.linkHref || '/fragrances'}
-                className="ml-2 underline decoration-gold-400 underline-offset-4 transition-colors hover:text-gold-300"
+                className="relative ml-2 underline decoration-gold-400 underline-offset-4 transition-colors hover:text-gold-300 hit-area [--hit-x:0px] [--hit-y:5px]"
               >
                 {announcement.linkLabel}
               </Link>
@@ -112,7 +112,7 @@ export function StorefrontHeader() {
               type="button"
               onClick={() => setSearchOpen(true)}
               aria-label="Open search"
-              className="flex items-center gap-1.5 font-sans text-[11px] uppercase tracking-editorial text-ink-900 transition-colors hover:text-gold-600"
+              className="relative hit-area [--hit-x:4px] flex items-center gap-1.5 font-sans text-[11px] uppercase tracking-editorial text-ink-900 transition-colors hover:text-gold-600"
             >
               <Search className="h-4 w-4 sm:h-[18px] sm:w-[18px] stroke-[1.35]" />
               <span className="hidden xl:inline">Search</span>
@@ -132,7 +132,7 @@ export function StorefrontHeader() {
             <Link
               to="/wishlist"
               aria-label="Wishlist"
-              className="relative flex items-center text-ink-900 transition-colors hover:text-gold-600"
+              className="hit-area [--hit-x:4px] relative flex items-center text-ink-900 transition-colors hover:text-gold-600"
             >
               <Heart className="h-4 w-4 sm:h-[18px] sm:w-[18px] stroke-[1.35]" />
               {wishlistCount > 0 && (
@@ -146,7 +146,7 @@ export function StorefrontHeader() {
               type="button"
               onClick={openDrawer}
               aria-label={`Open shopping bag, ${cartCount} ${cartCount === 1 ? 'item' : 'items'}`}
-              className="relative flex items-center gap-1.5 font-sans text-[11px] uppercase tracking-editorial text-ink-950 transition-colors hover:text-gold-600"
+              className="relative hit-area [--hit-x:4px] flex items-center gap-1.5 font-sans text-[11px] uppercase tracking-editorial text-ink-950 transition-colors hover:text-gold-600"
             >
               <ShoppingBag className="h-4 w-4 sm:h-[18px] sm:w-[18px] stroke-[1.35]" />
               <span className="inline-flex h-4 min-w-[1rem] items-center justify-center bg-ink-950 px-1 font-sans text-[10px] text-ivory-50">
