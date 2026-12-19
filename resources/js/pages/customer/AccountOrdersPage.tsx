@@ -1,6 +1,7 @@
 import { ArrowRight, Package } from 'lucide-react';
 import { Badge } from '@/components/common/Badge';
 import { ButtonLink } from '@/components/common/ButtonLink';
+import { Pagination, type PaginationMeta } from '@/components/common/Pagination';
 import { settingsService } from '@/services/settingsService';
 import { useAuthStore } from '@/stores/authStore';
 import type { Order, OrderStatus } from '@/types';
@@ -20,7 +21,7 @@ function getStatusBadgeVariant(status: OrderStatus): 'emerald' | 'burgundy' | 'g
   }
 }
 
-export function AccountOrdersPage({ orders }: { orders: Order[] }) {
+export function AccountOrdersPage({ orders, pagination }: { orders: Order[]; pagination: PaginationMeta }) {
   const session = useAuthStore((s) => s.session);
   const settings = settingsService.get();
 
@@ -36,7 +37,7 @@ export function AccountOrdersPage({ orders }: { orders: Order[] }) {
         </p>
       </div>
 
-      {orders.length === 0 ? (
+      {pagination.total === 0 ? (
         <div className="py-14 text-center">
           <Package className="mx-auto h-9 w-9 stroke-[1.1] text-ink-400" />
           <h3 className="mt-4 font-serif text-2xl text-ink-950">No Orders Found</h3>
@@ -114,6 +115,7 @@ export function AccountOrdersPage({ orders }: { orders: Order[] }) {
           })}
         </div>
       )}
+      <Pagination pagination={pagination} path="/account/orders" noun="orders" />
     </div>
   );
 }

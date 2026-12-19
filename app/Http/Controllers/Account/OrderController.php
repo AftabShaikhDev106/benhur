@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Account;
 use App\Http\Controllers\Controller;
 use App\Http\Resources\OrderResource;
 use App\Models\Order;
+use App\Support\Paginated;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
 use Inertia\Response;
@@ -12,12 +13,16 @@ use Inertia\Response;
 /** A client's own orders. Ownership is by account (user_id), never by email. */
 class OrderController extends Controller
 {
+    public const PER_PAGE = 10;
+
+    /** Newest first, paginated (audit D3). */
     public function index(Request $request): Response
     {
+        $page = $request->user()->orders()->orderByDesc('id')->with('items')->paginate(self::PER_PAGE)->withQueryString();
+
         return Inertia::render('customer/AccountOrdersPage', [
-            'orders' => OrderResource::collection(
-                $request->user()->orders()->with('items')->get()
-            )->resolve(),
+            'orders' => OrderResource::collection(collect($page->items()))->resolve(),
+            'pagination' => Paginated::meta($page),
         ]);
     }
 

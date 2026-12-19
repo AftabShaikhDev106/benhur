@@ -4,6 +4,7 @@ import { Link } from '@/lib/navigation';
 import { settingsService } from '@/services/settingsService';
 import { formatDate, formatPrice } from '@/utils/format';
 import { orderStatusBadge, paymentLabel } from '@/utils/orderStatus';
+import { Pagination, type PaginationMeta } from '@/components/common/Pagination';
 
 interface CustomerDossier {
   id: string;
@@ -44,6 +45,7 @@ interface AdminCustomerDetailPageProps {
   customer: CustomerDossier;
   addresses: DossierAddress[];
   orders: DossierOrder[];
+  pagination: PaginationMeta;
   summary: { orders: number; lifetimeValue: number; averageOrderValue: number; wishlistItems: number; bagItems: number };
 }
 
@@ -57,7 +59,7 @@ function Stat({ label, value }: { label: string; value: string | number }) {
 }
 
 /** Read-only client dossier (PostgreSQL). Lifetime value excludes cancelled orders. */
-export function AdminCustomerDetailPage({ customer, addresses, orders, summary }: AdminCustomerDetailPageProps) {
+export function AdminCustomerDetailPage({ customer, addresses, orders, pagination, summary }: AdminCustomerDetailPageProps) {
   const currency = settingsService.get().currency;
 
   return (
@@ -158,6 +160,7 @@ export function AdminCustomerDetailPage({ customer, addresses, orders, summary }
           </tbody>
         </table>
       </section>
+      <Pagination pagination={pagination} path={`/admin/customers/${customer.id}`} noun="orders" />
     </div>
   );
 }
