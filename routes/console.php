@@ -7,6 +7,7 @@ use App\Models\User;
 use App\Models\WishlistItem;
 use App\Services\ConsistencyCheck;
 use App\Services\OrphanedImages;
+use App\Services\ProductionConfigCheck;
 use Illuminate\Foundation\Inspiring;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\Hash;
@@ -84,6 +85,27 @@ Artisan::command('benhur:check-consistency', function (ConsistencyCheck $check) 
 
     return 1;
 })->purpose('Report order/inventory inconsistencies (read-only)');
+
+/*
+| Read-only pre-launch check of the loaded configuration against the runbook's
+| production values (audit H6). Exit 1 on any error, so it can gate a deploy.
+| Prints setting names only, never their secret values.
+*/
+Artisan::command('benhur:check-production-config', function (ProductionConfigCheck $check) {
+    $issues = $check->run();
+    $errors = array_filter($issues, fn ($i) => $i['level'] === 'error');
+    if ($issues !== []) {
+        $this->table(['Level', 'Setting', 'Detail'], array_map(fn ($i) => [strtoupper($i['level']), $i['setting'], $i['detail']], $issues));
+    }
+    if ($errors !== []) {
+        $this->error(count($errors).' production setting(s) must be fixed. Nothing was changed.');
+
+        return 1;
+    }
+    $this->info('Production configuration OK'.($issues ? ' ('.count($issues).' warning(s) to review).' : '.'));
+
+    return 0;
+})->purpose('Check the loaded configuration against the production runbook (read-only)');
 
 /*
 | Creates (or promotes) an atelier administrator. The password is asked for

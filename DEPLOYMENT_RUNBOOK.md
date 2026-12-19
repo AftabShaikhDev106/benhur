@@ -64,7 +64,7 @@ php artisan config:cache && php artisan route:cache && php artisan view:cache
 ```
 
 - **Do not run `db:seed` in production expecting accounts:** the seeder creates the demo admin/customer (`password`) only in `local`/`testing`.
-- Check before opening the site: `php artisan benhur:check-consistency` (exit 0), `php artisan about`, sign in at `/login?mode=admin`, place no real orders until payment is decided (orders are Pending/unpaid and hold stock).
+- Check before opening the site: `php artisan benhur:check-production-config` (exit 0; review any warnings — it compares the loaded config with §2 and prints setting names only), `php artisan benhur:check-consistency` (exit 0), `php artisan about`, sign in at `/login?mode=admin`, place no real orders until payment is decided (orders are Pending/unpaid and hold stock).
 
 ## 4. Routine release
 
