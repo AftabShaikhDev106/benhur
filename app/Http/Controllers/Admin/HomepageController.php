@@ -7,8 +7,8 @@ use App\Http\Requests\Admin\HomepageRequest;
 use App\Models\Setting;
 use App\Services\AuditTrail;
 use App\Services\Catalogue;
-use Illuminate\Support\Facades\DB;
 use Illuminate\Http\RedirectResponse;
+use Illuminate\Support\Facades\DB;
 use Inertia\Inertia;
 use Inertia\Response;
 

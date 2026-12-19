@@ -33,6 +33,7 @@ npm run build                       # tsc -b && vite build
 php artisan serve                   # + `npm run dev` for HMR
 php artisan test                    # PHPUnit on PostgreSQL db `benhur_test`
 npx tsc -b                          # typecheck
+vendor/bin/pint                     # PHP code style (CI runs `pint --test`)
 scripts/browser-tests.sh            # all Playwright flows, fresh seed each (needs `php artisan serve`)
 node tests/browser/checkout.cjs     # Playwright flows (also admin-orders, account, admin, admin-editors,
                                     # homepage-studio, password-reset, newsletter-dashboard) against

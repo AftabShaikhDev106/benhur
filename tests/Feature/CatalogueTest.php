@@ -3,9 +3,11 @@
 namespace Tests\Feature;
 
 use App\Models\Collection;
+use App\Models\OrderItem;
 use App\Models\Product;
 use App\Models\ProductVariant;
 use App\Models\User;
+use App\Services\Catalogue;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
@@ -62,7 +64,7 @@ class CatalogueTest extends TestCase
     public function test_storefront_receives_published_catalogue_in_frontend_shape(): void
     {
         Product::where('slug', 'oud-celeste')->update(['status' => 'draft']);
-        \App\Services\Catalogue::flush();
+        Catalogue::flush();
 
         $this->get('/fragrances')->assertInertia(fn (Assert $page) => $page
             ->component('storefront/CataloguePage')
@@ -97,7 +99,7 @@ class CatalogueTest extends TestCase
     public function test_drafts_are_shared_only_with_admins_inside_the_atelier(): void
     {
         Product::where('slug', 'oud-celeste')->update(['status' => 'draft']);
-        \App\Services\Catalogue::flush();
+        Catalogue::flush();
 
         $this->actingAs($this->admin())->get('/admin/products')
             ->assertInertia(fn (Assert $page) => $page->has('catalog.products', 6));
@@ -275,7 +277,7 @@ class CatalogueTest extends TestCase
         $this->actingAs($this->admin())->delete("/admin/products/{$product->id}")->assertRedirect('/admin/products');
 
         $this->assertSoftDeleted($product);
-        $item = \App\Models\OrderItem::where('sku', 'MB-AB-100')->firstOrFail();
+        $item = OrderItem::where('sku', 'MB-AB-100')->firstOrFail();
         $this->assertSame('Ambre Impérial', $item->product_name);
         $this->assertSame('28500.00', $item->unit_price);
         $this->get('/')->assertInertia(fn (Assert $page) => $page->has('catalog.products', 5));

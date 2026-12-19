@@ -9,11 +9,11 @@ use App\Models\Order;
 use App\Models\Product;
 use App\Models\ProductVariant;
 use App\Models\User;
+use App\Services\Catalogue;
 use App\Services\InventoryLedger;
 use App\Services\Pricing;
 use App\Support\Money;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Str;
 
 /**
  * Turns a client's bag into an order, entirely on the server:
@@ -112,7 +112,7 @@ class PlaceOrder
                 ProductVariant::whereKey($snapshot['product_variant_id'])->decrement('stock', $snapshot['quantity']);
                 InventoryLedger::record($snapshot['product_variant_id'], -$snapshot['quantity'], 'sale', $order->id, $user->id);
             }
-            \App\Services\Catalogue::flush();
+            Catalogue::flush();
 
             CartItem::query()->whereKey($lines->pluck('id'))->delete();
 

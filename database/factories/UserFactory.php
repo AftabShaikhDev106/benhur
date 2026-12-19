@@ -24,7 +24,7 @@ class UserFactory extends Factory
      */
     public function admin(): static
     {
-        return $this->afterMaking(fn (\App\Models\User $user) => $user->role = \App\Models\User::ROLE_ADMIN);
+        return $this->afterMaking(fn (User $user) => $user->role = User::ROLE_ADMIN);
     }
 
     public function definition(): array

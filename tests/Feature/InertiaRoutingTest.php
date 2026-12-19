@@ -2,13 +2,15 @@
 
 namespace Tests\Feature;
 
+use App\Models\User;
+use Illuminate\Foundation\Testing\RefreshDatabase;
 use Inertia\Testing\AssertableInertia as Assert;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\TestCase;
 
 class InertiaRoutingTest extends TestCase
 {
-    use \Illuminate\Foundation\Testing\RefreshDatabase;
+    use RefreshDatabase;
 
     public static function storefrontPages(): array
     {
@@ -50,7 +52,7 @@ class InertiaRoutingTest extends TestCase
 
     public function test_admin_dashboard_alias_redirects_for_admins(): void
     {
-        $admin = \App\Models\User::factory()->admin()->create();
+        $admin = User::factory()->admin()->create();
         $this->actingAs($admin)->get('/admin/dashboard')->assertRedirect('/admin');
     }
 

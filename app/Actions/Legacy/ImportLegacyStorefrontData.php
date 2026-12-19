@@ -9,6 +9,7 @@ use App\Models\Product;
 use App\Models\ProductVariant;
 use App\Models\Setting;
 use App\Models\User;
+use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
@@ -360,7 +361,7 @@ class ImportLegacyStorefrontData
     private function upsert(string $class, string $label, string $legacyId, array $attributes, ?string $updatedAt = null, ?string $createdAt = null)
     {
         $query = $class::query();
-        if (in_array(\Illuminate\Database\Eloquent\SoftDeletes::class, class_uses_recursive($class), true)) {
+        if (in_array(SoftDeletes::class, class_uses_recursive($class), true)) {
             $query->withTrashed();
         }
         $model = $query->where('legacy_id', $legacyId)->first();

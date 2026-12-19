@@ -2,10 +2,12 @@
 
 namespace Tests\Feature;
 
+use App\Contracts\NewsletterProvider;
 use App\Http\Controllers\Admin\NewsletterController;
 use App\Mail\NewsletterConfirmation;
 use App\Models\NewsletterSubscriber;
 use App\Models\User;
+use Illuminate\Contracts\Queue\ShouldBeEncrypted;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Mail;
 use Inertia\Testing\AssertableInertia as Assert;
@@ -277,7 +279,7 @@ class NewsletterTest extends TestCase
         $this->post('/newsletter', ['email' => 'notme@example.com']);
         $row = NewsletterSubscriber::sole();
         Mail::assertQueued(NewsletterConfirmation::class, function (NewsletterConfirmation $m) use ($row) {
-            $this->assertInstanceOf(\Illuminate\Contracts\Queue\ShouldBeEncrypted::class, $m);
+            $this->assertInstanceOf(ShouldBeEncrypted::class, $m);
             $this->assertTrue($m->deleteWhenMissingModels);
             $this->assertStringContainsString(e($row->unsubscribeUrl()), $m->render());
 
@@ -307,7 +309,7 @@ class NewsletterTest extends TestCase
     {
         config(['newsletter.provider' => 'invented']);
         $this->expectException(\RuntimeException::class);
-        app(\App\Contracts\NewsletterProvider::class);
+        app(NewsletterProvider::class);
     }
 
     public function test_invalid_input_is_refused(): void

@@ -3,8 +3,8 @@
 namespace App\Http\Middleware;
 
 use App\Services\Cart;
-use App\Services\Shopper;
 use App\Services\Catalogue;
+use App\Services\Shopper;
 use App\Services\Wishlist;
 use Illuminate\Http\Request;
 use Inertia\Middleware;

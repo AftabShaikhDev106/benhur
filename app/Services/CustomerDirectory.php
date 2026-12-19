@@ -4,6 +4,7 @@ namespace App\Services;
 
 use App\Models\Order;
 use App\Models\User;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 
 /**
@@ -51,7 +52,7 @@ class CustomerDirectory
                     'tier' => $u->tier,
                     'totalOrders' => (int) ($t->orders_count ?? 0),
                     'totalSpent' => (float) ($t->spent ?? 0),
-                    'lastOrderAt' => $t?->last_order_at ? \Illuminate\Support\Carbon::parse($t->last_order_at)->toISOString() : null,
+                    'lastOrderAt' => $t?->last_order_at ? Carbon::parse($t->last_order_at)->toISOString() : null,
                     'hasPassword' => $u->password !== null,
                     'defaultAddress' => $default?->toShippingArray(),
                     'createdAt' => $u->created_at?->toISOString(),

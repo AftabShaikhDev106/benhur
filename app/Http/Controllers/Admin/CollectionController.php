@@ -7,9 +7,10 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\Admin\CollectionRequest;
 use App\Models\Collection;
 use App\Services\AuditTrail;
-use Illuminate\Support\Facades\DB;
+use App\Services\Catalogue;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rule;
 
 class CollectionController extends Controller
@@ -64,7 +65,7 @@ class CollectionController extends Controller
             $collection->delete();
             $audit->record('collection.deleted', $collection, ['products' => ['from' => $count, 'to' => 0]], $collection->name);
         });
-        \App\Services\Catalogue::flush();
+        Catalogue::flush();
 
         return redirect()->route('admin.collections.index')
             ->with('success', "Collection “{$name}” deleted. {$count} fragrance(s) kept and moved to the Atelier Archive.");

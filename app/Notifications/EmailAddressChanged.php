@@ -2,6 +2,7 @@
 
 namespace App\Notifications;
 
+use App\Services\Catalogue;
 use Illuminate\Bus\Queueable;
 use Illuminate\Notifications\Messages\MailMessage;
 use Illuminate\Notifications\Notification;
@@ -23,8 +24,8 @@ class EmailAddressChanged extends Notification
 
     public function toMail(object $notifiable): MailMessage
     {
-        $brand = app(\App\Services\Catalogue::class)->settings()['brandName'] ?? 'Maison Benhur';
-        $concierge = app(\App\Services\Catalogue::class)->settings()['contactEmail'] ?? null;
+        $brand = app(Catalogue::class)->settings()['brandName'] ?? 'Maison Benhur';
+        $concierge = app(Catalogue::class)->settings()['contactEmail'] ?? null;
 
         return (new MailMessage)
             ->subject("Your {$brand} account email was changed")

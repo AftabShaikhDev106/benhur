@@ -5,6 +5,7 @@ namespace Tests\Feature;
 use App\Actions\Legacy\ImportLegacyStorefrontData;
 use App\Models\Collection;
 use App\Models\Order;
+use App\Models\OrderItem;
 use App\Models\Product;
 use App\Models\ProductVariant;
 use App\Models\Setting;
@@ -60,7 +61,7 @@ class LegacyImportTest extends TestCase
         $this->assertSame(6, Product::count());
         $this->assertSame(13, ProductVariant::count());
         $this->assertSame(3, Order::count());
-        $this->assertSame(4, \App\Models\OrderItem::count());
+        $this->assertSame(4, OrderItem::count());
         $this->assertArrayNotHasKey('product', $second['created']);
         $this->assertSame(6, $second['updated']['product']);
     }

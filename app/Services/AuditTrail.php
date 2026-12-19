@@ -36,8 +36,8 @@ class AuditTrail
     /**
      * Field-level difference of two flat snapshots: ['field' => ['from' => …, 'to' => …]].
      *
-     * @param array<string, mixed> $before
-     * @param array<string, mixed> $after
+     * @param  array<string, mixed>  $before
+     * @param  array<string, mixed>  $after
      * @return array<string, array{from: mixed, to: mixed}>
      */
     public static function diff(array $before, array $after): array

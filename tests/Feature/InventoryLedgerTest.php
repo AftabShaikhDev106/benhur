@@ -5,7 +5,6 @@ namespace Tests\Feature;
 use App\Actions\Checkout\PlaceOrder;
 use App\Actions\Orders\ChangeOrderStatus;
 use App\Models\CartItem;
-use App\Models\Collection;
 use App\Models\Product;
 use App\Models\ProductVariant;
 use App\Models\StockMovement;

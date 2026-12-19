@@ -4,6 +4,7 @@ namespace App\Actions\Catalogue;
 
 use App\Models\Collection;
 use App\Models\Product;
+use App\Services\Catalogue;
 use Illuminate\Support\Facades\DB;
 
 /**
@@ -39,7 +40,7 @@ class SaveCollection
                 if ($ids !== []) {
                     Product::query()->whereIn('id', $ids)->update(['collection_id' => $collection->id]);
                 }
-                \App\Services\Catalogue::flush(); // bulk updates bypass model events
+                Catalogue::flush(); // bulk updates bypass model events
             }
 
             return $collection;

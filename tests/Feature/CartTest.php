@@ -7,6 +7,7 @@ use App\Models\Product;
 use App\Models\ProductVariant;
 use App\Models\User;
 use App\Models\WishlistItem;
+use App\Services\Shopper;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Inertia\Testing\AssertableInertia as Assert;
 use Tests\TestCase;
@@ -241,7 +242,7 @@ class CartTest extends TestCase
         $row = CartItem::firstOrFail();
         $this->assertNull($row->user_id);
         $this->assertNotNull($row->guest_token);
-        $this->assertSame($row->guest_token, session(\App\Services\Shopper::GUEST_TOKEN_KEY));
+        $this->assertSame($row->guest_token, session(Shopper::GUEST_TOKEN_KEY));
 
         // Another guest (fresh session) cannot see it.
         $this->flushSession();

@@ -2,7 +2,10 @@
 
 namespace App\Providers;
 
+use App\Contracts\NewsletterProvider;
 use App\Services\Cart;
+use App\Services\Catalogue;
+use App\Services\Newsletter\NullNewsletterProvider;
 use App\Services\Wishlist;
 use Illuminate\Auth\Events\Login;
 use Illuminate\Auth\Notifications\ResetPassword;
@@ -18,9 +21,9 @@ class AppServiceProvider extends ServiceProvider
     public function register(): void
     {
         // No newsletter provider chosen yet (owner decision): list stays in PostgreSQL.
-        $this->app->bind(\App\Contracts\NewsletterProvider::class, function () {
+        $this->app->bind(NewsletterProvider::class, function () {
             return match (config('newsletter.provider')) {
-                'none', null, '' => new \App\Services\Newsletter\NullNewsletterProvider,
+                'none', null, '' => new NullNewsletterProvider,
                 default => throw new \RuntimeException('Unknown NEWSLETTER_PROVIDER "'.config('newsletter.provider').'". Only "none" is implemented.'),
             };
         });
@@ -34,7 +37,7 @@ class AppServiceProvider extends ServiceProvider
         // Branded password-reset email (same layout as the order confirmation).
         ResetPassword::toMailUsing(function ($user, string $token) {
             $url = url(route('password.reset', ['token' => $token, 'email' => $user->getEmailForPasswordReset()], false));
-            $settings = app(\App\Services\Catalogue::class)->settings();
+            $settings = app(Catalogue::class)->settings();
             $brand = $settings['brandName'] ?? 'Maison Benhur';
 
             return (new MailMessage)

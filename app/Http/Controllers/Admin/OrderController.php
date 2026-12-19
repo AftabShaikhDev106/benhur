@@ -8,6 +8,7 @@ use App\Http\Resources\OrderResource;
 use App\Models\Order;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Carbon;
 use Illuminate\Validation\Rule;
 use Inertia\Inertia;
 use Inertia\Response;
@@ -38,8 +39,8 @@ class OrderController extends Controller
         }
         $query->when($filters['status'] ?? null, fn ($q, $s) => $q->where('status', $s))
             ->when($filters['payment'] ?? null, fn ($q, $p) => $q->where('payment_status', $p))
-            ->when($filters['from'] ?? null, fn ($q, $d) => $q->where('created_at', '>=', \Illuminate\Support\Carbon::parse($d)->startOfDay()))
-            ->when($filters['to'] ?? null, fn ($q, $d) => $q->where('created_at', '<=', \Illuminate\Support\Carbon::parse($d)->endOfDay()));
+            ->when($filters['from'] ?? null, fn ($q, $d) => $q->where('created_at', '>=', Carbon::parse($d)->startOfDay()))
+            ->when($filters['to'] ?? null, fn ($q, $d) => $q->where('created_at', '<=', Carbon::parse($d)->endOfDay()));
 
         match ($filters['sort'] ?? 'newest') {
             'oldest' => $query->orderBy('created_at')->orderBy('id'),

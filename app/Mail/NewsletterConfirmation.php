@@ -3,6 +3,7 @@
 namespace App\Mail;
 
 use App\Models\NewsletterSubscriber;
+use App\Services\Catalogue;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldBeEncrypted;
 use Illuminate\Contracts\Queue\ShouldQueue;
@@ -29,14 +30,14 @@ class NewsletterConfirmation extends Mailable implements ShouldBeEncrypted, Shou
 
     public function envelope(): Envelope
     {
-        $brand = app(\App\Services\Catalogue::class)->settings()['brandName'] ?? 'Maison Benhur';
+        $brand = app(Catalogue::class)->settings()['brandName'] ?? 'Maison Benhur';
 
         return new Envelope(subject: "Confirm your {$brand} Private Salon subscription");
     }
 
     public function content(): Content
     {
-        $settings = app(\App\Services\Catalogue::class)->settings();
+        $settings = app(Catalogue::class)->settings();
 
         return new Content(
             view: 'mail.newsletter-confirmation',

@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Services\Catalogue;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
@@ -52,7 +53,7 @@ class Collection extends Model
     protected static function booted(): void
     {
         // Keep the cached storefront catalogue in step with the database.
-        static::saved(fn () => \App\Services\Catalogue::flush());
-        static::deleted(fn () => \App\Services\Catalogue::flush());
+        static::saved(fn () => Catalogue::flush());
+        static::deleted(fn () => Catalogue::flush());
     }
 }

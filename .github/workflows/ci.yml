@@ -73,6 +73,9 @@ jobs:
           composer audit
           npm audit --omit=dev
 
+      - name: Code style (Pint)
+        run: vendor/bin/pint --test
+
       - name: PHPUnit
         run: php artisan test
 

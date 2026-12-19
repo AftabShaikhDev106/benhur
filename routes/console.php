@@ -1,7 +1,21 @@
 <?php
 
+use App\Actions\Orders\ChangeOrderStatus;
+use App\Models\CartItem;
+use App\Models\Order;
+use App\Models\User;
+use App\Models\WishlistItem;
+use App\Services\ConsistencyCheck;
+use App\Services\OrphanedImages;
 use Illuminate\Foundation\Inspiring;
 use Illuminate\Support\Facades\Artisan;
+use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Schedule;
+use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Facades\Validator;
+use Illuminate\Support\Str;
+use Illuminate\Validation\Rules\Password;
+use Illuminate\Validation\ValidationException;
 
 Artisan::command('inspire', function () {
     $this->comment(Inspiring::quote());
@@ -13,12 +27,12 @@ Artisan::command('inspire', function () {
 */
 Artisan::command('benhur:prune-guest-carts {--days=30}', function () {
     $cutoff = now()->subDays((int) $this->option('days'));
-    $carts = \App\Models\CartItem::whereNotNull('guest_token')->where('updated_at', '<', $cutoff)->delete();
-    $wishes = \App\Models\WishlistItem::whereNotNull('guest_token')->where('updated_at', '<', $cutoff)->delete();
+    $carts = CartItem::whereNotNull('guest_token')->where('updated_at', '<', $cutoff)->delete();
+    $wishes = WishlistItem::whereNotNull('guest_token')->where('updated_at', '<', $cutoff)->delete();
     $this->info("Pruned {$carts} guest bag lines and {$wishes} guest wishlist entries.");
 })->purpose('Delete abandoned guest bag and wishlist rows');
 
-\Illuminate\Support\Facades\Schedule::command('benhur:prune-guest-carts')->daily();
+Schedule::command('benhur:prune-guest-carts')->daily();
 
 /*
 | Unpaid checkout orders hold stock. When `storefront.unpaid_reservation_hours`
@@ -32,39 +46,39 @@ Artisan::command('benhur:release-expired-reservations', function () {
 
         return;
     }
-    $change = app(\App\Actions\Orders\ChangeOrderStatus::class);
+    $change = app(ChangeOrderStatus::class);
     $released = 0;
-    \App\Models\Order::query()
+    Order::query()
         ->where('status', 'Pending')->where('payment_status', 'unpaid')
         ->where('stock_reserved', true)->whereNull('stock_released_at')
         ->where('created_at', '<', now()->subHours($hours))
         ->orderBy('id')
-        ->each(function (\App\Models\Order $order) use ($change, $hours, &$released) {
+        ->each(function (Order $order) use ($change, $hours, &$released) {
             try {
                 $change->handle($order, 'Cancelled', null, "Reservation expired: unpaid after {$hours} h");
                 $released++;
-            } catch (\Illuminate\Validation\ValidationException) {
+            } catch (ValidationException) {
                 // Status changed concurrently (e.g. an admin moved it on) — leave it.
             }
         });
     $this->info("Released {$released} expired unpaid reservation(s).");
 })->purpose('Cancel unpaid Pending orders past the reservation window and return their stock');
 
-\Illuminate\Support\Facades\Schedule::command('benhur:release-expired-reservations')->hourly()->withoutOverlapping();
+Schedule::command('benhur:release-expired-reservations')->hourly()->withoutOverlapping();
 
 /*
 | Read-only integrity report over orders and inventory (exit code 1 when
 | problems are found, so it can gate a deploy or alert from cron).
 */
-Artisan::command('benhur:check-consistency', function (\App\Services\ConsistencyCheck $check) {
+Artisan::command('benhur:check-consistency', function (ConsistencyCheck $check) {
     $issues = $check->run();
     if ($issues === []) {
-        $this->info('No inconsistencies found ('.count(\App\Services\ConsistencyCheck::CHECKS).' checks).');
+        $this->info('No inconsistencies found ('.count(ConsistencyCheck::CHECKS).' checks).');
 
         return 0;
     }
     $this->table(['Check', 'Reference', 'Detail'], array_map(fn ($i) => [
-        \App\Services\ConsistencyCheck::CHECKS[$i['check']], $i['reference'], $i['detail'],
+        ConsistencyCheck::CHECKS[$i['check']], $i['reference'], $i['detail'],
     ], $issues));
     $this->error(count($issues).' inconsistency(ies) found. Nothing was changed.');
 
@@ -78,15 +92,15 @@ Artisan::command('benhur:check-consistency', function (\App\Services\Consistency
 | creates demo accounts in local/testing).
 */
 Artisan::command('benhur:create-admin {email} {--first-name=} {--last-name=}', function () {
-    $email = \Illuminate\Support\Str::lower(trim($this->argument('email')));
-    $validator = \Illuminate\Support\Facades\Validator::make(['email' => $email], ['email' => ['required', 'email:rfc', 'max:255']]);
+    $email = Str::lower(trim($this->argument('email')));
+    $validator = Validator::make(['email' => $email], ['email' => ['required', 'email:rfc', 'max:255']]);
     if ($validator->fails()) {
         $this->error('Enter a valid email address.');
 
         return 1;
     }
 
-    $user = \App\Models\User::query()->firstOrNew(['email' => $email]);
+    $user = User::query()->firstOrNew(['email' => $email]);
     if ($user->exists && $user->isAdmin()) {
         $this->info("{$email} is already an administrator. Use the password reset page to change the password.");
 
@@ -97,8 +111,8 @@ Artisan::command('benhur:create-admin {email} {--first-name=} {--last-name=}', f
     }
 
     $password = $this->secret('Password (min 12 characters)');
-    $rules = ['password' => ['required', 'string', \Illuminate\Validation\Rules\Password::min(12)->letters()->numbers()]];
-    if (\Illuminate\Support\Facades\Validator::make(['password' => $password], $rules)->fails()) {
+    $rules = ['password' => ['required', 'string', Password::min(12)->letters()->numbers()]];
+    if (Validator::make(['password' => $password], $rules)->fails()) {
         $this->error('The password must be at least 12 characters and contain letters and numbers.');
 
         return 1;
@@ -112,8 +126,8 @@ Artisan::command('benhur:create-admin {email} {--first-name=} {--last-name=}', f
     $user->forceFill([
         'first_name' => $this->option('first-name') ?: ($user->first_name ?: 'Atelier'),
         'last_name' => $this->option('last-name') ?: ($user->last_name ?: 'Administrator'),
-        'role' => \App\Models\User::ROLE_ADMIN,
-        'password' => \Illuminate\Support\Facades\Hash::make($password),
+        'role' => User::ROLE_ADMIN,
+        'password' => Hash::make($password),
     ])->save();
     $this->info("Administrator {$email} is ready. Sign in at /login?mode=admin.");
 
@@ -124,7 +138,7 @@ Artisan::command('benhur:create-admin {email} {--first-name=} {--last-name=}', f
 | Lists uploaded images that nothing references (older than --grace-hours,
 | default 7 days). Deletes only with --force. See TD-047.
 */
-Artisan::command('benhur:prune-orphaned-images {--grace-hours=168} {--force : Delete the files (default: report only)}', function (\App\Services\OrphanedImages $images) {
+Artisan::command('benhur:prune-orphaned-images {--grace-hours=168} {--force : Delete the files (default: report only)}', function (OrphanedImages $images) {
     $orphans = $images->find(max(1, (int) $this->option('grace-hours')));
     if ($orphans === []) {
         $this->info('No orphaned uploads found.');
@@ -139,7 +153,7 @@ Artisan::command('benhur:prune-orphaned-images {--grace-hours=168} {--force : De
 
         return 0;
     }
-    \Illuminate\Support\Facades\Storage::disk('public')->delete($orphans);
+    Storage::disk('public')->delete($orphans);
     $this->info('Deleted '.count($orphans).' orphaned upload(s).');
 
     return 0;

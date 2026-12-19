@@ -3,6 +3,7 @@
 namespace Tests\Feature;
 
 use App\Actions\Checkout\PlaceOrder;
+use App\Actions\Orders\ChangeOrderStatus;
 use App\Models\CartItem;
 use App\Models\Order;
 use App\Models\ProductVariant;
@@ -179,7 +180,7 @@ class AdminOrderTest extends TestCase
         $fresh = $this->placeOrder(1);
         $processing = $this->placeOrder(1);
         $processing->forceFill(['created_at' => now()->subHours(72)])->save();
-        app(\App\Actions\Orders\ChangeOrderStatus::class)->handle($processing, 'Processing', $this->admin);
+        app(ChangeOrderStatus::class)->handle($processing, 'Processing', $this->admin);
         $this->assertSame(2, $this->variant->fresh()->stock);
 
         $this->artisan('benhur:release-expired-reservations')->assertSuccessful();

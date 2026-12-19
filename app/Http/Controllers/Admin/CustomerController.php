@@ -3,8 +3,10 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Models\CartItem;
 use App\Models\Order;
 use App\Models\User;
+use App\Models\WishlistItem;
 use App\Services\CustomerDirectory;
 use Inertia\Inertia;
 use Inertia\Response;
@@ -53,8 +55,8 @@ class CustomerController extends Controller
                 'orders' => $orders->count(),
                 'lifetimeValue' => (float) $revenue->sum('total'),
                 'averageOrderValue' => $revenue->count() ? (float) $revenue->avg('total') : 0.0,
-                'wishlistItems' => $customer->hasMany(\App\Models\WishlistItem::class)->count(),
-                'bagItems' => (int) $customer->hasMany(\App\Models\CartItem::class)->sum('quantity'),
+                'wishlistItems' => $customer->hasMany(WishlistItem::class)->count(),
+                'bagItems' => (int) $customer->hasMany(CartItem::class)->sum('quantity'),
             ],
         ]);
     }

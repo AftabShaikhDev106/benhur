@@ -3,6 +3,7 @@
 namespace App\Mail;
 
 use App\Models\Order;
+use App\Services\Catalogue;
 use Illuminate\Bus\Queueable;
 use Illuminate\Mail\Mailable;
 use Illuminate\Mail\Mailables\Content;
@@ -23,7 +24,7 @@ class OrderConfirmation extends Mailable
 
     public function content(): Content
     {
-        $settings = app(\App\Services\Catalogue::class)->settings();
+        $settings = app(Catalogue::class)->settings();
 
         return new Content(view: 'mail.order-confirmation', with: [
             'order' => $this->order->loadMissing('items'),

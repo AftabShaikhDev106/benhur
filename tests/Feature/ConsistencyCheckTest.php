@@ -78,7 +78,7 @@ class ConsistencyCheckTest extends TestCase
         DB::table('product_variants')->where('id', $this->variant->id)->update(['stock' => 40]);
         $issues = app(ConsistencyCheck::class)->run();
         $this->assertSame(['ledger_drift'], array_column($issues, 'check'));
-        $this->assertSame("stock 40, ledger says 3", $issues[0]['detail']);
+        $this->assertSame('stock 40, ledger says 3', $issues[0]['detail']);
 
         $empty = Order::create([
             'order_number' => 'MB-EMPTY-1', 'customer_name' => 'X', 'customer_email' => 'x@example.com',
