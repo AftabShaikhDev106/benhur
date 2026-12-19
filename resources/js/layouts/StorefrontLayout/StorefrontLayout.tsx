@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react';
+import { RequestErrorNotice } from '@/components/common/RequestErrorNotice';
 import { CartDrawer } from '@/components/storefront/CartDrawer';
 import { StorefrontFooter } from './StorefrontFooter';
 import { StorefrontHeader } from './StorefrontHeader';
@@ -18,6 +19,7 @@ export function StorefrontLayout({ children }: { children?: ReactNode }) {
       </main>
       <StorefrontFooter />
       <CartDrawer />
+      <RequestErrorNotice />
     </div>
   );
 }

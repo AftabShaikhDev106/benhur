@@ -132,17 +132,24 @@ class OrderConfirmationEmailTest extends TestCase
         $this->assertNull($order->fresh()->confirmation_sent_at);
     }
 
-    public function test_stamp_is_never_overwritten_and_jobs_do_not_overlap(): void
+    public function test_stamp_written_by_another_attempt_during_the_send_is_kept(): void
     {
-        Mail::fake();
         $order = app(PlaceOrder::class)->handle($this->user, $this->address, null, '16000.00');
-        $first = $order->fresh()->confirmation_sent_at;
-        $this->travel(5)->minutes();
-        (new SendOrderConfirmation($order->id))->handle();
-        $this->assertTrue($first->equalTo($order->fresh()->confirmation_sent_at));
+        $order->forceFill(['confirmation_sent_at' => null])->save();
+        $other = now()->subMinutes(3)->startOfSecond();
+        // Another attempt stamps the order while this one is talking to SMTP.
+        Event::listen(MessageSending::class, fn () => Order::whereKey($order->id)->update(['confirmation_sent_at' => $other]));
 
-        $middleware = (new SendOrderConfirmation($order->id))->middleware();
+        (new SendOrderConfirmation($order->id))->handle();
+
+        $this->assertTrue($other->equalTo($order->fresh()->confirmation_sent_at), 'conditional stamp must not overwrite');
+    }
+
+    public function test_jobs_for_the_same_order_do_not_overlap(): void
+    {
+        $middleware = (new SendOrderConfirmation(42))->middleware();
         $this->assertInstanceOf(WithoutOverlapping::class, $middleware[0]);
-        $this->assertSame('order-confirmation:'.$order->id, $middleware[0]->key);
+        $this->assertSame('order-confirmation:42', $middleware[0]->key);
+        $this->assertSame(600, $middleware[0]->expiresAfter);
     }
 }

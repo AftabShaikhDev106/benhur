@@ -35,8 +35,11 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
-        // Behind a TLS-terminating proxy: asset, route and email links stay https (audit H1).
+        // Behind a TLS-terminating proxy: asset, route and email links stay https (audit H1),
+        // and are built from APP_URL rather than the request's (possibly forwarded) Host,
+        // so a spoofed X-Forwarded-Host cannot put a password-reset token on another domain.
         if (config('app.force_https')) {
+            URL::forceRootUrl(config('app.url'));
             URL::forceScheme('https');
         }
 

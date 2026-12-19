@@ -25,7 +25,9 @@ class Catalogue
     /** @return array{products: list<array>, collections: list<array>} */
     public function forStorefront(): array
     {
-        return Cache::rememberForever(self::PUBLIC_KEY, function () {
+        // Keyed by version: a request that read pre-commit rows can only ever cache
+        // them under a version that is already superseded. Old keys expire.
+        return Cache::remember(self::PUBLIC_KEY.':'.$this->version(), now()->addDay(), function () {
             $products = Product::query()->published()
                 ->with(['variants', 'collection'])
                 ->orderByDesc('created_at')->orderBy('id')
@@ -78,18 +80,14 @@ class Catalogue
         return Cache::rememberForever(self::VERSION_KEY, fn () => Str::random(16));
     }
 
+    /**
+     * Moves the catalogue to a new version once the current write commits (or
+     * immediately outside a transaction). Deferring it keeps the cache write out
+     * of checkout's transaction, where it would serialise concurrent orders on
+     * the cache row, and guarantees the new version only ever sees committed rows.
+     */
     public static function flush(): void
     {
-        $bump = function () {
-            Cache::forget(self::PUBLIC_KEY);
-            Cache::forever(self::VERSION_KEY, Str::random(16));
-        };
-        $bump();
-        // Called inside write transactions: a request between this point and the
-        // commit would re-cache the *old* rows under the new version. Bump again
-        // once the data is committed so that copy is replaced.
-        if (DB::transactionLevel() > 0) {
-            DB::afterCommit($bump);
-        }
+        DB::afterCommit(fn () => Cache::forever(self::VERSION_KEY, Str::random(16)));
     }
 }

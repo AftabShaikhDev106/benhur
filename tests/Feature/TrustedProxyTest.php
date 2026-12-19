@@ -85,4 +85,19 @@ class TrustedProxyTest extends TestCase
 
         URL::forceScheme(null);
     }
+
+    public function test_forced_https_ignores_a_forwarded_host(): void
+    {
+        // Even through a trusted proxy, links (e.g. password reset) use APP_URL's host.
+        config(['trustedproxy.proxies' => '*', 'app.force_https' => true, 'app.url' => 'https://maison.example.in']);
+        $this->app->getProvider(AppServiceProvider::class)->boot();
+
+        $probe = $this->withServerVariables(['REMOTE_ADDR' => '10.1.2.3'])
+            ->withHeaders(['X-Forwarded-Host' => 'evil.example', 'X-Forwarded-Proto' => 'https'])
+            ->get('/__proxy-probe')->json();
+        $this->assertSame('https://maison.example.in/fragrances', $probe['url']);
+
+        URL::forceRootUrl(null);
+        URL::forceScheme(null);
+    }
 }

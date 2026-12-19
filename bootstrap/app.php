@@ -60,6 +60,8 @@ return Application::configure(basePath: dirname(__DIR__))
                 403 => 'This action is not permitted.',
             };
 
-            return back()->withErrors(['request' => $message]);
+            // 303 so the browser follows with GET even for PUT/PATCH/DELETE: these
+            // limits run before HandleInertiaRequests, which would otherwise convert it.
+            return back(303)->withErrors(['request' => $message]);
         });
     })->create();

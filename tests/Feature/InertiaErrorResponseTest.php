@@ -4,8 +4,11 @@ namespace Tests\Feature;
 
 use App\Mail\NewsletterConfirmation;
 use App\Models\NewsletterSubscriber;
+use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Session\TokenMismatchException;
 use Illuminate\Support\Facades\Mail;
+use Illuminate\Support\Facades\Route;
 use Tests\TestCase;
 
 /** Audit F4: throttled / refused Inertia form posts return to the form with a readable message. */
@@ -28,7 +31,7 @@ class InertiaErrorResponseTest extends TestCase
             $this->from('/')->withHeaders(self::INERTIA)->post('/newsletter', ['email' => "r{$i}@example.com"]);
         }
         $this->from('/')->withHeaders(self::INERTIA)->post('/newsletter', ['email' => 'r7@example.com'])
-            ->assertRedirect('/')
+            ->assertStatus(303)->assertRedirect('/')
             ->assertSessionHasErrors(['request']);
         $this->assertMatchesRegularExpression('/^Too many attempts\. Please try again in \d+ seconds?\.$/', session('errors')->first('request'));
         $this->assertSame(6, NewsletterSubscriber::count());
@@ -58,5 +61,34 @@ class InertiaErrorResponseTest extends TestCase
         }
         $this->post('/newsletter', ['email' => 'p7@example.com'])->assertStatus(429);
         $this->withHeaders(self::INERTIA)->get('/newsletter/confirm/999999/'.str_repeat('a', 64))->assertForbidden();
+    }
+
+    public function test_put_and_delete_are_redirected_with_303_so_the_browser_follows_with_get(): void
+    {
+        // A 302 after PUT/PATCH/DELETE is repeated by the browser with the same method.
+        $customer = User::where('role', 'customer')->firstOrFail();
+        $this->actingAs($customer);
+        $profile = ['firstName' => 'Camille', 'lastName' => 'Laurent', 'email' => $customer->email, 'phone' => $customer->phone];
+        for ($i = 0; $i < 10; $i++) {
+            $this->from('/account/profile')->put('/account/profile', $profile);
+        }
+        $this->from('/account/profile')->withHeaders(self::INERTIA)->put('/account/profile', $profile)
+            ->assertStatus(303)->assertRedirect('/account/profile')
+            ->assertSessionHasErrors(['request']);
+
+        Route::middleware('web')->delete('/__refused', fn () => abort(403));
+        $this->from('/cart')->withHeaders(self::INERTIA)->delete('/__refused')
+            ->assertStatus(303)->assertRedirect('/cart')
+            ->assertSessionHasErrors(['request' => 'This action is not permitted.']);
+    }
+
+    public function test_expired_csrf_token_returns_to_the_form(): void
+    {
+        // CSRF is not enforced in tests, so raise the same exception the middleware throws.
+        Route::middleware('web')->patch('/__expired', fn () => throw new TokenMismatchException);
+        $this->from('/account/addresses')->withHeaders(self::INERTIA)->patch('/__expired')
+            ->assertStatus(303)->assertRedirect('/account/addresses')
+            ->assertSessionHasErrors(['request' => 'Your session expired. Please try again.']);
+        $this->flushHeaders()->patch('/__expired')->assertStatus(419);
     }
 }

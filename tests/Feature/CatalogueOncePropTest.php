@@ -78,15 +78,36 @@ class CatalogueOncePropTest extends TestCase
         $this->assertCount(5, $this->visit('/', [$before])['props']['catalog']['products']);
     }
 
-    public function test_version_moves_again_after_the_write_commits(): void
+    public function test_version_moves_only_once_the_write_commits(): void
     {
+        $before = $this->key();
         $inside = null;
         DB::transaction(function () use (&$inside) {
             Catalogue::flush();
+            // A concurrent request here still sees the old rows: it must keep the old version.
             $inside = $this->key();
-            // A concurrent request here would cache pre-commit rows under $inside.
         });
+        $this->assertSame($before, $inside);
         $this->assertNotSame($inside, $this->key());
+
+        $rolledBack = $this->key();
+        try {
+            DB::transaction(function () {
+                Catalogue::flush();
+                throw new \RuntimeException('rollback');
+            });
+        } catch (\RuntimeException) {
+        }
+        $this->assertSame($rolledBack, $this->key(), 'a rolled-back write does not invalidate browsers');
+    }
+
+    public function test_catalogue_cache_is_keyed_by_version(): void
+    {
+        $old = app(Catalogue::class)->forStorefront();
+        DB::table('products')->where('slug', 'oud-celeste')->update(['name' => 'Raw Update']); // bypasses model events
+        $this->assertSame($old, app(Catalogue::class)->forStorefront(), 'cached until flushed');
+        Catalogue::flush();
+        $this->assertContains('Raw Update', array_column(app(Catalogue::class)->forStorefront()['products'], 'name'));
     }
 
     public function test_explicit_reload_always_returns_the_catalogue(): void

@@ -56,6 +56,14 @@ class ProductionConfigCheckTest extends TestCase
             ->assertExitCode(0);
     }
 
+    public function test_trusting_every_proxy_is_flagged(): void
+    {
+        $this->production(['trustedproxy.proxies' => '*']);
+        $this->artisan('benhur:check-production-config')
+            ->expectsOutputToContain('trusts every caller')
+            ->assertExitCode(0);
+    }
+
     public function test_secret_values_are_never_printed(): void
     {
         $this->production(['app.debug' => true, 'database.connections.pgsql.password' => 'sup3r-s3cret-db']);

@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react';
+import { RequestErrorNotice } from '@/components/common/RequestErrorNotice';
 import {
   Boxes,
   ExternalLink,
@@ -241,6 +242,7 @@ export function AdminLayout({ children }: { children?: ReactNode }) {
         <main id="main-content" tabIndex={-1} className="flex-1 p-5 focus:outline-none sm:p-8 lg:p-10">
           {children}
         </main>
+        <RequestErrorNotice />
       </div>
     </div>
   );
