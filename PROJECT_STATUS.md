@@ -62,7 +62,8 @@ _Last updated: 2026-12-20 (session 7 — pre-launch audit remediation, no-decisi
    - **D2** responsive images: bundled JPEG variants + srcset (phone home first view 4,316 KB → 1,509 KB); uploads get WebP siblings.
    - **Hygiene:** dead Phase 1 services and screenshot removed; README / FRONTEND_ARCHITECTURE / BACKEND_INTEGRATION_GUIDE rewritten for the actual architecture.
    - **D4** phone sign-in uses an expression index (35 ms → 0.02 ms at 50k users) · **D3** order history and dossier paginated (dossier totals in SQL) · **S9** fonts self-hosted (no third-party requests) · **F3** 24 px tap targets with a probe in the a11y flow · **E6** parallel last-unit checkout verified on a multi-process server (never oversold).
-4. **Independent review** of the first half found a real bug in my F4 handler (302 instead of 303 after PUT/PATCH/DELETE) plus host-injection, cache-race and test-strength issues — all fixed in `a79e565`.
+   - **Owner-neutral groundwork for blockers:** `CHECKOUT_ENABLED` switch (C1 interim, default on, TD-055) · atelier-editable **policy pages**, empty and unpublished until the owner writes them (C2, TD-056) · `benhur:health` + scheduler heartbeat + systemd/cron templates (D7/H2) · **CSP** nonce-based, report-only by default, proven clean under enforcement (S5, TD-057).
+4. **Three independent reviews** (subagents, fresh eyes): found a real 302-after-PUT/DELETE bug in F4, forwarded-host reset-link risk, cache races, blurry phone images (wrong `sizes`), uploads capped at 1600 px, editor text loss after a refused save, and weak tests — all fixed (`a79e565`, `7ab65e1`, `4cf0a83`).
 
 ## Session 6 (2026-12-19, from 09:21 IST) — owner decisions applied
 

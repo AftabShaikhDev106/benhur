@@ -306,3 +306,18 @@ Correction: commit `a79e565`'s message says "239 PHPUnit tests"; at that commit 
 | `php artisan test` | **242 tests / 2736 assertions** | ✅ |
 | `scripts/browser-tests.sh` | **14 flows** all pass (a11y now 49 checks, images 12) | ✅ |
 
+## 2026-12-20 — Session 7 (continued): checkout switch, policy pages, operations health, CSP
+
+| Item | Tests / evidence | Result |
+| :--- | :--- | :--- |
+| Second review fixes (`7ab65e1`) | ProductCard `sizes` 100vw/50vw/25vw; uploads `-full-<W>.webp` + only narrower siblings, full file in srcset; orphan pruning by upload; `?page=` past the end redirects; load test refuses writes without `LOAD_TEST_WRITES=1` | ✅ |
+| C1 checkout switch | `CheckoutTest` paused case (no order, no reservation, bag kept; re-enable restores); config-check warning; browser with `CHECKOUT_ENABLED=false`: button disabled, notice, `/checkout` → bag; env parsing verified for '', false, true, 0, off, yes | ✅ |
+| C2 policy pages | `PolicyPageTest` (4): empty/unpublished 404 + noindex, publish → page/SEO/sitemap/footer prop/audit, publish needs text, unpublish hides, admin-only, text never HTML. Playwright `policies.cjs` (13) incl. "refused save keeps the typed text" (fails on the pre-fix effect); axe: 3 new pages clean | ✅ |
+| D7/H2 operations health | `OperationsHealthTest` (5): healthy, backlog vs reserved, failed jobs, missing/stale heartbeat refreshed by `schedule:run`, `--log` at error level | ✅ |
+| S5 CSP | `ContentSecurityPolicyTest` (5): report-only default + directives + per-response nonce, enforce/off/unknown→report, redirects/404 carry it, report endpoint sanitises (query strings stripped) without CSRF, garbage/oversize ignored, 429 after 30/min. **Full browser suite (15 flows) under `CSP_MODE=enforce`: all pass, 0 violation reports** (after `z.config({ jitless: true })`; before it, 48 reports of Zod's `new Function` probe) | ✅ |
+| Third review (`4cf0a83`) | editor text wiped after refused save, cache forget before commit, empty `CHECKOUT_ENABLED` paused checkout, same-length body audit, missing noindex assertion — fixed | ✅ |
+| `php artisan test` | **258 tests / 2930 assertions** | ✅ |
+| `scripts/browser-tests.sh` | **15 flows** pass (default report-only CSP and enforced CSP) | ✅ |
+
+Process note: at `889cca8` the commit-time PHPUnit run showed 10 "relation does not exist" errors because a review agent was running tests against the same `benhur_test` database concurrently; the same tree passed 253/253 when run alone. Reviews now avoid overlapping test runs.
+
