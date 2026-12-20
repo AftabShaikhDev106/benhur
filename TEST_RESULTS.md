@@ -321,3 +321,12 @@ Correction: commit `a79e565`'s message says "239 PHPUnit tests"; at that commit 
 
 Process note: at `889cca8` the commit-time PHPUnit run showed 10 "relation does not exist" errors because a review agent was running tests against the same `benhur_test` database concurrently; the same tree passed 253/253 when run alone. Reviews now avoid overlapping test runs.
 
+## 2026-12-20 — Session 7 checkpoint: homepage revision history (in progress)
+
+| Check | Result |
+| :--- | :--- |
+| `HomepageStudioTest` (+2): baseline + one revision per publish, history prop, `loadedRevision` only on request, loading changes nothing until published, restore = normal publish with validation, keeps newest 50, admin-only | ✅ |
+| `php artisan test` | ✅ **260 tests / 2956 assertions** |
+| `npx tsc -b` | ✅ |
+| Playwright for the new history panel and the "refused publish keeps edits" fix in the studio | ⬜ **not run** — the session was interrupted for several hours and resumed after the 13:00 IST window; committed as a checkpoint only |
+

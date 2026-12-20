@@ -1,10 +1,11 @@
-import { router } from '@inertiajs/react';
+import { router, usePage } from '@inertiajs/react';
 import { AlertCircle, ArrowDown, ArrowUp, Check, ExternalLink, Eye, EyeOff, ImageUp, Plus, Trash2, X } from 'lucide-react';
 import { useEffect, useMemo, useState, type ReactNode } from 'react';
 import { Button } from '@/components/common/Button';
 import { uploadImage } from '@/lib/uploadImage';
 import { useProductStore } from '@/stores/productStore';
 import type { HomepageConfig, HomepageSectionKey } from '@/types';
+import { formatDateTime } from '@/utils/format';
 
 type PanelKey = HomepageSectionKey | 'announcementBar';
 type Errors = Record<string, string>;
@@ -30,8 +31,17 @@ const SHELF_KEYS: Partial<Record<HomepageSectionKey, 'featuredProductIds' | 'new
 
 const clone = <T,>(v: T): T => JSON.parse(JSON.stringify(v)) as T;
 
+interface Revision {
+  id: string;
+  publishedAt: string | null;
+  publishedBy: string | null;
+  label: string | null;
+}
+
 /** Homepage Editorial Studio — edits the `settings.homepage` document rendered by the storefront. */
-export function AdminHomepageStudioPage({ homepageDocument }: { homepageDocument: HomepageConfig }) {
+export function AdminHomepageStudioPage({ homepageDocument, revisions = [] }: { homepageDocument: HomepageConfig; revisions?: Revision[] }) {
+  const loadedRevision = usePage().props.loadedRevision as { id: string; document: HomepageConfig } | null | undefined;
+  const [loadedFrom, setLoadedFrom] = useState<string | null>(null);
   const products = useProductStore((s) => s.products);
   const published = useMemo(() => products.filter((p) => p.status === 'published'), [products]);
 
@@ -41,7 +51,25 @@ export function AdminHomepageStudioPage({ homepageDocument }: { homepageDocument
   const [saving, setSaving] = useState(false);
   const [notice, setNotice] = useState<{ tone: 'success' | 'error'; text: string } | null>(null);
 
-  useEffect(() => setDoc(clone(homepageDocument)), [homepageDocument]);
+  // Re-sync only when the published document's content changes — not on the
+  // redirect after a refused publish, which would wipe the edits in progress.
+  const serverJson = JSON.stringify(homepageDocument);
+  useEffect(() => {
+    setDoc(clone(homepageDocument));
+    setLoadedFrom(null);
+  }, [serverJson]);
+
+  // An older version requested from the history panel: put it in the editor (not yet published).
+  useEffect(() => {
+    if (!loadedRevision) return;
+    setDoc(clone(loadedRevision.document));
+    setErrors({});
+    setLoadedFrom(loadedRevision.id);
+    setNotice({ tone: 'success', text: 'An earlier version is in the editor. Review it, then Publish to restore it — or Discard.' });
+  }, [loadedRevision?.id]);
+
+  const loadRevision = (id: string) =>
+    router.reload({ only: ['loadedRevision'], data: { revision: id } });
 
   const dirty = JSON.stringify(doc) !== JSON.stringify(homepageDocument);
   const sections = [...doc.sections].sort((a, b) => a.order - b.order);
@@ -100,7 +128,7 @@ export function AdminHomepageStudioPage({ homepageDocument }: { homepageDocument
           <a href="/" target="_blank" rel="noreferrer">
             <Button type="button" variant="ghost" size="sm"><ExternalLink className="h-3.5 w-3.5" /> View Storefront</Button>
           </a>
-          <Button type="button" variant="outline" size="sm" disabled={!dirty || saving} onClick={() => { setDoc(clone(homepageDocument)); setErrors({}); setNotice(null); }}>
+          <Button type="button" variant="outline" size="sm" disabled={!dirty || saving} onClick={() => { setDoc(clone(homepageDocument)); setErrors({}); setNotice(null); setLoadedFrom(null); }}>
             Discard
           </Button>
           <Button type="button" variant="primary" size="sm" disabled={!dirty || saving} onClick={publish}>
@@ -141,6 +169,32 @@ export function AdminHomepageStudioPage({ homepageDocument }: { homepageDocument
               </li>
             ))}
           </ol>
+
+          <div className="mt-8">
+            <p className="editorial-eyebrow">Revision History</p>
+            {revisions.length === 0 ? (
+              <p className="mt-3 font-sans text-[11px] text-ink-500">Each publish is kept here (last 50), so it can be undone.</p>
+            ) : (
+              <ol aria-label="Published versions" className="mt-3 divide-y divide-sand-200 border border-sand-200 bg-ivory-100">
+                {revisions.map((r, i) => (
+                  <li key={r.id} className="flex items-center justify-between gap-3 px-3 py-2.5 font-sans text-xs">
+                    <span>
+                      <span className="text-ink-950">{r.publishedAt ? formatDateTime(r.publishedAt) : '—'}</span>
+                      <span className="block text-[11px] text-ink-500">
+                        {i === 0 ? 'Live · ' : ''}{r.label ?? (r.publishedBy ? `by ${r.publishedBy}` : '')}
+                        {loadedFrom === r.id ? ' · in the editor' : ''}
+                      </span>
+                    </span>
+                    {i > 0 && (
+                      <Button type="button" variant="ghost" size="sm" disabled={saving} onClick={() => loadRevision(r.id)}>
+                        Load into editor
+                      </Button>
+                    )}
+                  </li>
+                ))}
+              </ol>
+            )}
+          </div>
         </aside>
 
         {/* Editor */}

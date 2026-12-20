@@ -2,6 +2,8 @@
 
 namespace Tests\Feature;
 
+use App\Http\Middleware\HandleInertiaRequests;
+use App\Models\HomepageRevision;
 use App\Models\Product;
 use App\Models\Setting;
 use App\Models\User;
@@ -125,5 +127,55 @@ class HomepageStudioTest extends TestCase
         $this->actingAs($this->admin())->put('/admin/homepage', $doc)->assertSessionHasErrors('newArrivalProductIds.0');
         $doc['newArrivalProductIds'] = ['999999'];
         $this->actingAs($this->admin())->put('/admin/homepage', $doc)->assertSessionHasErrors('newArrivalProductIds.0');
+    }
+
+    public function test_each_publish_is_kept_and_an_earlier_version_can_be_loaded_and_republished(): void
+    {
+        $original = $this->document();
+        $doc = $original;
+        $doc['hero']['heading'] = 'First change';
+        $this->actingAs($this->admin())->put('/admin/homepage', $doc)->assertSessionHasNoErrors();
+        $doc['hero']['heading'] = 'Second change';
+        $this->put('/admin/homepage', $doc)->assertSessionHasNoErrors();
+
+        // Baseline (the pre-history document) + one revision per publish, newest first.
+        $this->assertSame(3, HomepageRevision::count());
+        $baseline = HomepageRevision::where('label', 'Before revision history')->sole();
+        $this->assertSame($original['hero']['heading'], $baseline->document['hero']['heading']);
+
+        $this->get('/admin/homepage')->assertInertia(fn (Assert $page) => $page
+            ->has('revisions', 3)
+            ->where('revisions.0.publishedBy', fn ($name) => $name !== null)
+            ->missing('loadedRevision')); // optional prop: only on request
+
+        $first = HomepageRevision::where('document->hero->heading', 'First change')->sole();
+        $this->withHeaders([
+            'X-Inertia' => 'true',
+            'X-Inertia-Version' => (string) app(HandleInertiaRequests::class)->version(request()),
+            'X-Inertia-Partial-Component' => 'admin/AdminHomepageStudioPage',
+            'X-Inertia-Partial-Data' => 'loadedRevision',
+        ])->get('/admin/homepage?revision='.$first->id)->assertOk()
+            ->assertJsonPath('props.loadedRevision.document.hero.heading', 'First change');
+        $this->assertSame('Second change', $this->document()['hero']['heading'], 'loading changes nothing until published');
+
+        // Restoring = publishing that document through the normal validation.
+        $this->flushHeaders()->put('/admin/homepage', $first->document)->assertSessionHasNoErrors();
+        $this->assertSame('First change', $this->document()['hero']['heading']);
+        $this->assertSame(4, HomepageRevision::count());
+    }
+
+    public function test_history_keeps_the_newest_fifty_and_is_admin_only(): void
+    {
+        $doc = $this->document();
+        $this->actingAs($this->admin());
+        for ($i = 1; $i <= HomepageRevision::KEEP + 3; $i++) {
+            $doc['hero']['heading'] = "Version {$i}";
+            $this->put('/admin/homepage', $doc);
+        }
+        $this->assertSame(HomepageRevision::KEEP, HomepageRevision::count());
+        $this->assertSame('Version '.(HomepageRevision::KEEP + 3), HomepageRevision::orderByDesc('id')->first()->document['hero']['heading']);
+
+        $customer = User::where('role', 'customer')->firstOrFail();
+        $this->actingAs($customer)->get('/admin/homepage?revision=1')->assertForbidden();
     }
 }
