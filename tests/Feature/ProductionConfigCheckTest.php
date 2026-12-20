@@ -25,6 +25,7 @@ class ProductionConfigCheckTest extends TestCase
             'logging.channels.single.level' => 'warning',
             'trustedproxy.proxies' => '10.0.0.0/8',
             'storefront.checkout_enabled' => false,
+            'security.csp_mode' => 'enforce',
         ], $overrides));
     }
 

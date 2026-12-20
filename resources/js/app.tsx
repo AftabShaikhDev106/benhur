@@ -13,6 +13,7 @@ import '@fontsource/inter/500.css';
 import '@fontsource/inter/600.css';
 import '../css/app.css';
 import { createInertiaApp } from '@inertiajs/react';
+import { z } from 'zod';
 import { StrictMode, type ComponentType, type ReactNode } from 'react';
 import { createRoot } from 'react-dom/client';
 import { AccountLayout } from '@/components/customer/AccountLayout';
@@ -26,6 +27,10 @@ type PageModule = Record<string, unknown>;
 type PageComponent = ComponentType<Record<string, unknown>> & {
   layout?: (page: ReactNode) => ReactNode;
 };
+
+// Zod's JIT probes `new Function`, which the Content-Security-Policy forbids (TD-057).
+// Form schemas live in lazily loaded page chunks, so this runs before any is built.
+z.config({ jitless: true });
 
 const pages = import.meta.glob<PageModule>('./pages/**/*.tsx');
 

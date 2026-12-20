@@ -22,7 +22,7 @@ const login = async (p, id) => {
 (async () => {
   const b = await chromium.launch(); const errs = [];
   for (const [who, urls] of Object.entries(PAGES)) {
-    const p = await (await b.newContext()).newPage();
+    const p = await (await b.newContext({ bypassCSP: true })).newPage(); // axe is injected inline by the test
     p.on('pageerror', (e) => errs.push(e.message));
     if (who === 'customer') await login(p, 'camille.laurent@example.com');
     if (who === 'admin') await login(p, 'atelier-admin@maisonbenhur.example');
@@ -32,7 +32,7 @@ const login = async (p, id) => {
       ok(v.length === 0, `${who} ${u}: no WCAG A/AA violations ${v.length ? JSON.stringify(v) : ''}`);
     }
   }
-  const p = await b.newPage();
+  const p = await (await b.newContext({ bypassCSP: true })).newPage();
   await p.goto(B + '/fragrances/oud-celeste'); await p.waitForLoadState('networkidle');
   await p.getByRole('button', { name: /add to bag/i }).first().click(); await p.waitForTimeout(700);
   ok((await scan(p)).length === 0, 'bag drawer: no violations');
@@ -85,7 +85,7 @@ const login = async (p, id) => {
   // Probes the effective hit area (incl. invisible hit-area pseudo-elements) at ±11.5 px
   // from the centre. Exempt: inline links inside text, sr-only, checkboxes inside their label.
   const { devices } = require('playwright');
-  const phone = await (await b.newContext({ ...devices['iPhone 13'] })).newPage();
+  const phone = await (await b.newContext({ ...devices['iPhone 13'], bypassCSP: true })).newPage();
   for (const u of ['/', '/fragrances', '/fragrances/ambre-imperial', '/collections', '/cart', '/login', '/register']) {
     await phone.goto(B + u, { waitUntil: 'networkidle' });
     const small = await phone.evaluate(async () => {

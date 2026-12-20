@@ -28,6 +28,8 @@ return Application::configure(basePath: dirname(__DIR__))
         // web group (see below), and errors/redirects must carry the headers too.
         $middleware->append(SecurityHeaders::class);
         $middleware->alias(['admin' => EnsureUserIsAdmin::class]);
+        // Browsers post CSP reports without a CSRF token (TD-057).
+        $middleware->validateCsrfTokens(except: ['csp-report']);
         // Authorise before route-model binding: otherwise a guest gets 404 for a
         // non-existent /admin/orders/{number} but a login redirect for a real one,
         // revealing which order numbers exist.

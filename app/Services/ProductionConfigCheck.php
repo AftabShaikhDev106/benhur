@@ -61,6 +61,9 @@ class ProductionConfigCheck
         if ($level === 'debug') {
             $add('warning', 'LOG_LEVEL', 'is "debug"; logs grow quickly and may contain request detail. Use warning or error.');
         }
+        if (config('security.csp_mode') !== 'enforce') {
+            $add('warning', 'CSP_MODE', 'is "'.config('security.csp_mode').'"; the Content-Security-Policy blocks nothing. Switch to enforce after a clean report-only period (TD-057).');
+        }
         if (config('storefront.checkout_enabled')) {
             $add('warning', 'CHECKOUT_ENABLED', 'is on; with no payment gateway, checkout creates unpaid orders that hold stock until cancelled (audit C1). Set false to pause ordering.');
         }

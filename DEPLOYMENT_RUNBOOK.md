@@ -44,6 +44,8 @@ MAIL_FROM_ADDRESS="concierge@<domain>"
 MAIL_FROM_NAME="Maison Benhur"
 
 STORE_REPORTING_TIMEZONE=Asia/Kolkata
+CSP_MODE=report                     # Content-Security-Policy: report first (violations logged via /csp-report),
+                                    # then enforce once staging logs are clean (TD-057)
 CHECKOUT_ENABLED=false              # pause online ordering until a payment gateway exists (audit C1);
                                     # true = signed-in clients place unpaid orders that hold stock
 UNPAID_RESERVATION_HOURS=           # leave EMPTY — expiry disabled by owner decision (TD-050)

@@ -21,6 +21,7 @@ use App\Http\Controllers\Auth\AuthenticatedSessionController;
 use App\Http\Controllers\Auth\PasswordResetController;
 use App\Http\Controllers\Auth\RegisteredUserController;
 use App\Http\Controllers\Checkout\CheckoutController;
+use App\Http\Controllers\CspReportController;
 use App\Http\Controllers\Newsletter\NewsletterController;
 use App\Http\Controllers\Storefront\CartController;
 use App\Http\Controllers\Storefront\CatalogueController;
@@ -48,6 +49,8 @@ Route::inertia('/search', 'storefront/SearchPage')->name('search');
 Route::inertia('/cart', 'storefront/CartPage')->name('cart');
 Route::inertia('/wishlist', 'storefront/WishlistPage')->name('wishlist');
 Route::get('/sitemap.xml', [SitemapController::class, 'sitemap'])->name('sitemap');
+// Browser CSP violation reports (TD-057); CSRF-exempt, throttled, logged in summary only.
+Route::post('/csp-report', CspReportController::class)->middleware('throttle:30,1,csp-report')->name('csp.report');
 Route::get('/robots.txt', [SitemapController::class, 'robots'])->name('robots');
 
 /*
