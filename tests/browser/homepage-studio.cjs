@@ -16,6 +16,7 @@ const ok = (c, m) => { if (!c) throw new Error('ASSERT: ' + m); console.log('✓
   await p.fill('input[name="hero.ctaHref"]', 'javascript:alert(1)');
   await p.getByRole('button', { name: 'Publish Homepage' }).click(); await p.waitForTimeout(900);
   ok(await p.locator('text=Use an internal path').count() > 0, 'unsafe link rejected with field error');
+  ok(await p.inputValue('input[name="hero.ctaHref"]') === 'javascript:alert(1)', 'refused publish keeps the edits in the editor');
   await p.fill('input[name="hero.ctaHref"]', '/fragrances');
 
   await p.fill('input[name="hero.heading"]', 'Nuit de Grasse');
@@ -43,5 +44,20 @@ const ok = (c, m) => { if (!c) throw new Error('ASSERT: ' + m); console.log('✓
     && (Number((hero.set.match(/-full-(\d+)/) || [])[1]) <= 480 || /-480\.webp 480w/.test(hero.set)),
     'uploaded hero served from a responsive WebP variant: ' + (hero && hero.current));
   await shop.screenshot({ path: OUT + '/homepage-public.png', fullPage: false });
+  // Revision history: the original homepage can be loaded back and republished.
+  await p.bringToFront(); await p.goto(B + '/admin/homepage');
+  const history = p.getByRole('list', { name: 'Published versions' });
+  ok(await history.locator('li').count() === 2, 'history lists the live version and the pre-history baseline');
+  await history.locator('li').nth(1).getByRole('button', { name: 'Load into editor' }).click();
+  await p.locator('text=An earlier version is in the editor').waitFor();
+  ok(await p.inputValue('input[name="hero.heading"]') !== 'Nuit de Grasse', 'earlier version loaded into the editor (not yet published)');
+  await shop.goto(B + '/');
+  ok(await shop.locator('h1, h2', { hasText: 'Nuit de Grasse' }).count() > 0, 'loading changes nothing on the storefront');
+  await p.getByRole('button', { name: 'Publish Homepage' }).click();
+  await p.locator('text=Homepage published').waitFor();
+  await shop.goto(B + '/');
+  ok(await shop.locator('h1, h2', { hasText: 'Nuit de Grasse' }).count() === 0, 'republishing restores the earlier homepage');
+  ok(await p.getByRole('list', { name: 'Published versions' }).locator('li').count() === 3, 'the restore is itself a new version');
+  await p.screenshot({ path: OUT + '/homepage-history.png', fullPage: false });
   ok(errs.length === 0, 'no console errors: ' + JSON.stringify(errs)); await b.close();
 })().catch(e => { console.error(e.message); process.exit(1); });

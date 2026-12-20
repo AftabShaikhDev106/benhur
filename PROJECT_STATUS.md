@@ -20,7 +20,7 @@ _Last updated: 2026-12-20 (session 7 — pre-launch audit remediation, no-decisi
 - `claude/amazing-thompson-ztirde` — sessions 2–4; left untouched at `91076c7` as a checkpoint.
 - (history) `claude/amazing-thompson-ztirde` was the active branch for sessions 2–4. Fast-forwarded (no rewrite) onto `claude/youthful-lamport-md30nz@f44e3e2` on 2026-12-18 with owner authorisation, then continued.
 - `claude/youthful-lamport-md30nz` — session 1 work (steps 1–5); left untouched as a checkpoint. Treat as frozen.
-- `main` — initial commit only. Nothing merged yet (owner decision).
+- `main` — fast-forwarded to `claude/amazing-thompson-hf72yx` on 2026-12-20 at the owner's request (no deployment; CI only runs on PRs/manual).
 
 ## Session 2 (2026-12-18) — what changed
 
@@ -63,7 +63,7 @@ _Last updated: 2026-12-20 (session 7 — pre-launch audit remediation, no-decisi
    - **Hygiene:** dead Phase 1 services and screenshot removed; README / FRONTEND_ARCHITECTURE / BACKEND_INTEGRATION_GUIDE rewritten for the actual architecture.
    - **D4** phone sign-in uses an expression index (35 ms → 0.02 ms at 50k users) · **D3** order history and dossier paginated (dossier totals in SQL) · **S9** fonts self-hosted (no third-party requests) · **F3** 24 px tap targets with a probe in the a11y flow · **E6** parallel last-unit checkout verified on a multi-process server (never oversold).
    - **Owner-neutral groundwork for blockers:** `CHECKOUT_ENABLED` switch (C1 interim, default on, TD-055) · atelier-editable **policy pages**, empty and unpublished until the owner writes them (C2, TD-056) · `benhur:health` + scheduler heartbeat + systemd/cron templates (D7/H2) · **CSP** nonce-based, report-only by default, proven clean under enforcement (S5, TD-057).
-   - **Checkpoint (unfinished):** Homepage Studio revision history (`homepage_revisions`, last 50, "Load into editor" → Publish to restore) and a fix so a refused publish no longer wipes the studio's unsaved edits. PHPUnit-tested; **browser flow and visual check still to do** (next session).
+   - **Checkpoint (unfinished):** Homepage Studio revision history (`homepage_revisions`, last 50, "Load into editor" → Publish to restore) and a fix so a refused publish no longer wipes the studio's unsaved edits. PHPUnit- and browser-tested (completed after the checkpoint, at the owner's request).
 4. **Three independent reviews** (subagents, fresh eyes): found a real 302-after-PUT/DELETE bug in F4, forwarded-host reset-link risk, cache races, blurry phone images (wrong `sizes`), uploads capped at 1600 px, editor text loss after a refused save, and weak tests — all fixed (`a79e565`, `7ab65e1`, `4cf0a83`).
 
 ## Session 6 (2026-12-19, from 09:21 IST) — owner decisions applied

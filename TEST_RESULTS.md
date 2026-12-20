@@ -328,5 +328,6 @@ Process note: at `889cca8` the commit-time PHPUnit run showed 10 "relation does 
 | `HomepageStudioTest` (+2): baseline + one revision per publish, history prop, `loadedRevision` only on request, loading changes nothing until published, restore = normal publish with validation, keeps newest 50, admin-only | ✅ |
 | `php artisan test` | ✅ **260 tests / 2956 assertions** |
 | `npx tsc -b` | ✅ |
-| Playwright for the new history panel and the "refused publish keeps edits" fix in the studio | ⬜ **not run** — the session was interrupted for several hours and resumed after the 13:00 IST window; committed as a checkpoint only |
+| Playwright `homepage-studio.cjs` (now 15 checks): refused publish keeps edits; history lists live + baseline; loading an earlier version changes nothing until Publish; republishing restores it and becomes a new version (completed on the owner's request after the checkpoint) | ✅ |
+| Final regression before merging to `main` | ✅ 260 PHPUnit, Pint, **15/15** browser flows |
 
