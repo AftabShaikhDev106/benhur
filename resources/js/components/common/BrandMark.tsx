@@ -18,7 +18,7 @@ export function BrandMark({ inverted = false, size = 'md' }: BrandMarkProps) {
           inverted ? 'text-ivory-50' : 'text-ink-950'
         }`}
       >
-        MAISON BENHUR
+        BENHUR
       </span>
       <span
         className={`mt-1 font-sans text-[8px] sm:text-[9px] uppercase tracking-[0.26em] sm:tracking-[0.32em] ${

@@ -25,7 +25,7 @@ const login = async (p, id) => {
     const p = await (await b.newContext({ bypassCSP: true })).newPage(); // axe is injected inline by the test
     p.on('pageerror', (e) => errs.push(e.message));
     if (who === 'customer') await login(p, 'camille.laurent@example.com');
-    if (who === 'admin') await login(p, 'atelier-admin@maisonbenhur.example');
+    if (who === 'admin') await login(p, 'atelier-admin@benhur.example');
     for (const u of urls) {
       await p.goto(B + u); await p.waitForLoadState('networkidle');
       const v = await scan(p);

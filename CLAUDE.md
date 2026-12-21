@@ -1,4 +1,4 @@
-# CLAUDE.md — MAISON BENHUR
+# CLAUDE.md — BENHUR
 
 Premium niche fragrance e-commerce. **Laravel 13 + Inertia 2 + React 18 + TypeScript + PostgreSQL 16.**
 Read `PROJECT_STATUS.md`, `IMPLEMENTATION_ROADMAP.md` and `TECHNICAL_DECISIONS.md` before working.

@@ -42,7 +42,7 @@ export function NewsletterUnsubscribePage({ email, unsubscribed, action }: Newsl
             }
           />
           {unsubscribed ? (
-            <div className="mt-8 inline-flex items-center gap-2 border border-maison-emerald/25 bg-maison-emerald/10 px-4 py-2 font-sans text-xs text-maison-emerald">
+            <div className="mt-8 inline-flex items-center gap-2 border border-benhur-emerald/25 bg-benhur-emerald/10 px-4 py-2 font-sans text-xs text-benhur-emerald">
               <Check className="h-3.5 w-3.5" />
               <span>Unsubscribed</span>
             </div>
@@ -51,11 +51,11 @@ export function NewsletterUnsubscribePage({ email, unsubscribed, action }: Newsl
               <Button type="button" variant="primary" size="lg" fullWidth disabled={submitting} onClick={confirm}>
                 {submitting ? 'Updating…' : 'Unsubscribe'}
               </Button>
-              {error && <p role="alert" className="mt-4 font-sans text-xs text-maison-burgundy">{error}</p>}
+              {error && <p role="alert" className="mt-4 font-sans text-xs text-benhur-burgundy">{error}</p>}
             </div>
           )}
           <div className="mt-8">
-            <Link to="/" className="editorial-link">Return to the Maison</Link>
+            <Link to="/" className="editorial-link">Return to Benhur</Link>
           </div>
         </div>
       </div>

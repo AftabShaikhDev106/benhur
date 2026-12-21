@@ -115,7 +115,7 @@ export function AccountLayout({ children }: { children?: ReactNode }) {
               <button
                 type="button"
                 onClick={handleSignOut}
-                className="flex w-full items-center gap-3 px-5 py-4 text-left font-sans text-xs uppercase tracking-editorial text-ink-500 transition-colors hover:bg-ivory-50 hover:text-maison-burgundy"
+                className="flex w-full items-center gap-3 px-5 py-4 text-left font-sans text-xs uppercase tracking-editorial text-ink-500 transition-colors hover:bg-ivory-50 hover:text-benhur-burgundy"
               >
                 <LogOut className="h-4 w-4 stroke-[1.4]" />
                 <span>Sign Out</span>

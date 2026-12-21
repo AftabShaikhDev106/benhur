@@ -13,9 +13,9 @@ export function PolicyPage({ page }: PolicyPageProps) {
     return (
       <section className="py-24">
         <div className="editorial-container text-center">
-          <EditorialHeading as="h1" align="center" eyebrow="Maison Benhur" title="Page Unavailable" description="This page is not available at the moment." />
+          <EditorialHeading as="h1" align="center" eyebrow="Benhur" title="Page Unavailable" description="This page is not available at the moment." />
           <div className="mt-8">
-            <Link to="/" className="editorial-link">Return to the Maison</Link>
+            <Link to="/" className="editorial-link">Return to Benhur</Link>
           </div>
         </div>
       </section>
@@ -26,7 +26,7 @@ export function PolicyPage({ page }: PolicyPageProps) {
     <section className="py-16 lg:py-24">
       <div className="editorial-container">
         <div className="mx-auto max-w-2xl">
-          <EditorialHeading as="h1" align="left" eyebrow="Maison Benhur" title={page.title} />
+          <EditorialHeading as="h1" align="left" eyebrow="Benhur" title={page.title} />
           {page.updatedAt && (
             <p className="mt-4 font-sans text-[11px] uppercase tracking-editorial text-ink-500">
               Last updated {formatDate(page.updatedAt)}

@@ -2,9 +2,9 @@ import type { StoreSettings } from '@/types';
 import { DEFAULT_CURRENCY } from '@/utils/currency';
 
 export const MOCK_SETTINGS: StoreSettings = {
-  brandName: 'Maison Benhur',
+  brandName: 'Benhur',
   tagline: 'Haute Parfumerie · Paris & Grasse',
-  contactEmail: 'concierge@maisonbenhur.example',
+  contactEmail: 'concierge@benhur.example',
   conciergePhone: '+91 22 6128 1924',
   currency: DEFAULT_CURRENCY,
   complimentaryShippingThreshold: 15000,

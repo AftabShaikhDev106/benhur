@@ -37,7 +37,7 @@ const ok = (c, m) => { if (!c) throw new Error('ASSERT: ' + m); console.log('✓
   // the browser held the current storefront catalogue before entering the atelier.
   php("App\\Models\\Product::where('slug','oud-celeste')->first()->update(['status' => 'draft']);");
   await p.goto(B + '/login?mode=admin');
-  await p.fill('input[name=identifier], #identifier', 'atelier-admin@maisonbenhur.example'); await p.fill('input[type=password]', 'password');
+  await p.fill('input[name=identifier], #identifier', 'atelier-admin@benhur.example'); await p.fill('input[type=password]', 'password');
   await p.locator('form button[type=submit]').first().click(); await p.waitForURL(/\/admin$/);
   await clickAndWait(p.getByRole('link', { name: 'View Storefront' }).first(), B + '/');
   ok(lastVisit().props.includes('catalog'), 'storefront catalogue (current version) received');

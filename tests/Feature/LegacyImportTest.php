@@ -143,9 +143,9 @@ class LegacyImportTest extends TestCase
         Storage::fake('local');
         $fixture = $this->fixture();
         $dump = [
-            'maison_benhur_v2_collections' => json_encode($fixture['collections']),
-            'maison_benhur_v2_products' => json_encode($fixture['products']),
-            'maison_benhur_v2_cart' => '[]',
+            'benhur_v2_collections' => json_encode($fixture['collections']),
+            'benhur_v2_products' => json_encode($fixture['products']),
+            'benhur_v2_cart' => '[]',
         ];
         $path = tempnam(sys_get_temp_dir(), 'mb').'.json';
         file_put_contents($path, json_encode($dump));

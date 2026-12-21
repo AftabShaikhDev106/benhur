@@ -130,7 +130,7 @@ export function WishlistPage() {
                   Your Wishlist is Currently Empty
                 </h2>
                 <p className="mt-3 font-sans text-xs leading-relaxed text-ink-500 sm:text-sm">
-                  Save fragrances as you explore the Maison catalogue to compare notes, bottle volumes, and collections.
+                  Save fragrances as you explore the Benhur catalogue to compare notes, bottle volumes, and collections.
                 </p>
                 <div className="mt-8 flex flex-wrap justify-center gap-3">
                   <ButtonLink to="/fragrances" variant="primary" size="lg">
@@ -238,7 +238,7 @@ export function WishlistPage() {
                             type="button"
                             onClick={() => removeFromWishlist(product.id)}
                             aria-label={`Remove ${product.name} from wishlist`}
-                            className="flex items-center justify-center border border-sand-200 bg-ivory-100 px-3 text-ink-600 transition-colors hover:border-ink-950 hover:text-maison-burgundy"
+                            className="flex items-center justify-center border border-sand-200 bg-ivory-100 px-3 text-ink-600 transition-colors hover:border-ink-950 hover:text-benhur-burgundy"
                           >
                             <Trash2 className="h-3.5 w-3.5 stroke-[1.4]" />
                           </button>

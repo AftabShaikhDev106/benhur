@@ -16,11 +16,11 @@ use Illuminate\Support\Str;
  */
 class Seo
 {
-    public const SUFFIX = ' — MAISON BENHUR';
+    public const SUFFIX = ' — BENHUR';
 
-    public const DEFAULT_TITLE = 'MAISON BENHUR — Haute Parfumerie · Paris & Grasse';
+    public const DEFAULT_TITLE = 'BENHUR — Haute Parfumerie · Paris & Grasse';
 
-    public const DEFAULT_DESCRIPTION = 'Maison Benhur — High perfumery composed in Grasse. Discover rare extracts, botanical infusions, and architectural flacons.';
+    public const DEFAULT_DESCRIPTION = 'Benhur — High perfumery composed in Grasse. Discover rare extracts, botanical infusions, and architectural flacons.';
 
     /** Areas that must not be indexed (personal, transactional or utility pages). */
     private const PRIVATE_PATTERNS = [

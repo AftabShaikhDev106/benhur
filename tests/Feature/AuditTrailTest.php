@@ -54,7 +54,7 @@ class AuditTrailTest extends TestCase
     public function test_settings_change_records_who_changed_which_fields(): void
     {
         $before = $this->settingsPayload();
-        $this->actingAs($this->admin)->put('/admin/settings', $this->settingsPayload(['standardShippingFee' => 725, 'brandName' => 'Maison Benhur Paris']))
+        $this->actingAs($this->admin)->put('/admin/settings', $this->settingsPayload(['standardShippingFee' => 725, 'brandName' => 'Benhur Paris']))
             ->assertSessionHasNoErrors();
 
         $entry = AuditLog::sole();

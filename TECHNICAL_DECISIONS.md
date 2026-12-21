@@ -1,4 +1,4 @@
-# TECHNICAL DECISIONS — MAISON BENHUR
+# TECHNICAL DECISIONS — BENHUR
 
 ## TD-001 Integrated Laravel + Inertia app at repository root
 Laravel lives at the repo root; the React app moved from `src/` to `resources/js/` with `git mv` (history preserved). The CSS entry moved to `resources/css/app.css`. No separate SPA, no REST layer for page data.

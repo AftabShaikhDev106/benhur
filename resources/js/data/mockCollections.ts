@@ -55,7 +55,7 @@ export const MOCK_COLLECTIONS: Collection[] = [
     slug: 'archives-1924',
     subtitle: 'Heritage Editions · Numbered Flacons',
     description:
-      'Re-editions of Maison Benhur’s foundational formulas from our 1924 Rue Saint-Honoré apothecary.',
+      'Re-editions of Benhur’s foundational formulas from our 1924 Rue Saint-Honoré apothecary.',
     editorialStory:
       'Preserved in leather-bound ledgers for a century, these chypres and powdery ambers remain the soul of the House.',
     heroImage: '/images/flacon-ambre-imperial.jpg',

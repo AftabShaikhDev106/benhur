@@ -65,7 +65,7 @@ export function AdminNewsletterPage({ subscribers, pagination, filters, statusCo
           <h1 className="mt-1 font-serif text-4xl text-ink-950">Private Salon List</h1>
           <p className="mt-2 max-w-2xl font-sans text-xs text-ink-500">
             Addresses collected by the storefront newsletter forms (double opt-in). Only “Subscribed” addresses have confirmed by
-            email — export those for a mailing tool. No campaigns are sent from the Maison.
+            email — export those for a mailing tool. No campaigns are sent from Benhur.
           </p>
         </div>
         <a

@@ -9,7 +9,7 @@ use Illuminate\Support\Facades\Storage;
 /**
  * Imports Phase 1 data from a JSON file. Accepts either the seed fixture shape
  * ({collections, products, customers, orders, homepage, settings}) or a raw
- * browser localStorage dump keyed by `maison_benhur_v2_*` (values may be JSON strings).
+ * browser localStorage dump keyed by `benhur_v2_*` (values may be JSON strings).
  */
 class ImportLegacyData extends Command
 {
@@ -21,12 +21,12 @@ class ImportLegacyData extends Command
     protected $description = 'Import Phase 1 (localStorage/mock) storefront data into PostgreSQL';
 
     private const KEY_MAP = [
-        'maison_benhur_v2_collections' => 'collections',
-        'maison_benhur_v2_products' => 'products',
-        'maison_benhur_v2_customers' => 'customers',
-        'maison_benhur_v2_orders' => 'orders',
-        'maison_benhur_v2_homepage' => 'homepage',
-        'maison_benhur_v2_settings' => 'settings',
+        'benhur_v2_collections' => 'collections',
+        'benhur_v2_products' => 'products',
+        'benhur_v2_customers' => 'customers',
+        'benhur_v2_orders' => 'orders',
+        'benhur_v2_homepage' => 'homepage',
+        'benhur_v2_settings' => 'settings',
     ];
 
     public function handle(ImportLegacyStorefrontData $import): int

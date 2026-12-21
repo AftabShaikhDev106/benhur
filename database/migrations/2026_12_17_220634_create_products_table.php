@@ -19,7 +19,7 @@ return new class extends Migration
             $table->string('name');
             $table->string('slug')->unique();
             $table->string('sku')->unique(); // reference SKU; sellable SKUs live on variants
-            $table->string('brand')->default('Maison Benhur');
+            $table->string('brand')->default('Benhur');
             $table->string('short_description', 500)->default('');
             $table->text('full_description');
             $table->char('currency', 3)->default('INR');

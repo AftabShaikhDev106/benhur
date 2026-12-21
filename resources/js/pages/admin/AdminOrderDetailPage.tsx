@@ -94,7 +94,7 @@ export function AdminOrderDetailPage({ order, allowedTransitions, events }: Admi
       </div>
 
       {flash.message && (
-        <div className={`flex items-center gap-2 border px-4 py-3 font-sans text-xs ${flash.tone === 'error' ? 'border-maison-burgundy/30 bg-maison-burgundy/5 text-maison-burgundy' : 'border-maison-emerald/30 bg-maison-emerald/10 text-maison-emerald'}`}>
+        <div className={`flex items-center gap-2 border px-4 py-3 font-sans text-xs ${flash.tone === 'error' ? 'border-benhur-burgundy/30 bg-benhur-burgundy/5 text-benhur-burgundy' : 'border-benhur-emerald/30 bg-benhur-emerald/10 text-benhur-emerald'}`}>
           {flash.tone === 'error' ? <AlertCircle className="h-4 w-4" /> : <Check className="h-4 w-4" />}
           <span>{flash.message}</span>
         </div>
@@ -166,7 +166,7 @@ export function AdminOrderDetailPage({ order, allowedTransitions, events }: Admi
                 </label>
                 <textarea id="note" rows={2} maxLength={500} value={note} onChange={(e) => setNote(e.target.value)}
                   className="w-full border border-sand-200 bg-ivory-50 px-3 py-2 font-sans text-sm text-ink-950 focus:border-ink-950 focus:outline-none" />
-                {error && <p className="font-sans text-xs text-maison-burgundy">{error}</p>}
+                {error && <p className="font-sans text-xs text-benhur-burgundy">{error}</p>}
                 {forward.map((status) => (
                   <Button key={status} type="button" variant="primary" fullWidth disabled={submitting} onClick={() => changeStatus(status)}>
                     {ACTION_LABELS[status] ?? status}
@@ -178,8 +178,8 @@ export function AdminOrderDetailPage({ order, allowedTransitions, events }: Admi
                   </Button>
                 )}
                 {canCancel && confirmCancel && (
-                  <div className="space-y-2 border border-maison-burgundy/30 bg-maison-burgundy/5 p-3">
-                    <p className="font-sans text-xs text-maison-burgundy">
+                  <div className="space-y-2 border border-benhur-burgundy/30 bg-benhur-burgundy/5 p-3">
+                    <p className="font-sans text-xs text-benhur-burgundy">
                       Cancel {order.orderNumber}?{' '}
                       {order.stockReserved && !order.stockReleasedAt
                         ? 'Its reserved units will be returned to inventory.'

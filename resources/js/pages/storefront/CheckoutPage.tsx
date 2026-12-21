@@ -99,7 +99,7 @@ export function CheckoutPage({ addresses }: CheckoutPageProps) {
               align="left"
               eyebrow="Client Concierge"
               title="Checkout"
-              description="Confirm your courier destination and review your selection. Prices and availability are verified by the Maison when you place your order."
+              description="Confirm your courier destination and review your selection. Prices and availability are verified by Benhur when you place your order."
             />
             <Link to="/cart" className="editorial-link shrink-0">
               <ArrowLeft className="h-3.5 w-3.5" />
@@ -114,7 +114,7 @@ export function CheckoutPage({ addresses }: CheckoutPageProps) {
           {/* Delivery */}
           <div className="space-y-6 lg:col-span-7">
             {(flash.message && flash.tone === 'error') || formError ? (
-              <div className="flex items-start gap-2 border border-maison-burgundy/30 bg-maison-burgundy/5 px-4 py-3 font-sans text-xs text-maison-burgundy">
+              <div className="flex items-start gap-2 border border-benhur-burgundy/30 bg-benhur-burgundy/5 px-4 py-3 font-sans text-xs text-benhur-burgundy">
                 <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
                 <span>{formError ?? flash.message}</span>
               </div>
@@ -246,7 +246,7 @@ export function CheckoutPage({ addresses }: CheckoutPageProps) {
                           {item.volume} · Qty {item.quantity}
                         </p>
                         {item.unavailableReason && (
-                          <p className="mt-1 font-sans text-[11px] text-maison-burgundy">{item.unavailableReason}</p>
+                          <p className="mt-1 font-sans text-[11px] text-benhur-burgundy">{item.unavailableReason}</p>
                         )}
                       </div>
                       <span className="font-sans text-sm text-ink-950">
@@ -266,7 +266,7 @@ export function CheckoutPage({ addresses }: CheckoutPageProps) {
                   <dt className="text-ink-600">Courier Shipping</dt>
                   <dd className="font-medium text-ink-950">
                     {summary.shippingFee === 0 ? (
-                      <span className="text-maison-emerald">Complimentary</span>
+                      <span className="text-benhur-emerald">Complimentary</span>
                     ) : (
                       formatPrice(summary.shippingFee, settings.currency)
                     )}
@@ -290,7 +290,7 @@ export function CheckoutPage({ addresses }: CheckoutPageProps) {
               </div>
 
               {blocked && summary.items.length > 0 && (
-                <p className="mt-4 border border-maison-burgundy/30 bg-maison-burgundy/5 p-3 font-sans text-xs text-maison-burgundy">
+                <p className="mt-4 border border-benhur-burgundy/30 bg-benhur-burgundy/5 p-3 font-sans text-xs text-benhur-burgundy">
                   Please return to your bag to adjust unavailable items.
                 </p>
               )}
@@ -316,7 +316,7 @@ export function CheckoutPage({ addresses }: CheckoutPageProps) {
               </div>
               <p className="mt-3 flex items-center justify-center gap-1.5 font-sans text-[11px] text-ink-500">
                 <Check className="h-3 w-3" />
-                Totals verified by the Maison before your order is recorded
+                Totals verified by Benhur before your order is recorded
               </p>
             </div>
           </div>

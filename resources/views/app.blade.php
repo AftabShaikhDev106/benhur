@@ -11,7 +11,7 @@
     <meta name="description" content="{{ $seo['description'] }}" inertia="description" />
     <meta name="robots" content="{{ $seo['robots'] }}" inertia="robots" />
     <link rel="canonical" href="{{ $seo['canonical'] }}" inertia="canonical" />
-    <meta property="og:site_name" content="Maison Benhur" />
+    <meta property="og:site_name" content="Benhur" />
     <meta property="og:title" content="{{ $seo['fullTitle'] }}" inertia="og:title" />
     <meta property="og:description" content="{{ $seo['description'] }}" inertia="og:description" />
     <meta property="og:type" content="{{ $seo['type'] }}" inertia="og:type" />

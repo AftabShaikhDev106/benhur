@@ -6,7 +6,7 @@ const ok = (c, m) => { if (!c) throw new Error('ASSERT: ' + m); console.log('✓
   const b = await chromium.launch(); const p = await b.newPage(); const errs = [];
   p.on('pageerror', e => errs.push(e.message)); p.on('console', m => m.type() === 'error' && errs.push(m.text()));
   await p.goto(B + '/admin'); ok(/\/login\?mode=admin/.test(p.url()), 'guest → admin login');
-  await p.fill('input[name=identifier], #identifier', 'atelier-admin@maisonbenhur.example'); await p.fill('input[type=password]', 'password');
+  await p.fill('input[name=identifier], #identifier', 'atelier-admin@benhur.example'); await p.fill('input[type=password]', 'password');
   await p.locator('main form button[type=submit], form button[type=submit]').first().click(); await p.waitForURL(/\/admin$/);
   ok(true, 'admin dashboard reached');
   await p.goto(B + '/admin/products'); ok(await p.locator('text=Oud Céleste').count() > 0, 'product list renders from DB');

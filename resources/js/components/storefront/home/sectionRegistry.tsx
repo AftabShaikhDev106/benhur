@@ -60,7 +60,7 @@ function BestsellersSection({ config, products, onQuickView }: HomepageSectionPr
   const items = resolveShelfProducts(products, config.bestsellerProductIds, 'bestseller');
   return (
     <ProductShelfSection
-      eyebrow="Les Iconiques de la Maison"
+      eyebrow="Les Iconiques de Benhur"
       title="Bestsellers"
       ctaLabel="Shop Iconics"
       ctaHref="/fragrances?bestseller=true"

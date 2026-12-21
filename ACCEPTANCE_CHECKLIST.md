@@ -1,4 +1,4 @@
-# ACCEPTANCE CHECKLIST — MAISON BENHUR
+# ACCEPTANCE CHECKLIST — BENHUR
 
 Tick only with evidence (test name, command output or screenshot noted in `TEST_RESULTS.md`).
 

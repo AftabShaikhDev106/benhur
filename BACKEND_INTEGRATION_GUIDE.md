@@ -1,4 +1,4 @@
-# Backend Integration Guide — Maison Benhur
+# Backend Integration Guide — Benhur
 
 The Phase 1 plan in this file (replacing `localStorage` services with a REST API) is **superseded**: the approved architecture is one Laravel + Inertia application (see `CLAUDE.md`, `TECHNICAL_DECISIONS.md`). This guide describes how features are connected today.
 

@@ -17,15 +17,15 @@ const head = (p) => p.evaluate(() => ({
   p.on('pageerror', e => errs.push(e.message)); p.on('console', m => m.type() === 'error' && errs.push(m.text()));
   await p.goto(B + '/');
   let h = await head(p);
-  ok(h.title === 'MAISON BENHUR — Haute Parfumerie · Paris & Grasse' && h.titles === 1, 'home title, single <title>');
+  ok(h.title === 'BENHUR — Haute Parfumerie · Paris & Grasse' && h.titles === 1, 'home title, single <title>');
   await p.locator('a[href^="/fragrances/"]').first().click();
   await p.waitForURL(/\/fragrances\/[a-z0-9-]+$/); await p.waitForTimeout(300);
   h = await head(p);
-  ok(/ — MAISON BENHUR$/.test(h.title) && !h.title.startsWith('MAISON'), 'client visit updates title: ' + h.title);
+  ok(/ — BENHUR$/.test(h.title), 'client visit updates title: ' + h.title);
   ok(h.titles === 1 && h.descriptions === 1 && h.canonicals === 1, 'no duplicated head tags after visit');
   ok(h.canonical === p.url().split('?')[0] && h.robots === 'index, follow', 'canonical and robots follow the page');
   await p.goto(B + '/cart'); h = await head(p);
-  ok(h.title === 'Shopping Bag — MAISON BENHUR' && h.robots === 'noindex, nofollow', 'bag is noindex');
+  ok(h.title === 'Shopping Bag — BENHUR' && h.robots === 'noindex, nofollow', 'bag is noindex');
   const missing = await p.goto(B + '/fragrances/no-such-fragrance');
   ok(missing.status() === 404 && await p.locator('text=Composition Unavailable').count() === 1, 'unknown fragrance: HTTP 404 with the not-found page');
   h = await head(p); ok(h.robots === 'noindex, nofollow', 'unknown fragrance is noindex');

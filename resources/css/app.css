@@ -38,10 +38,10 @@
   --color-gold-600: #7D5E38;
   --color-gold-700: #6A4F2E; /* gold button hover only (7.3:1 with ivory text) */
 
-  --color-maison-emerald: #23382F;
-  --color-maison-amber: #7B4624;
-  --color-maison-burgundy: #4B1F24;
-  --color-maison-slate: #474A4E;
+  --color-benhur-emerald: #23382F;
+  --color-benhur-amber: #7B4624;
+  --color-benhur-burgundy: #4B1F24;
+  --color-benhur-slate: #474A4E;
 
   /* Letter Spacing */
   --tracking-editorial: 0.18em;

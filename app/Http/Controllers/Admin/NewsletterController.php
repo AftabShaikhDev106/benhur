@@ -70,7 +70,7 @@ class NewsletterController extends Controller
                 }
             });
             fclose($out);
-        }, 'maison-benhur-salon-'.now()->format('Y-m-d').'.csv', ['Content-Type' => 'text/csv; charset=UTF-8']);
+        }, 'benhur-salon-'.now()->format('Y-m-d').'.csv', ['Content-Type' => 'text/csv; charset=UTF-8']);
     }
 
     /** Neutralise spreadsheet formula injection (=, +, -, @, |, tab, CR at the start of a cell, after optional spaces). */

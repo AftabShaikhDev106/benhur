@@ -133,7 +133,7 @@ class PasswordResetTest extends TestCase
             $html = (string) $mail->render();
             $text = view($mail->view['text'], $mail->viewData)->render();
 
-            return $mail->subject === 'Reset your Maison Benhur password'
+            return $mail->subject === 'Reset your Benhur password'
                 && str_contains($html, 'Choose a new password')
                 && str_contains($html, 'valid for 60 minutes')
                 && str_contains($html, e($mail->actionUrl))

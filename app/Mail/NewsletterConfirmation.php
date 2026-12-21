@@ -30,7 +30,7 @@ class NewsletterConfirmation extends Mailable implements ShouldBeEncrypted, Shou
 
     public function envelope(): Envelope
     {
-        $brand = app(Catalogue::class)->settings()['brandName'] ?? 'Maison Benhur';
+        $brand = app(Catalogue::class)->settings()['brandName'] ?? 'Benhur';
 
         return new Envelope(subject: "Confirm your {$brand} Private Salon subscription");
     }
@@ -45,7 +45,7 @@ class NewsletterConfirmation extends Mailable implements ShouldBeEncrypted, Shou
             with: [
                 'url' => $this->confirmUrl,
                 'unsubscribeUrl' => $this->unsubscribeUrl,
-                'brand' => $settings['brandName'] ?? 'Maison Benhur',
+                'brand' => $settings['brandName'] ?? 'Benhur',
                 'tagline' => $settings['tagline'] ?? '',
                 'concierge' => $settings['contactEmail'] ?? null,
                 'hours' => max(1, (int) config('newsletter.confirmation_hours', 48)),

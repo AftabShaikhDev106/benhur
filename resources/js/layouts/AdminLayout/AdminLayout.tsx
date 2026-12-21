@@ -136,7 +136,7 @@ export function AdminLayout({ children }: { children?: ReactNode }) {
             <BrandMark inverted size="sm" />
           </Link>
           <p className="mt-3 font-sans text-[10px] uppercase tracking-editorial text-sand-400">
-            Maison Atelier Console
+            Benhur Atelier Console
           </p>
         </div>
 
@@ -219,7 +219,7 @@ export function AdminLayout({ children }: { children?: ReactNode }) {
               <Menu className="h-5 w-5" />
             </button>
             <span className="truncate font-sans text-[11px] uppercase tracking-editorial text-ink-500">
-              <span className="hidden sm:inline">Maison Atelier Console</span>
+              <span className="hidden sm:inline">Benhur Atelier Console</span>
               <span className="sm:hidden">Atelier Admin</span>
             </span>
           </div>

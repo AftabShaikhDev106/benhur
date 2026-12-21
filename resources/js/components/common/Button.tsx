@@ -31,7 +31,7 @@ const VARIANT_CLASSES: Record<ButtonVariant, string> = {
     // hover deepens within the gold family (gold-700, 7.3:1).
     'bg-gold-600 text-ivory-50 border border-gold-600 hover:bg-gold-700 hover:border-gold-700',
   danger:
-    'bg-maison-burgundy text-ivory-50 border border-maison-burgundy hover:opacity-90',
+    'bg-benhur-burgundy text-ivory-50 border border-benhur-burgundy hover:opacity-90',
 };
 
 const SIZE_CLASSES: Record<ButtonSize, string> = {

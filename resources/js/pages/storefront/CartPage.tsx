@@ -185,8 +185,8 @@ export function CartPage() {
                             </div>
 
                             {availability.unavailableReason && (
-                              <div className="flex flex-wrap items-center justify-between gap-3 border border-maison-burgundy/30 bg-maison-burgundy/5 px-3.5 py-2.5">
-                                <div className="flex items-center gap-2 font-sans text-xs text-maison-burgundy">
+                              <div className="flex flex-wrap items-center justify-between gap-3 border border-benhur-burgundy/30 bg-benhur-burgundy/5 px-3.5 py-2.5">
+                                <div className="flex items-center gap-2 font-sans text-xs text-benhur-burgundy">
                                   <AlertCircle className="h-4 w-4 shrink-0" />
                                   <span>{availability.unavailableReason}</span>
                                 </div>
@@ -238,7 +238,7 @@ export function CartPage() {
                               <button
                                 type="button"
                                 onClick={() => removeItem(item.variantId)}
-                                className="inline-flex items-center gap-1.5 font-sans text-[11px] uppercase tracking-editorial text-ink-500 transition-colors hover:text-maison-burgundy"
+                                className="inline-flex items-center gap-1.5 font-sans text-[11px] uppercase tracking-editorial text-ink-500 transition-colors hover:text-benhur-burgundy"
                               >
                                 <Trash2 className="h-3.5 w-3.5 stroke-[1.4]" />
                                 Remove
@@ -254,7 +254,7 @@ export function CartPage() {
                 {/* Clear Bag with Inline Confirmation */}
                 <div className="flex flex-wrap items-center justify-between gap-4 border border-sand-200 bg-ivory-100 px-5 py-4">
                   <span className="font-sans text-xs text-ink-500">
-                    Your bag is kept securely with the Maison — prices and availability are confirmed live.
+                    Your bag is kept securely with Benhur — prices and availability are confirmed live.
                   </span>
 
                   {confirmClear ? (
@@ -311,7 +311,7 @@ export function CartPage() {
                       <dt className="text-ink-600">Courier Shipping</dt>
                       <dd className="font-medium text-ink-950">
                         {shippingFee === 0 ? (
-                          <span className="text-maison-emerald">Complimentary</span>
+                          <span className="text-benhur-emerald">Complimentary</span>
                         ) : (
                           formatPrice(shippingFee, settings.currency)
                         )}
@@ -333,7 +333,7 @@ export function CartPage() {
                   )}
 
                   {hasUnavailableItems && (
-                    <p className="mt-4 border border-maison-burgundy/30 bg-maison-burgundy/5 p-3 font-sans text-xs text-maison-burgundy">
+                    <p className="mt-4 border border-benhur-burgundy/30 bg-benhur-burgundy/5 p-3 font-sans text-xs text-benhur-burgundy">
                       Please remove or adjust unavailable items before proceeding to checkout.
                     </p>
                   )}
@@ -358,7 +358,7 @@ export function CartPage() {
                     </Button>
                   </div>
                   <p className="mt-4 font-sans text-[11px] leading-relaxed text-ink-500">
-                    Final totals are calculated and confirmed by the Maison at checkout.
+                    Final totals are calculated and confirmed by Benhur at checkout.
                   </p>
                 </div>
               </div>

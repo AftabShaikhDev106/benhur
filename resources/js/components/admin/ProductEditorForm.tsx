@@ -117,7 +117,7 @@ function NoteTagsField({
           }}
           placeholder={placeholder}
           className={`w-full border bg-ivory-50 px-3.5 py-2 font-sans text-sm text-ink-950 placeholder:text-ink-400 focus:border-ink-950 focus:outline-none ${
-            error ? 'border-maison-burgundy' : 'border-sand-200'
+            error ? 'border-benhur-burgundy' : 'border-sand-200'
           }`}
         />
         <Button
@@ -142,7 +142,7 @@ function NoteTagsField({
                 type="button"
                 onClick={() => onChange(values.filter((v) => v !== note))}
                 aria-label={`Remove ${note}`}
-                className="text-ink-500 hover:text-maison-burgundy"
+                className="text-ink-500 hover:text-benhur-burgundy"
               >
                 <X className="h-3 w-3" />
               </button>
@@ -153,7 +153,7 @@ function NoteTagsField({
         <p className="font-sans text-[11px] text-ink-500">No notes added yet.</p>
       )}
 
-      {error && <p className="font-sans text-xs text-maison-burgundy">{error}</p>}
+      {error && <p className="font-sans text-xs text-benhur-burgundy">{error}</p>}
     </div>
   );
 }
@@ -235,7 +235,7 @@ function buildEditorValues(
     name: initialProduct?.name ?? '',
     slug: initialProduct?.slug ?? '',
     sku: initialProduct?.sku ?? '',
-    brand: initialProduct?.brand ?? 'MAISON BENHUR',
+    brand: initialProduct?.brand ?? 'BENHUR',
     collectionId: defaultCollectionId,
     shortDescription: initialProduct?.shortDescription ?? '',
     fullDescription: initialProduct?.fullDescription ?? '',
@@ -744,10 +744,10 @@ export function ProductEditorForm({ mode, initialProduct }: ProductEditorFormPro
       {shownFeedback && (
         <div
           role="status"
-          className="flex flex-wrap items-center justify-between gap-3 border border-maison-emerald/35 bg-maison-emerald/10 px-4 py-3 font-sans text-xs text-ink-950"
+          className="flex flex-wrap items-center justify-between gap-3 border border-benhur-emerald/35 bg-benhur-emerald/10 px-4 py-3 font-sans text-xs text-ink-950"
         >
           <div className="flex items-center gap-2">
-            <Sparkles className="h-4 w-4 text-maison-emerald" />
+            <Sparkles className="h-4 w-4 text-benhur-emerald" />
             <span>{shownFeedback}</span>
           </div>
           {initialProduct && (
@@ -765,7 +765,7 @@ export function ProductEditorForm({ mode, initialProduct }: ProductEditorFormPro
       {Object.keys(errors).length > 0 && (
         <div
           role="alert"
-          className="flex items-start gap-2.5 border border-maison-burgundy/40 bg-maison-burgundy/10 px-4 py-3 font-sans text-xs text-maison-burgundy"
+          className="flex items-start gap-2.5 border border-benhur-burgundy/40 bg-benhur-burgundy/10 px-4 py-3 font-sans text-xs text-benhur-burgundy"
         >
           <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
           <div>
@@ -827,7 +827,7 @@ export function ProductEditorForm({ mode, initialProduct }: ProductEditorFormPro
           />
 
           <Input
-            label="Maison / Brand *"
+            label="Brand *"
             error={errors.brand?.message}
             {...register('brand')}
           />
@@ -895,12 +895,12 @@ export function ProductEditorForm({ mode, initialProduct }: ProductEditorFormPro
               type="text"
               placeholder="A concise sensory summary for cards and previews..."
               className={`w-full border bg-ivory-50 px-3.5 py-2.5 font-sans text-sm text-ink-950 placeholder:text-ink-400 focus:border-ink-950 focus:outline-none ${
-                errors.shortDescription ? 'border-maison-burgundy' : 'border-sand-200'
+                errors.shortDescription ? 'border-benhur-burgundy' : 'border-sand-200'
               }`}
               {...register('shortDescription')}
             />
             {errors.shortDescription && (
-              <p className="mt-1 font-sans text-xs text-maison-burgundy">
+              <p className="mt-1 font-sans text-xs text-benhur-burgundy">
                 {errors.shortDescription.message}
               </p>
             )}
@@ -918,12 +918,12 @@ export function ProductEditorForm({ mode, initialProduct }: ProductEditorFormPro
               rows={4}
               placeholder="Describe the inspiration, accord architecture, and drydown..."
               className={`w-full border bg-ivory-50 px-3.5 py-2.5 font-sans text-sm text-ink-950 placeholder:text-ink-400 focus:border-ink-950 focus:outline-none ${
-                errors.fullDescription ? 'border-maison-burgundy' : 'border-sand-200'
+                errors.fullDescription ? 'border-benhur-burgundy' : 'border-sand-200'
               }`}
               {...register('fullDescription')}
             />
             {errors.fullDescription && (
-              <p className="mt-1 font-sans text-xs text-maison-burgundy">
+              <p className="mt-1 font-sans text-xs text-benhur-burgundy">
                 {errors.fullDescription.message}
               </p>
             )}
@@ -1074,7 +1074,7 @@ export function ProductEditorForm({ mode, initialProduct }: ProductEditorFormPro
               value={selectedPresetPath}
               onChange={(e) => setSelectedPresetPath(e.target.value)}
             >
-              <option value="">Choose an existing maison photo...</option>
+              <option value="">Choose an existing Benhur photo...</option>
               {STUDIO_IMAGE_PRESETS.map((preset) => (
                 <option key={preset.path} value={preset.path}>
                   {preset.label}
@@ -1118,7 +1118,7 @@ export function ProductEditorForm({ mode, initialProduct }: ProductEditorFormPro
         </div>
 
         {(imageError || errors.images?.message) && (
-          <p className="mt-3 font-sans text-xs text-maison-burgundy">
+          <p className="mt-3 font-sans text-xs text-benhur-burgundy">
             {imageError || errors.images?.message}
           </p>
         )}
@@ -1185,7 +1185,7 @@ export function ProductEditorForm({ mode, initialProduct }: ProductEditorFormPro
                       type="button"
                       onClick={() => removeImage(index)}
                       aria-label={`Remove image ${index + 1}`}
-                      className="border border-sand-200 p-1.5 text-maison-burgundy hover:border-maison-burgundy"
+                      className="border border-sand-200 p-1.5 text-benhur-burgundy hover:border-benhur-burgundy"
                     >
                       <Trash2 className="h-3 w-3" />
                     </button>
@@ -1249,7 +1249,7 @@ export function ProductEditorForm({ mode, initialProduct }: ProductEditorFormPro
         </div>
 
         {errors.variants?.message && (
-          <p className="mb-3 font-sans text-xs text-maison-burgundy">
+          <p className="mb-3 font-sans text-xs text-benhur-burgundy">
             {errors.variants.message}
           </p>
         )}
@@ -1291,7 +1291,7 @@ export function ProductEditorForm({ mode, initialProduct }: ProductEditorFormPro
                       type="button"
                       onClick={() => remove(index)}
                       aria-label={`Remove variant ${index + 1}`}
-                      className="inline-flex items-center gap-1 font-sans text-[10px] uppercase tracking-editorial text-maison-burgundy hover:underline"
+                      className="inline-flex items-center gap-1 font-sans text-[10px] uppercase tracking-editorial text-benhur-burgundy hover:underline"
                     >
                       <Trash2 className="h-3 w-3" />
                       Remove

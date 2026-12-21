@@ -42,7 +42,7 @@ const FORBIDDEN = [/Admin Atelier/i, /Prototype/i, /\(Demo\)/i, /Parisian/i, /2 
   const phone = await (await b.newContext({ ...devices['iPhone 13'] })).newPage();
   await phone.goto(B + '/'); await phone.getByRole('button', { name: /menu/i }).first().click(); await phone.waitForTimeout(400);
   ok(await phone.locator('a[href="/admin"], a[href="/admin/dashboard"]').count() === 0, 'guest phone menu has no admin link');
-  await phone.goto(B + '/login?mode=admin'); await phone.fill('#identifier, input[name=identifier]', 'atelier-admin@maisonbenhur.example'); await phone.fill('input[type=password]', 'password');
+  await phone.goto(B + '/login?mode=admin'); await phone.fill('#identifier, input[name=identifier]', 'atelier-admin@benhur.example'); await phone.fill('input[type=password]', 'password');
   await phone.locator('main form button[type=submit]').first().click(); await phone.waitForURL(/\/admin$/);
   ok(true, 'admin signs in at /login?mode=admin and lands in the atelier');
   await phone.goto(B + '/'); await phone.getByRole('button', { name: /menu/i }).first().click(); await phone.waitForTimeout(400);

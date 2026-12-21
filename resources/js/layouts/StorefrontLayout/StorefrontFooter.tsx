@@ -50,7 +50,7 @@ export function StorefrontFooter() {
           <div className="lg:col-span-5">
             <BrandMark inverted size="md" />
             <p className="mt-6 max-w-md font-sans text-xs leading-relaxed text-sand-300">
-              Join the Maison Benhur Private Salon to receive early invitations to limited Grasse harvests, archival re-editions, and olfactory essays.
+              Join the Benhur Private Salon to receive early invitations to limited Grasse harvests, archival re-editions, and olfactory essays.
             </p>
             <form onSubmit={handleSubscribe} className="mt-6 max-w-sm" noValidate>
               <div className="flex border-b border-sand-400/50 pb-2">
@@ -169,7 +169,7 @@ export function StorefrontFooter() {
         </div>
 
         <div className="mt-14 flex flex-col items-start justify-between gap-4 border-t border-ink-800 pt-8 text-[11px] text-sand-400 sm:flex-row sm:items-center">
-          <p>© {new Date().getFullYear()} Maison Benhur Parfums. All rights reserved.</p>
+          <p>© {new Date().getFullYear()} Benhur Parfums. All rights reserved.</p>
           {policies.length > 0 && (
             <nav aria-label="Policies" className="flex flex-wrap items-center gap-x-6 gap-y-3">
               {policies.map((p) => (

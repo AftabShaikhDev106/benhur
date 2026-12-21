@@ -115,7 +115,7 @@ export function SearchOverlay({ open, onClose }: SearchOverlayProps) {
           className="fixed inset-0 z-50 flex flex-col"
           role="dialog"
           aria-modal="true"
-          aria-label="Search Maison Benhur fragrances"
+          aria-label="Search Benhur fragrances"
         >
           {/* Backdrop */}
           <motion.div

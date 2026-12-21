@@ -405,10 +405,10 @@ export function CollectionEditorForm({ mode, initialCollection }: CollectionEdit
       {shownFeedback && (
         <div
           role="status"
-          className="flex flex-wrap items-center justify-between gap-3 border border-maison-emerald/35 bg-maison-emerald/10 px-4 py-3 font-sans text-xs text-ink-950"
+          className="flex flex-wrap items-center justify-between gap-3 border border-benhur-emerald/35 bg-benhur-emerald/10 px-4 py-3 font-sans text-xs text-ink-950"
         >
           <div className="flex items-center gap-2">
-            <Sparkles className="h-4 w-4 text-maison-emerald" />
+            <Sparkles className="h-4 w-4 text-benhur-emerald" />
             <span>{shownFeedback}</span>
           </div>
           {initialCollection && (
@@ -426,7 +426,7 @@ export function CollectionEditorForm({ mode, initialCollection }: CollectionEdit
       {Object.keys(errors).length > 0 && (
         <div
           role="alert"
-          className="flex items-start gap-2.5 border border-maison-burgundy/40 bg-maison-burgundy/10 px-4 py-3 font-sans text-xs text-maison-burgundy"
+          className="flex items-start gap-2.5 border border-benhur-burgundy/40 bg-benhur-burgundy/10 px-4 py-3 font-sans text-xs text-benhur-burgundy"
         >
           <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
           <p className="font-medium">
@@ -499,12 +499,12 @@ export function CollectionEditorForm({ mode, initialCollection }: CollectionEdit
               rows={3}
               placeholder="Summary shown on collection directory cards and showcase banners..."
               className={`w-full border bg-ivory-50 px-3.5 py-2.5 font-sans text-sm text-ink-950 placeholder:text-ink-400 focus:border-ink-950 focus:outline-none ${
-                errors.description ? 'border-maison-burgundy' : 'border-sand-200'
+                errors.description ? 'border-benhur-burgundy' : 'border-sand-200'
               }`}
               {...register('description')}
             />
             {errors.description && (
-              <p className="mt-1 font-sans text-xs text-maison-burgundy">
+              <p className="mt-1 font-sans text-xs text-benhur-burgundy">
                 {errors.description.message}
               </p>
             )}
@@ -522,12 +522,12 @@ export function CollectionEditorForm({ mode, initialCollection }: CollectionEdit
               rows={4}
               placeholder="Long-form inspiration and craftsmanship notes for the collection page..."
               className={`w-full border bg-ivory-50 px-3.5 py-2.5 font-sans text-sm text-ink-950 placeholder:text-ink-400 focus:border-ink-950 focus:outline-none ${
-                errors.editorialStory ? 'border-maison-burgundy' : 'border-sand-200'
+                errors.editorialStory ? 'border-benhur-burgundy' : 'border-sand-200'
               }`}
               {...register('editorialStory')}
             />
             {errors.editorialStory && (
-              <p className="mt-1 font-sans text-xs text-maison-burgundy">
+              <p className="mt-1 font-sans text-xs text-benhur-burgundy">
                 {errors.editorialStory.message}
               </p>
             )}
@@ -621,7 +621,7 @@ export function CollectionEditorForm({ mode, initialCollection }: CollectionEdit
                   value={selectedPresetPath}
                   onChange={(e) => setSelectedPresetPath(e.target.value)}
                 >
-                  <option value="">Choose maison asset...</option>
+                  <option value="">Choose a Benhur asset...</option>
                   {STUDIO_IMAGE_PRESETS.map((preset) => (
                     <option key={preset.path} value={preset.path}>
                       {preset.label}
@@ -664,7 +664,7 @@ export function CollectionEditorForm({ mode, initialCollection }: CollectionEdit
             </div>
 
             {(imageError || errors.heroImage?.message) && (
-              <p className="font-sans text-xs text-maison-burgundy">
+              <p className="font-sans text-xs text-benhur-burgundy">
                 {imageError || errors.heroImage?.message}
               </p>
             )}
@@ -747,7 +747,7 @@ export function CollectionEditorForm({ mode, initialCollection }: CollectionEdit
                   type="button"
                   onClick={() => toggleProductAssignment(prod.id)}
                   aria-label={`Remove ${prod.name} from collection`}
-                  className="text-ink-500 hover:text-maison-burgundy"
+                  className="text-ink-500 hover:text-benhur-burgundy"
                 >
                   <X className="h-3 w-3" />
                 </button>

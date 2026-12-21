@@ -24,7 +24,7 @@ class SeoTest extends TestCase
         $product = Product::published()->where('slug', 'oud-celeste')->firstOrFail();
         $html = $this->get('/fragrances/oud-celeste?utm_source=x')->assertOk()->getContent();
 
-        $this->assertStringContainsString('<title inertia>'.e($product->name).' — MAISON BENHUR</title>', $html);
+        $this->assertStringContainsString('<title inertia>'.e($product->name).' — BENHUR</title>', $html);
         $this->assertStringContainsString('content="'.e($product->short_description).'" inertia="description"', $html);
         $this->assertStringContainsString('<link rel="canonical" href="'.url('/fragrances/oud-celeste').'" inertia="canonical"', $html);
         $this->assertStringContainsString('content="product" inertia="og:type"', $html);
@@ -40,9 +40,9 @@ class SeoTest extends TestCase
         $this->assertStringNotContainsString('<script>alert(1)</script>', $html);
 
         $this->get('/collections')->assertInertia(fn (Assert $page) => $page
-            ->where('seo.fullTitle', 'Collections — MAISON BENHUR')->where('seo.robots', 'index, follow'));
+            ->where('seo.fullTitle', 'Collections — BENHUR')->where('seo.robots', 'index, follow'));
         $this->get('/')->assertInertia(fn (Assert $page) => $page
-            ->where('seo.fullTitle', 'MAISON BENHUR — Haute Parfumerie · Paris & Grasse'));
+            ->where('seo.fullTitle', 'BENHUR — Haute Parfumerie · Paris & Grasse'));
     }
 
     public function test_private_drafts_and_missing_pages_are_noindex(): void

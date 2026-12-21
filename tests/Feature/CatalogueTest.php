@@ -35,7 +35,7 @@ class CatalogueTest extends TestCase
             'name' => 'Santal Lumière',
             'slug' => 'santal-lumiere',
             'sku' => 'MB-SL-100',
-            'brand' => 'Maison Benhur',
+            'brand' => 'Benhur',
             'collectionId' => (string) Collection::where('slug', 'l-art-botanique')->value('id'),
             'shortDescription' => 'Creamy Mysore sandalwood, warm and luminous.',
             'fullDescription' => 'A luminous study of Mysore sandalwood wrapped in cardamom and milky fig leaves.',

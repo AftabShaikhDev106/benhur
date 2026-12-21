@@ -22,7 +22,7 @@ class AdminSettingsTest extends TestCase
     private function payload(array $overrides = []): array
     {
         return array_merge([
-            'brandName' => 'Maison Benhur', 'tagline' => 'Haute Parfumerie', 'contactEmail' => 'Concierge@Example.com ',
+            'brandName' => 'Benhur', 'tagline' => 'Haute Parfumerie', 'contactEmail' => 'Concierge@Example.com ',
             'conciergePhone' => '+91 22 4000 1924', 'complimentaryShippingThreshold' => 20000, 'standardShippingFee' => 600,
             'complimentarySamplesCount' => 3, 'lowStockThreshold' => 5, 'giftWrappingEnabled' => false,
         ], $overrides);

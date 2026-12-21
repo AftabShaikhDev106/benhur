@@ -144,7 +144,7 @@ export function SearchPage() {
                     Enter a Scent, Collection, or Note
                   </h2>
                   <p className="mt-3 font-sans text-xs leading-relaxed text-ink-500 sm:text-sm">
-                    Type a keyword above or select an olfactory note to explore matching Maison Benhur compositions.
+                    Type a keyword above or select an olfactory note to explore matching Benhur compositions.
                   </p>
                   <div className="mt-7">
                     <ButtonLink to="/fragrances" variant="outline">

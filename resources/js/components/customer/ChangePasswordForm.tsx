@@ -70,12 +70,12 @@ export function ChangePasswordForm({ hasPassword }: { hasPassword: boolean }) {
           <Input label="Confirm New Password" type="password" autoComplete="new-password" error={errors.password_confirmation?.message} {...register('password_confirmation')} />
         </div>
         {done && (
-          <div role="status" className="flex items-center gap-2 border border-maison-emerald/30 bg-maison-emerald/10 px-4 py-3 font-sans text-xs text-maison-emerald">
+          <div role="status" className="flex items-center gap-2 border border-benhur-emerald/30 bg-benhur-emerald/10 px-4 py-3 font-sans text-xs text-benhur-emerald">
             <Check className="h-4 w-4 shrink-0" />
             <span>Your password has been changed. Other devices have been signed out.</span>
           </div>
         )}
-        {formError && <p className="font-sans text-xs text-maison-burgundy">{formError}</p>}
+        {formError && <p className="font-sans text-xs text-benhur-burgundy">{formError}</p>}
         <div className="border-t border-sand-200 pt-6">
           <Button type="submit" variant="primary" size="lg" disabled={isSubmitting}>
             {isSubmitting ? 'Updating…' : hasPassword ? 'Change Password' : 'Set Password'}

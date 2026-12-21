@@ -19,7 +19,7 @@ class AuthenticatedSessionController extends Controller
             // One-click local development accounts; never exposed outside `local`.
             'demoAccounts' => app()->environment('local') ? [
                 'customer' => ['identifier' => 'camille.laurent@example.com', 'password' => 'password'],
-                'admin' => ['identifier' => 'atelier-admin@maisonbenhur.example', 'password' => 'password'],
+                'admin' => ['identifier' => 'atelier-admin@benhur.example', 'password' => 'password'],
             ] : null,
         ]);
     }

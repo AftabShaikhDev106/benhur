@@ -106,7 +106,7 @@ export function AccountProfilePage({ profile, hasPassword }: AccountProfilePageP
         <p className="editorial-eyebrow">Identity & Preferences</p>
         <h2 className="mt-1 font-serif text-3xl text-ink-950">Personal Profile</h2>
         <p className="mt-2 font-sans text-xs text-ink-500">
-          Your details are kept securely with your Maison Benhur account.
+          Your details are kept securely with your Benhur account.
         </p>
       </div>
 
@@ -180,14 +180,14 @@ export function AccountProfilePage({ profile, hasPassword }: AccountProfilePageP
         )}
 
         {savedFeedback && (
-          <div className="flex items-center gap-2 border border-maison-emerald/30 bg-maison-emerald/10 px-4 py-3 font-sans text-xs text-maison-emerald">
+          <div className="flex items-center gap-2 border border-benhur-emerald/30 bg-benhur-emerald/10 px-4 py-3 font-sans text-xs text-benhur-emerald">
             <Check className="h-4 w-4 shrink-0" />
             <span>Personal profile saved.</span>
           </div>
         )}
 
         {saveError && (
-          <div className="border border-maison-burgundy/30 bg-maison-burgundy/10 px-4 py-3 font-sans text-xs text-maison-burgundy">
+          <div className="border border-benhur-burgundy/30 bg-benhur-burgundy/10 px-4 py-3 font-sans text-xs text-benhur-burgundy">
             {saveError}
           </div>
         )}

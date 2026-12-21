@@ -84,10 +84,10 @@ export function NewsletterSection() {
             </Button>
           </form>
 
-          {formError && <p className="mt-4 font-sans text-xs text-maison-burgundy">{formError}</p>}
+          {formError && <p className="mt-4 font-sans text-xs text-benhur-burgundy">{formError}</p>}
 
           {submittedEmail && (
-            <div className="mt-5 inline-flex items-center gap-2 border border-maison-emerald/25 bg-maison-emerald/10 px-4 py-2 font-sans text-xs text-maison-emerald">
+            <div className="mt-5 inline-flex items-center gap-2 border border-benhur-emerald/25 bg-benhur-emerald/10 px-4 py-2 font-sans text-xs text-benhur-emerald">
               <Check className="h-3.5 w-3.5" />
               <span>
                 Almost there — check <strong>{submittedEmail}</strong> for a confirmation link. Your subscription starts once you confirm.
