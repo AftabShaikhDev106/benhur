@@ -29,7 +29,7 @@ class DatabaseSeeder extends Seeder
 
     private function seedDevelopmentAccounts(): void
     {
-        $admin = User::query()->firstOrNew(['email' => 'atelier-admin@maisonbenhur.example']);
+        $admin = User::query()->firstOrNew(['email' => 'atelier-admin@benhur.example']);
         $admin->forceFill([
             'first_name' => 'Henri',
             'last_name' => 'Benhur',
@@ -41,6 +41,6 @@ class DatabaseSeeder extends Seeder
         User::query()->where('legacy_id', 'cust-01')->whereNull('password')
             ->update(['password' => Hash::make('password')]);
 
-        $this->command?->info('Local accounts: atelier-admin@maisonbenhur.example / password (admin), camille.laurent@example.com / password (customer)');
+        $this->command?->info('Local accounts: atelier-admin@benhur.example / password (admin), camille.laurent@example.com / password (customer)');
     }
 }

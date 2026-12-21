@@ -223,7 +223,7 @@ export function StorefrontHeader() {
                         onClick={() => setMegaMenuOpen(false)}
                         className="hover:text-ink-950"
                       >
-                        Maison Bestsellers
+                        Benhur Bestsellers
                       </Link>
                     </li>
                     <li>
@@ -287,7 +287,7 @@ export function StorefrontHeader() {
       <Drawer
         open={mobileMenuOpen}
         onClose={() => setMobileMenuOpen(false)}
-        title="Maison Benhur"
+        title="Benhur"
         side="left"
       >
         <div className="flex flex-col divide-y divide-sand-200 p-6">

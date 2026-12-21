@@ -47,7 +47,7 @@ class AppServiceProvider extends ServiceProvider
         ResetPassword::toMailUsing(function ($user, string $token) {
             $url = url(route('password.reset', ['token' => $token, 'email' => $user->getEmailForPasswordReset()], false));
             $settings = app(Catalogue::class)->settings();
-            $brand = $settings['brandName'] ?? 'Maison Benhur';
+            $brand = $settings['brandName'] ?? 'Benhur';
 
             return (new MailMessage)
                 ->subject("Reset your {$brand} password")

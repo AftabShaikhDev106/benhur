@@ -10,7 +10,7 @@ interface PolicyRow {
   updatedAt: string | null;
 }
 
-/** The fixed set of client-facing policy pages; wording is written by the Maison. */
+/** The fixed set of client-facing policy pages; wording is written by Benhur. */
 export function AdminPoliciesPage({ pages }: { pages: PolicyRow[] }) {
   const unpublished = pages.filter((p) => !p.published).length;
 
@@ -21,7 +21,7 @@ export function AdminPoliciesPage({ pages }: { pages: PolicyRow[] }) {
         <h1 className="mt-1 font-serif text-4xl text-ink-950">Policies</h1>
         <p className="mt-2 max-w-2xl font-sans text-xs text-ink-500">
           Terms, privacy, shipping, returns and contact pages shown to clients. A page appears in the storefront footer and
-          at registration only once it is published. The wording should be reviewed by the Maison&rsquo;s legal adviser.
+          at registration only once it is published. The wording should be reviewed by Benhur&rsquo;s legal adviser.
         </p>
       </div>
 

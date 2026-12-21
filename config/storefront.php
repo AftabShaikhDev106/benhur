@@ -6,9 +6,9 @@ return [
     | `store` settings document (mirrors the Phase 1 StoreSettings defaults).
     */
     'defaults' => [
-        'brandName' => 'Maison Benhur',
+        'brandName' => 'Benhur',
         'tagline' => 'Haute Parfumerie · Paris & Grasse',
-        'contactEmail' => env('STORE_CONTACT_EMAIL', 'concierge@maisonbenhur.example'),
+        'contactEmail' => env('STORE_CONTACT_EMAIL', 'concierge@benhur.example'),
         'conciergePhone' => '',
         'currency' => 'INR',
         'complimentaryShippingThreshold' => 15000,

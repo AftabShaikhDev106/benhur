@@ -23,7 +23,7 @@ export function CollectionDetailPage() {
       <section className="py-24 lg:py-32">
         <div className="editorial-container">
           <div className="mx-auto max-w-xl border border-sand-200 bg-ivory-50 p-10 text-center">
-            <p className="editorial-eyebrow">Maison Archives</p>
+            <p className="editorial-eyebrow">Benhur Archives</p>
             <h1 className="mt-3 font-serif text-4xl text-ink-950">Collection Not Found</h1>
             <p className="mt-4 font-sans text-sm text-ink-500">
               The requested collection dossier could not be located in our current catalogue.

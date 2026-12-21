@@ -89,11 +89,11 @@ export function LoginPage({ adminMode = false, demoAccounts = null }: LoginPageP
 
           <EditorialHeading
             align="center"
-            eyebrow={isAdminMode ? 'Maison Atelier Console' : 'Private Client Salon'}
+            eyebrow={isAdminMode ? 'Benhur Atelier Console' : 'Private Client Salon'}
             title={isAdminMode ? 'Atelier Console Access' : 'Sign In to Your Account'}
             description={
               isAdminMode
-                ? 'Restricted to Maison Benhur atelier staff.'
+                ? 'Restricted to Benhur atelier staff.'
                 : 'Access your orders, saved addresses and private client services.'
             }
           />
@@ -121,7 +121,7 @@ export function LoginPage({ adminMode = false, demoAccounts = null }: LoginPageP
                   placeholder="Your password"
                   autoComplete="current-password"
                   className={`w-full border bg-ivory-50 px-3.5 py-2.5 pr-11 font-sans text-sm text-ink-950 placeholder:text-ink-400 focus:border-ink-950 focus:outline-none transition-colors ${
-                    errors.password ? 'border-maison-burgundy' : 'border-sand-200'
+                    errors.password ? 'border-benhur-burgundy' : 'border-sand-200'
                   }`}
                   {...register('password')}
                 />
@@ -139,7 +139,7 @@ export function LoginPage({ adminMode = false, demoAccounts = null }: LoginPageP
                 </button>
               </div>
               {errors.password && (
-                <p className="mt-1 font-sans text-xs text-maison-burgundy">
+                <p className="mt-1 font-sans text-xs text-benhur-burgundy">
                   {errors.password.message}
                 </p>
               )}
@@ -160,13 +160,13 @@ export function LoginPage({ adminMode = false, demoAccounts = null }: LoginPageP
             </div>
 
             {flash.message && flash.tone === 'success' && (
-              <div className="border border-maison-emerald/30 bg-maison-emerald/10 px-4 py-2.5 font-sans text-xs text-maison-emerald">
+              <div className="border border-benhur-emerald/30 bg-benhur-emerald/10 px-4 py-2.5 font-sans text-xs text-benhur-emerald">
                 {flash.message}
               </div>
             )}
 
             {authError && (
-              <div className="border border-maison-burgundy/30 bg-maison-burgundy/10 px-4 py-2.5 font-sans text-xs text-maison-burgundy">
+              <div className="border border-benhur-burgundy/30 bg-benhur-burgundy/10 px-4 py-2.5 font-sans text-xs text-benhur-burgundy">
                 {authError}
               </div>
             )}
@@ -210,7 +210,7 @@ export function LoginPage({ adminMode = false, demoAccounts = null }: LoginPageP
           )}
 
           <p className="mt-8 text-center font-sans text-xs text-ink-500">
-            New to Maison Benhur?{' '}
+            New to Benhur?{' '}
             <Link
               to="/register"
               className="text-ink-950 underline underline-offset-4 hover:text-gold-600"

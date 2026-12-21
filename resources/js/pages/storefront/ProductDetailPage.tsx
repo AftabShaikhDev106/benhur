@@ -83,7 +83,7 @@ export function ProductDetailPage() {
       <section className="py-24 lg:py-32">
         <div className="editorial-container">
           <div className="mx-auto max-w-xl border border-sand-200 bg-ivory-50 p-10 text-center sm:p-12">
-            <p className="editorial-eyebrow">Maison Archives</p>
+            <p className="editorial-eyebrow">Benhur Archives</p>
             <h1 className="mt-3 font-serif text-4xl text-ink-950">Composition Unavailable</h1>
             <p className="mt-4 font-sans text-sm leading-relaxed text-ink-500">
               This fragrance could not be located in our currently published repertoire, or is resting in private atelier preparation.
@@ -119,7 +119,7 @@ export function ProductDetailPage() {
   const badgeText = product.newArrival
     ? 'New Creation'
     : product.bestseller
-      ? 'Maison Bestseller'
+      ? 'Benhur Bestseller'
       : undefined;
 
   const noteTiers = [
@@ -240,10 +240,10 @@ export function ProductDetailPage() {
                   <span
                     className={`font-sans text-[11px] uppercase tracking-editorial ${
                       isOutOfStock
-                        ? 'text-maison-burgundy'
+                        ? 'text-benhur-burgundy'
                         : isLowStock
                           ? 'text-gold-600'
-                          : 'text-maison-emerald'
+                          : 'text-benhur-emerald'
                     }`}
                   >
                     {isOutOfStock
@@ -299,7 +299,7 @@ export function ProductDetailPage() {
                               {variant.volume}
                             </span>
                             {variantUnavailable && (
-                              <span className="font-sans text-[9px] uppercase tracking-editorial text-maison-burgundy">
+                              <span className="font-sans text-[9px] uppercase tracking-editorial text-benhur-burgundy">
                                 Sold Out
                               </span>
                             )}

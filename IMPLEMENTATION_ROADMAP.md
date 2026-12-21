@@ -1,4 +1,4 @@
-# IMPLEMENTATION ROADMAP — MAISON BENHUR
+# IMPLEMENTATION ROADMAP — BENHUR
 
 Status legend: ✅ done & verified · 🟡 in progress · ⬜ not started · ⛔ blocked on owner
 

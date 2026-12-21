@@ -220,7 +220,7 @@ class NewsletterTest extends TestCase
             $this->assertStringContainsString(e($m->confirmUrl), $html);
             $text = view('mail.newsletter-confirmation-text', $m->content()->with)->render();
             $this->assertStringContainsString($m->confirmUrl, $text, 'unescaped URL in the text part');
-            $this->assertSame('Confirm your Maison Benhur Private Salon subscription', $m->envelope()->subject);
+            $this->assertSame('Confirm your Benhur Private Salon subscription', $m->envelope()->subject);
 
             return true;
         });

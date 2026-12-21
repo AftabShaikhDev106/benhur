@@ -12,8 +12,8 @@ const BADGE_CLASSES: Record<BadgeVariant, string> = {
   neutral: 'bg-ivory-200 text-ink-700 border border-sand-200',
   gold: 'bg-gold-300/20 text-gold-600 border border-gold-400/40',
   dark: 'bg-ink-950 text-ivory-50 border border-ink-950',
-  emerald: 'bg-maison-emerald/10 text-maison-emerald border border-maison-emerald/25',
-  burgundy: 'bg-maison-burgundy/10 text-maison-burgundy border border-maison-burgundy/25',
+  emerald: 'bg-benhur-emerald/10 text-benhur-emerald border border-benhur-emerald/25',
+  burgundy: 'bg-benhur-burgundy/10 text-benhur-burgundy border border-benhur-burgundy/25',
 };
 
 export function Badge({ variant = 'neutral', children, className = '' }: BadgeProps) {

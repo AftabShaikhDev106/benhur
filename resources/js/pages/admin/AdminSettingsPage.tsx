@@ -87,24 +87,24 @@ export function AdminSettingsPage({ storeSettings }: { storeSettings: StoreSetti
         <p className="editorial-eyebrow">Configuration</p>
         <h1 className="mt-1 font-serif text-4xl text-ink-950">Storefront Settings</h1>
         <p className="mt-2 font-sans text-xs text-ink-500">
-          Changes apply to the storefront immediately. Shipping values are used by the Maison to price every bag and checkout.
+          Changes apply to the storefront immediately. Shipping values are used by Benhur to price every bag and checkout.
         </p>
       </div>
 
       {saved && !isDirty && (
-        <div className="flex items-center gap-2 border border-maison-emerald/30 bg-maison-emerald/10 px-4 py-3 font-sans text-xs text-maison-emerald">
+        <div className="flex items-center gap-2 border border-benhur-emerald/30 bg-benhur-emerald/10 px-4 py-3 font-sans text-xs text-benhur-emerald">
           <Check className="h-4 w-4" /> Storefront settings saved.
         </div>
       )}
       {formError && (
-        <div className="flex items-center gap-2 border border-maison-burgundy/30 bg-maison-burgundy/5 px-4 py-3 font-sans text-xs text-maison-burgundy">
+        <div className="flex items-center gap-2 border border-benhur-burgundy/30 bg-benhur-burgundy/5 px-4 py-3 font-sans text-xs text-benhur-burgundy">
           <AlertCircle className="h-4 w-4" /> {formError}
         </div>
       )}
 
       <form onSubmit={handleSubmit(onSubmit)} noValidate className="space-y-8">
         <section className="space-y-5 border border-sand-200 bg-ivory-100 p-6 sm:p-8">
-          <h2 className="font-serif text-2xl text-ink-950">Maison Identity</h2>
+          <h2 className="font-serif text-2xl text-ink-950">Brand Identity</h2>
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             <Input label="Brand Name" error={errors.brandName?.message} {...register('brandName')} />
             <Input label="Tagline" error={errors.tagline?.message} {...register('tagline')} />

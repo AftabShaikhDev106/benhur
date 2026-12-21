@@ -22,7 +22,7 @@ export function CollectionsPage() {
       <section className="border-b border-sand-200 bg-ivory-100 py-16 lg:py-24">
         <div className="editorial-container">
           <EditorialHeading
-            eyebrow="Les Univers de la Maison"
+            eyebrow="Les Univers de Benhur"
             title="Haute Parfumerie Collections"
             description="Four distinct olfactory territories—from single-harvest Grasse infusions to aged nocturnal extraits preserved from our 1924 Paris ledger."
           />

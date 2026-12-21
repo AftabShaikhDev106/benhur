@@ -153,7 +153,7 @@ export function AdminProductsPage() {
       <div className="flex flex-col gap-5 border-b border-sand-200 pb-6 sm:flex-row sm:items-end sm:justify-between">
         <div>
           <p className="font-sans text-[10px] uppercase tracking-[0.22em] text-gold-600">
-            Maison Catalogue
+            Benhur Catalogue
           </p>
           <h1 className="mt-1 font-display text-3xl font-light tracking-tight text-ink-950 sm:text-4xl">
             Fragrance Catalogue
@@ -182,7 +182,7 @@ export function AdminProductsPage() {
           <p className="font-sans text-[10px] uppercase tracking-editorial text-ink-500">
             Published
           </p>
-          <p className="mt-1 font-display text-2xl text-maison-emerald">
+          <p className="mt-1 font-display text-2xl text-benhur-emerald">
             {summaryCounts.published}
           </p>
         </div>
@@ -206,7 +206,7 @@ export function AdminProductsPage() {
           role="status"
           className={`flex flex-wrap items-center justify-between gap-3 border px-4 py-3 ${
             feedback.tone === 'error'
-              ? 'border-maison-burgundy/30 bg-maison-burgundy/10'
+              ? 'border-benhur-burgundy/30 bg-benhur-burgundy/10'
               : 'border-gold-400/50 bg-ivory-200/60'
           }`}
         >
@@ -498,7 +498,7 @@ export function AdminProductsPage() {
                             onClick={() => setConfirmDeleteProduct(product)}
                             title={`Delete ${product.name}`}
                             aria-label={`Delete ${product.name}`}
-                            className="border border-sand-200 p-1.5 text-maison-burgundy transition-colors hover:border-maison-burgundy hover:bg-maison-burgundy hover:text-ivory-50"
+                            className="border border-sand-200 p-1.5 text-benhur-burgundy transition-colors hover:border-benhur-burgundy hover:bg-benhur-burgundy hover:text-ivory-50"
                           >
                             <Trash2 className="h-3.5 w-3.5" />
                           </button>
@@ -612,7 +612,7 @@ export function AdminProductsPage() {
                       <button
                         type="button"
                         onClick={() => setConfirmDeleteProduct(product)}
-                        className="border border-maison-burgundy/40 px-2.5 py-1.5 font-sans text-[10px] uppercase tracking-editorial text-maison-burgundy"
+                        className="border border-benhur-burgundy/40 px-2.5 py-1.5 font-sans text-[10px] uppercase tracking-editorial text-benhur-burgundy"
                       >
                         Delete
                       </button>
@@ -647,7 +647,7 @@ export function AdminProductsPage() {
           className="fixed inset-0 z-50 flex items-center justify-center bg-ink-950/60 p-4"
         >
           <div className="w-full max-w-md border border-sand-200 bg-alabaster p-6">
-            <p className="font-sans text-[10px] uppercase tracking-[0.22em] text-maison-burgundy">
+            <p className="font-sans text-[10px] uppercase tracking-[0.22em] text-benhur-burgundy">
               Confirm Removal
             </p>
             <h2

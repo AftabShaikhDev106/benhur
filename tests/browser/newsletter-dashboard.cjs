@@ -55,7 +55,7 @@ const footEmail = `salon.foot.${stamp}@example.com`;
 
   // Admin: list, filter, CSV.
   await p.goto(B + '/login?mode=admin');
-  await p.fill('input[name=identifier], #identifier', 'atelier-admin@maisonbenhur.example'); await p.fill('input[type=password]', 'password');
+  await p.fill('input[name=identifier], #identifier', 'atelier-admin@benhur.example'); await p.fill('input[type=password]', 'password');
   await p.locator('main form button[type=submit]').first().click(); await p.waitForURL(/\/admin$/);
   ok(await p.locator('text=Total Revenue').count() > 0, 'dashboard renders server report');
   ok(await p.locator('text=Asia/Kolkata calendar').count() > 0, 'dashboard states reporting calendar');

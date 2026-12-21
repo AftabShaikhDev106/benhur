@@ -50,7 +50,7 @@ export function AdminProductPreviewPage() {
   const displayPrice = activeVariant?.price ?? getLowestProductPrice(product);
   const activeStock = activeVariant?.stock ?? getTotalProductStock(product);
   const badgeText = product.featured
-    ? 'Maison Selection'
+    ? 'Benhur Selection'
     : product.newArrival
       ? 'New Creation'
       : product.bestseller
@@ -80,7 +80,7 @@ export function AdminProductPreviewPage() {
               </>
             ) : (
               <>
-                <CheckCircle2 className="h-3.5 w-3.5 text-maison-emerald" />
+                <CheckCircle2 className="h-3.5 w-3.5 text-benhur-emerald" />
                 <span>
                   Live on public storefront at /fragrances/{product.slug}.
                 </span>

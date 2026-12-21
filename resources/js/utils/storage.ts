@@ -1,4 +1,4 @@
-const STORAGE_PREFIX = 'maison_benhur_v2_';
+const STORAGE_PREFIX = 'benhur_v2_';
 
 export const STORAGE_KEYS = {
   PRODUCTS: `${STORAGE_PREFIX}products`,

@@ -1,4 +1,4 @@
-# TEST RESULTS — MAISON BENHUR
+# TEST RESULTS — BENHUR
 
 ## 2026-12-17 — Step 1: Laravel + Inertia foundation
 
@@ -129,7 +129,7 @@ Both fresh-clone failures fixed this session (TD-025).
 | `php artisan test` | ✅ **131 tests, 1320 assertions** |
 | `OrderConfirmationEmailTest` (4) | checkout queues exactly one job for the new order; refused checkout queues nothing (and `PlaceOrder` throws); email sent once, `confirmation_sent_at` stamped, two extra job runs send nothing; rendered email has order number in subject/body, product, "× 2", ₹16,000, address, gift note, "no payment has been taken", never "payment received"; customer-supplied `<script>`/`<img onerror>` escaped |
 | Dev end-to-end (database queue + log mailer) | Playwright checkout → 1 row in `jobs` → `queue:work` ran `SendOrderConfirmation` once → email for the order number in `laravel.log` (count 1), `confirmation_sent_at` set → second worker run: still 1 email |
-| Email rendering | Rendered HTML screenshotted in Chromium: Maison header, unpaid notice, line, totals, address, gift note, CTA |
+| Email rendering | Rendered HTML screenshotted in Chromium: Benhur header, unpaid notice, line, totals, address, gift note, CTA |
 
 ## 2026-12-18 — Session 4 checkpoint: authorization sweep, audit, full regression
 
@@ -331,3 +331,15 @@ Process note: at `889cca8` the commit-time PHPUnit run showed 10 "relation does 
 | Playwright `homepage-studio.cjs` (now 15 checks): refused publish keeps edits; history lists live + baseline; loading an earlier version changes nothing until Publish; republishing restores it and becomes a new version (completed on the owner's request after the checkpoint) | ✅ |
 | Final regression before merging to `main` | ✅ 260 PHPUnit, Pint, **15/15** browser flows |
 
+
+## 2026-12-22 — Session 8: brand renamed to BENHUR (Windows dev machine)
+
+| Check | Result |
+| :--- | :--- |
+| Old brand prefix in tracked files (`git grep`) | ✅ 0 matches |
+| `npx tsc -b` | ✅ |
+| `vendor/bin/pint --test` | ✅ |
+| `php artisan test` | ✅ **260 tests / 2956 assertions** (first run: 5 failures from PHP `intl` being disabled locally — `NumberFormatter` in the order-confirmation mail; passed after enabling it) |
+| `npm run build` | ✅ |
+| HTTP smoke on `php artisan serve` after `migrate:fresh --seed`: `/`, `/collections`, `/search`, `/login`, `/register`, `/cart`, `/wishlist`, `/up` → 200 with the expected Inertia component; `/admin`, `/account` → 302 to login; old brand prefix absent from every response; title `BENHUR — …` | ✅ |
+| Playwright browser flows | ⏭️ not run this session (they reseed the local database) |

@@ -135,7 +135,7 @@ export function RegisterPage() {
                   type={showPassword ? 'text' : 'password'}
                   placeholder="Minimum 6 characters"
                   className={`w-full border bg-ivory-50 px-3.5 py-2.5 pr-11 font-sans text-sm text-ink-950 placeholder:text-ink-400 focus:border-ink-950 focus:outline-none transition-colors ${
-                    errors.password ? 'border-maison-burgundy' : 'border-sand-200'
+                    errors.password ? 'border-benhur-burgundy' : 'border-sand-200'
                   }`}
                   {...register('password')}
                 />
@@ -153,7 +153,7 @@ export function RegisterPage() {
                 </button>
               </div>
               {errors.password && (
-                <p className="mt-1 font-sans text-xs text-maison-burgundy">
+                <p className="mt-1 font-sans text-xs text-benhur-burgundy">
                   {errors.password.message}
                 </p>
               )}
@@ -175,13 +175,13 @@ export function RegisterPage() {
                   {...register('acceptTerms')}
                 />
                 <span>
-                  I accept the Maison Benhur{' '}
+                  I accept the Benhur{' '}
                   <PolicyLink slug="terms-of-sale">terms of sale</PolicyLink> and{' '}
                   <PolicyLink slug="privacy-policy">privacy policy</PolicyLink>.
                 </span>
               </label>
               {errors.acceptTerms && (
-                <p className="mt-1 font-sans text-xs text-maison-burgundy">
+                <p className="mt-1 font-sans text-xs text-benhur-burgundy">
                   {errors.acceptTerms.message}
                 </p>
               )}
@@ -190,7 +190,7 @@ export function RegisterPage() {
             {formError && (
               <div
                 role="alert"
-                className="border border-maison-burgundy/30 bg-maison-burgundy/10 px-4 py-2.5 font-sans text-xs text-maison-burgundy"
+                className="border border-benhur-burgundy/30 bg-benhur-burgundy/10 px-4 py-2.5 font-sans text-xs text-benhur-burgundy"
               >
                 {formError}
               </div>

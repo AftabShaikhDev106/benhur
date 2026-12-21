@@ -63,7 +63,7 @@ function layoutFor(name: string): ((page: ReactNode) => ReactNode) | undefined {
 
 createInertiaApp({
   // SeoHead passes the complete title from the server (App\Services\Seo).
-  title: (title) => title || 'MAISON BENHUR — Haute Parfumerie · Paris & Grasse',
+  title: (title) => title || 'BENHUR — Haute Parfumerie · Paris & Grasse',
   resolve: async (name) => {
     const importer = pages[`./pages/${name}.tsx`];
     if (!importer) {

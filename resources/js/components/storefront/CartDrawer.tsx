@@ -79,7 +79,7 @@ export function CartDrawer() {
                           type="button"
                           onClick={() => removeItem(item.variantId)}
                           aria-label={`Remove ${item.name}`}
-                          className="text-ink-400 transition-colors hover:text-maison-burgundy"
+                          className="text-ink-400 transition-colors hover:text-benhur-burgundy"
                         >
                           <Trash2 className="h-3.5 w-3.5 stroke-[1.4]" />
                         </button>
@@ -88,7 +88,7 @@ export function CartDrawer() {
                         {item.concentration} · {item.volume}
                       </p>
                       {status.unavailableReason && (
-                        <p className="mt-1 font-sans text-[11px] text-maison-burgundy">
+                        <p className="mt-1 font-sans text-[11px] text-benhur-burgundy">
                           {status.unavailableReason}
                         </p>
                       )}

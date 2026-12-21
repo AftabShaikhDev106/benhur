@@ -19,7 +19,7 @@ class EnsureUserIsAdmin
             return redirect()->route('login', ['mode' => 'admin']);
         }
 
-        abort_unless($user->isAdmin(), 403, 'This area is reserved for the Maison atelier.');
+        abort_unless($user->isAdmin(), 403, 'This area is reserved for the Benhur atelier.');
 
         return $next($request);
     }

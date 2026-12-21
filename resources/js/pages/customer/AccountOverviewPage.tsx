@@ -40,7 +40,7 @@ export function AccountOverviewPage({
           Bonjour, {session.firstName} {session.lastName}
         </h2>
         <p className="mt-2 max-w-2xl font-sans text-xs leading-relaxed text-ink-600 sm:text-sm">
-          Manage your personal details, view your Maison Benhur order dossier, curate saved fragrances, and maintain delivery addresses.
+          Manage your personal details, view your Benhur order dossier, curate saved fragrances, and maintain delivery addresses.
         </p>
 
         {/* Summary Counters */}

@@ -67,12 +67,12 @@ export function AdminPolicyEditorPage({ page }: PolicyEditorProps) {
       </div>
 
       {saved && !dirty && (
-        <div role="status" className="flex items-center gap-2 border border-maison-emerald/30 bg-maison-emerald/10 px-4 py-3 font-sans text-xs text-maison-emerald">
+        <div role="status" className="flex items-center gap-2 border border-benhur-emerald/30 bg-benhur-emerald/10 px-4 py-3 font-sans text-xs text-benhur-emerald">
           <Check className="h-4 w-4" /> {page.published ? 'Page saved and published.' : 'Page saved as a draft (not shown to clients).'}
         </div>
       )}
       {errors.form && (
-        <div role="alert" className="flex items-center gap-2 border border-maison-burgundy/30 bg-maison-burgundy/5 px-4 py-3 font-sans text-xs text-maison-burgundy">
+        <div role="alert" className="flex items-center gap-2 border border-benhur-burgundy/30 bg-benhur-burgundy/5 px-4 py-3 font-sans text-xs text-benhur-burgundy">
           <AlertCircle className="h-4 w-4" /> {errors.form}
         </div>
       )}
@@ -97,7 +97,7 @@ export function AdminPolicyEditorPage({ page }: PolicyEditorProps) {
             <p id="policy-body-help" className="mt-2 font-sans text-[11px] text-ink-500">
               Plain text. Leave a blank line between paragraphs; start a line with &ldquo;## &rdquo; for a heading or &ldquo;- &rdquo; for a list item.
             </p>
-            {errors.body && <p className="mt-2 font-sans text-xs text-maison-burgundy">{errors.body}</p>}
+            {errors.body && <p className="mt-2 font-sans text-xs text-benhur-burgundy">{errors.body}</p>}
           </div>
           <label className="flex cursor-pointer items-center gap-2.5 font-sans text-xs text-ink-800">
             <input type="checkbox" name="published" className="h-4 w-4 accent-ink-950" checked={published} onChange={(e) => setPublished(e.target.checked)} />

@@ -1,4 +1,4 @@
-# MAISON BENHUR — Luxury Perfume E-Commerce Platform
+# BENHUR — Luxury Perfume E-Commerce Platform
 
 An original haute-parfumerie storefront and atelier (admin) console, built as **one integrated Laravel 13 + Inertia 2 + React 18 + TypeScript + PostgreSQL 16 application**. Laravel is the source of truth for catalogue, prices, stock, bag, orders, accounts and permissions; React renders the approved editorial design through Inertia pages.
 

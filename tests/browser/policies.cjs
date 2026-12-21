@@ -15,7 +15,7 @@ const ok = (c, m) => { if (!c) throw new Error('ASSERT: ' + m); console.log('✓
   ok(await guest.locator('footer nav[aria-label="Policies"]').count() === 0, 'no policy links in the footer before publication');
 
   await p.goto(B + '/login?mode=admin');
-  await p.fill('input[name=identifier], #identifier', 'atelier-admin@maisonbenhur.example'); await p.fill('input[type=password]', 'password');
+  await p.fill('input[name=identifier], #identifier', 'atelier-admin@benhur.example'); await p.fill('input[type=password]', 'password');
   await p.locator('form button[type=submit]').first().click(); await p.waitForURL(/\/admin$/);
   await p.getByRole('link', { name: 'Policies' }).first().click(); await p.waitForURL(/\/admin\/policies$/);
   ok(await p.locator('text=Not written').count() === 5, 'atelier lists five unwritten pages');

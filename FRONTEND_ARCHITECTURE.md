@@ -1,4 +1,4 @@
-# Frontend Architecture — Maison Benhur
+# Frontend Architecture — Benhur
 
 The React UI is rendered by **Inertia** inside the Laravel application. There is no client-side router and no browser persistence of business data. Laravel decides which page component to render and with which props; React renders the approved editorial design.
 

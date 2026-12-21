@@ -72,7 +72,7 @@ export function AdminOrdersPage({ orders, pagination, filters, statusCounts }: A
           <p className="editorial-eyebrow">Sales</p>
           <h1 className="mt-1 font-serif text-4xl text-ink-950">Order Management</h1>
           <p className="mt-2 font-sans text-xs text-ink-500">
-            Every order recorded in the Maison database. Status changes are audited.
+            Every order recorded in the Benhur database. Status changes are audited.
           </p>
         </div>
       </div>

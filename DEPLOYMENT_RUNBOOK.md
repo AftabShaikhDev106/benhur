@@ -1,4 +1,4 @@
-# DEPLOYMENT RUNBOOK — MAISON BENHUR
+# DEPLOYMENT RUNBOOK — BENHUR
 
 > **Status:** preparation only. Nothing has been deployed. Hosting, domain, mail provider and payment gateway are owner decisions (see `IMPLEMENTATION_ROADMAP.md`, open decisions). Do not deploy, take payments or send marketing email without explicit owner authorisation.
 
@@ -41,7 +41,7 @@ MAIL_MAILER=smtp                    # transactional provider = owner decision; n
                                     # With `log`, nothing is delivered: password reset, order
                                     # confirmations and newsletter double opt-in cannot work.
 MAIL_FROM_ADDRESS="concierge@<domain>"
-MAIL_FROM_NAME="Maison Benhur"
+MAIL_FROM_NAME="Benhur"
 
 STORE_REPORTING_TIMEZONE=Asia/Kolkata
 CSP_MODE=report                     # Content-Security-Policy: report first (violations logged via /csp-report),
@@ -93,7 +93,7 @@ Rollback: redeploy the previous commit; `php artisan migrate:rollback --step=N` 
 ```ini
 # /etc/systemd/system/benhur-queue.service
 [Unit]
-Description=Maison Benhur queue worker
+Description=Benhur queue worker
 After=network.target postgresql.service
 
 [Service]

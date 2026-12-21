@@ -121,7 +121,7 @@ export function AdminHomepageStudioPage({ homepageDocument, revisions = [] }: { 
           <p className="editorial-eyebrow">Configuration</p>
           <h1 className="mt-1 font-serif text-4xl text-ink-950">Homepage Editorial Studio</h1>
           <p className="mt-2 max-w-2xl font-sans text-xs text-ink-500">
-            Compose the Maison’s front window: reorder and hide sections, refine copy and imagery, and curate the fragrance shelves. Nothing changes on the storefront until you publish.
+            Compose the Benhur front window: reorder and hide sections, refine copy and imagery, and curate the fragrance shelves. Nothing changes on the storefront until you publish.
           </p>
         </div>
         <div className="flex flex-wrap gap-2">
@@ -138,12 +138,12 @@ export function AdminHomepageStudioPage({ homepageDocument, revisions = [] }: { 
       </div>
 
       {notice && (
-        <div className={`flex items-center gap-2 border px-4 py-3 font-sans text-xs ${notice.tone === 'error' ? 'border-maison-burgundy/30 bg-maison-burgundy/5 text-maison-burgundy' : 'border-maison-emerald/30 bg-maison-emerald/10 text-maison-emerald'}`}>
+        <div className={`flex items-center gap-2 border px-4 py-3 font-sans text-xs ${notice.tone === 'error' ? 'border-benhur-burgundy/30 bg-benhur-burgundy/5 text-benhur-burgundy' : 'border-benhur-emerald/30 bg-benhur-emerald/10 text-benhur-emerald'}`}>
           {notice.tone === 'error' ? <AlertCircle className="h-4 w-4" /> : <Check className="h-4 w-4" />}
           <span>{notice.text}</span>
         </div>
       )}
-      {errors.sections && <p className="font-sans text-xs text-maison-burgundy">{errors.sections}</p>}
+      {errors.sections && <p className="font-sans text-xs text-benhur-burgundy">{errors.sections}</p>}
 
       <div className="grid grid-cols-1 gap-8 lg:grid-cols-12">
         {/* Section rail */}
@@ -151,7 +151,7 @@ export function AdminHomepageStudioPage({ homepageDocument, revisions = [] }: { 
           <p className="editorial-eyebrow">Page Composition</p>
           <button type="button" onClick={() => setActive('announcementBar')}
             className={`mt-3 flex w-full items-center justify-between border px-4 py-3 text-left transition-colors ${active === 'announcementBar' ? 'border-ink-950 bg-ivory-50' : 'border-sand-200 bg-ivory-100 hover:border-ink-400'}`}>
-            <span className="font-sans text-xs text-ink-950">Announcement Bar{sectionHasError('announcementBar') && <span className="ml-2 text-maison-burgundy">•</span>}</span>
+            <span className="font-sans text-xs text-ink-950">Announcement Bar{sectionHasError('announcementBar') && <span className="ml-2 text-benhur-burgundy">•</span>}</span>
             <span className="font-sans text-[10px] uppercase tracking-editorial text-ink-500">{doc.announcementBar.enabled ? 'Shown' : 'Hidden'}</span>
           </button>
           <ol className="mt-3 space-y-2">
@@ -159,7 +159,7 @@ export function AdminHomepageStudioPage({ homepageDocument, revisions = [] }: { 
               <li key={s.id} className={`flex items-center gap-2 border px-3 py-2.5 transition-colors ${active === s.id ? 'border-ink-950 bg-ivory-50' : 'border-sand-200 bg-ivory-100'} ${s.enabled ? '' : 'opacity-60'}`}>
                 <span className="w-5 font-serif text-lg text-gold-600">{i + 1}</span>
                 <button type="button" onClick={() => setActive(s.id)} className="flex-1 text-left font-sans text-xs text-ink-950">
-                  {s.label}{sectionHasError(s.id) && <span className="ml-2 text-maison-burgundy">•</span>}
+                  {s.label}{sectionHasError(s.id) && <span className="ml-2 text-benhur-burgundy">•</span>}
                 </button>
                 <IconButton label={`Move ${s.label} up`} disabled={i === 0} onClick={() => move(s.id, -1)}><ArrowUp className="h-3.5 w-3.5" /></IconButton>
                 <IconButton label={`Move ${s.label} down`} disabled={i === sections.length - 1} onClick={() => move(s.id, 1)}><ArrowDown className="h-3.5 w-3.5" /></IconButton>
@@ -287,7 +287,7 @@ function SectionEditor({ id, doc, errors, published, patch, setDoc, onLabel }: S
         <>
           <Field label="Eyebrow" name="brandPhilosophy.eyebrow" value={doc.brandPhilosophy.eyebrow} max={80} errors={errors} onChange={(v) => patch('brandPhilosophy', { eyebrow: v })} />
           <Field label="Heading" name="brandPhilosophy.heading" value={doc.brandPhilosophy.heading} max={120} errors={errors} onChange={(v) => patch('brandPhilosophy', { heading: v })} />
-          {errors['brandPhilosophy.pillars'] && <p className="font-sans text-xs text-maison-burgundy">{errors['brandPhilosophy.pillars']}</p>}
+          {errors['brandPhilosophy.pillars'] && <p className="font-sans text-xs text-benhur-burgundy">{errors['brandPhilosophy.pillars']}</p>}
           {doc.brandPhilosophy.pillars.map((pillar, i) => (
             <div key={i} className="space-y-3 border border-sand-200 bg-ivory-50 p-4">
               <div className="flex items-center justify-between">
@@ -343,7 +343,7 @@ function ShelfEditor({ ids, published, errors, errorPrefix, onChange }: {
   return (
     <div className="space-y-3">
       <p className="font-sans text-[11px] font-medium uppercase tracking-editorial text-ink-700">Curated fragrances ({ids.length}/12)</p>
-      {shelfErrors.length > 0 && <p className="font-sans text-xs text-maison-burgundy">{shelfErrors[0]}</p>}
+      {shelfErrors.length > 0 && <p className="font-sans text-xs text-benhur-burgundy">{shelfErrors[0]}</p>}
       {ids.length === 0 && <p className="font-sans text-xs text-ink-500">No curation — the shelf shows up to four fragrances carrying the matching flag.</p>}
       <ol className="space-y-2">
         {ids.map((id, i) => {
@@ -393,7 +393,7 @@ function Field({ label, name, value, onChange, errors, max, multiline, placehold
   label: string; name: string; value: string; onChange: (v: string) => void; errors: Errors; max?: number; multiline?: boolean; placeholder?: string;
 }) {
   const error = errors[name];
-  const cls = `w-full border bg-ivory-50 px-3.5 py-2.5 font-sans text-sm text-ink-950 placeholder:text-ink-400 focus:border-ink-950 focus:outline-none ${error ? 'border-maison-burgundy' : 'border-sand-200'}`;
+  const cls = `w-full border bg-ivory-50 px-3.5 py-2.5 font-sans text-sm text-ink-950 placeholder:text-ink-400 focus:border-ink-950 focus:outline-none ${error ? 'border-benhur-burgundy' : 'border-sand-200'}`;
   return (
     <div>
       <label htmlFor={name} className="mb-1.5 flex justify-between font-sans text-[11px] font-medium uppercase tracking-editorial text-ink-700">
@@ -405,7 +405,7 @@ function Field({ label, name, value, onChange, errors, max, multiline, placehold
       ) : (
         <input id={name} name={name} maxLength={max} value={value ?? ''} placeholder={placeholder} onChange={(e) => onChange(e.target.value)} className={cls} />
       )}
-      {error && <p className="mt-1 font-sans text-xs text-maison-burgundy">{error}</p>}
+      {error && <p className="mt-1 font-sans text-xs text-benhur-burgundy">{error}</p>}
     </div>
   );
 }
@@ -441,7 +441,7 @@ function ImageField({ label, name, value, onChange, errors }: { label: string; n
           }} />
       </label>
       <p className="mt-1 font-sans text-[11px] text-ink-500">JPEG, PNG or WebP · up to 8 MB · stored as WebP</p>
-      {error && <p className="mt-1 font-sans text-xs text-maison-burgundy">{error}</p>}
+      {error && <p className="mt-1 font-sans text-xs text-benhur-burgundy">{error}</p>}
     </div>
   );
 }

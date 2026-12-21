@@ -33,7 +33,7 @@ export function AccountOrdersPage({ orders, pagination }: { orders: Order[]; pag
         <p className="editorial-eyebrow">Client Dossier</p>
         <h2 className="mt-1 font-serif text-3xl text-ink-950">Order History</h2>
         <p className="mt-2 font-sans text-xs text-ink-500">
-          Review every order recorded under your Maison Benhur account.
+          Review every order recorded under your Benhur account.
         </p>
       </div>
 

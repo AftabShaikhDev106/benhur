@@ -19,7 +19,7 @@ class OrderConfirmation extends Mailable
 
     public function envelope(): Envelope
     {
-        return new Envelope(subject: "Your Maison Benhur order {$this->order->order_number}");
+        return new Envelope(subject: "Your Benhur order {$this->order->order_number}");
     }
 
     public function content(): Content
@@ -28,7 +28,7 @@ class OrderConfirmation extends Mailable
 
         return new Content(view: 'mail.order-confirmation', with: [
             'order' => $this->order->loadMissing('items'),
-            'brand' => $settings['brandName'] ?? 'Maison Benhur',
+            'brand' => $settings['brandName'] ?? 'Benhur',
             'tagline' => $settings['tagline'] ?? '',
             'concierge' => $settings['contactEmail'] ?? null,
             'orderUrl' => route('account.orders.show', $this->order->order_number),

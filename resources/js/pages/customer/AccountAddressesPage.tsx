@@ -105,7 +105,7 @@ export function AccountAddressesPage({ addresses }: { addresses: SavedAddress[] 
             <p className="editorial-eyebrow">Courier Destinations</p>
             <h2 className="mt-1 font-serif text-3xl text-ink-950">Saved Addresses</h2>
             <p className="mt-2 font-sans text-xs text-ink-500">
-              Manage the courier destinations saved to your Maison Benhur account.
+              Manage the courier destinations saved to your Benhur account.
             </p>
           </div>
           {!formOpen && (
@@ -120,8 +120,8 @@ export function AccountAddressesPage({ addresses }: { addresses: SavedAddress[] 
           <div
             className={`mt-6 flex items-center gap-2 border px-4 py-3 font-sans text-xs ${
               flash.tone === 'error'
-                ? 'border-maison-burgundy/30 bg-maison-burgundy/5 text-maison-burgundy'
-                : 'border-maison-emerald/30 bg-maison-emerald/10 text-maison-emerald'
+                ? 'border-benhur-burgundy/30 bg-benhur-burgundy/5 text-benhur-burgundy'
+                : 'border-benhur-emerald/30 bg-benhur-emerald/10 text-benhur-emerald'
             }`}
           >
             {flash.tone === 'error' ? <AlertCircle className="h-4 w-4 shrink-0" /> : <Check className="h-4 w-4 shrink-0" />}
@@ -214,7 +214,7 @@ export function AccountAddressesPage({ addresses }: { addresses: SavedAddress[] 
                     <button
                       type="button"
                       onClick={() => handleRemove(addr.id)}
-                      className="inline-flex items-center gap-1 font-sans text-[11px] uppercase tracking-editorial text-ink-500 hover:text-maison-burgundy"
+                      className="inline-flex items-center gap-1 font-sans text-[11px] uppercase tracking-editorial text-ink-500 hover:text-benhur-burgundy"
                     >
                       <Trash2 className="h-3 w-3" />
                       Remove

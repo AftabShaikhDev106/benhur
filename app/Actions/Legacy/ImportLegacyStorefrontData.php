@@ -127,7 +127,7 @@ class ImportLegacyStorefrontData
                 'name' => $row['name'],
                 'slug' => $row['slug'],
                 'sku' => $row['sku'],
-                'brand' => $row['brand'] ?? 'Maison Benhur',
+                'brand' => $row['brand'] ?? 'Benhur',
                 'short_description' => $row['shortDescription'] ?? '',
                 'full_description' => $row['fullDescription'] ?? '',
                 'currency' => $row['currency'] ?? 'INR',

@@ -8,7 +8,7 @@ const ok = (c, m) => { if (!c) throw new Error('ASSERT: ' + m); console.log('✓
   const b = await chromium.launch(); const p = await b.newPage(); const errs = [];
   p.on('pageerror', e => errs.push(e.message)); p.on('console', m => m.type() === 'error' && !/422/.test(m.text()) && errs.push(m.text()));
   await p.goto(B + '/login?mode=admin');
-  await p.fill('input[name=identifier], #identifier', 'atelier-admin@maisonbenhur.example'); await p.fill('input[type=password]', 'password');
+  await p.fill('input[name=identifier], #identifier', 'atelier-admin@benhur.example'); await p.fill('input[type=password]', 'password');
   await p.locator('form button[type=submit]').first().click(); await p.waitForURL(/\/admin$/);
   await p.goto(B + '/admin/homepage'); ok(await p.locator('text=Homepage Editorial Studio').count() > 0, 'studio renders');
 

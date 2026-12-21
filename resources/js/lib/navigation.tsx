@@ -1,7 +1,7 @@
 /**
  * Inertia-backed navigation primitives.
  *
- * MAISON BENHUR originally used React Router for primary navigation. Laravel now
+ * BENHUR originally used React Router for primary navigation. Laravel now
  * owns routing (routes/web.php) and Inertia performs client-side visits. This
  * module exposes the small subset of the React Router API the existing
  * components relied on (Link, NavLink, Navigate, useNavigate, useParams,

@@ -1,4 +1,4 @@
-# MAISON BENHUR — PRE-LAUNCH PRODUCTION READINESS AUDIT
+# BENHUR — PRE-LAUNCH PRODUCTION READINESS AUDIT
 
 _Audit date: 2026-12-19 · Branch `claude/amazing-thompson-ooufzn` @ `771a615` · Audit-only: no code, schema, dependency or business-logic changes were made. This file is the only addition._
 

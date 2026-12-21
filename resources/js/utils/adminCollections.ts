@@ -25,7 +25,7 @@ export const ACCENT_TONE_PRESETS = [
   { label: 'Nocturnal Emerald', hex: '#23382F' },
   { label: 'Smoked Amber', hex: '#7B4624' },
   { label: 'Bordeaux Reserve', hex: '#4B1F24' },
-  { label: 'Maison Obsidian', hex: '#141210' },
+  { label: 'Benhur Obsidian', hex: '#141210' },
 ] as const;
 
 export function countProductsInCollection(products: Product[], collectionId: string): number {

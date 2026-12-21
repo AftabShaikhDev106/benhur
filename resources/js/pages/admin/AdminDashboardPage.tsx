@@ -81,9 +81,9 @@ function ComparisonIndicator({
     <span
       className={`inline-flex items-center gap-1 font-sans text-[11px] font-medium ${
         isPositive
-          ? 'text-maison-emerald'
+          ? 'text-benhur-emerald'
           : isNegative
-            ? 'text-maison-burgundy'
+            ? 'text-benhur-burgundy'
             : 'text-ink-500'
       }`}
     >
@@ -164,7 +164,7 @@ export function AdminDashboardPage({ dashboard }: AdminDashboardPageProps) {
       <section className="border-b border-sand-200 pb-6">
         <div className="flex flex-col justify-between gap-5 lg:flex-row lg:items-end">
           <div>
-            <p className="editorial-eyebrow">Maison Atelier Overview</p>
+            <p className="editorial-eyebrow">Benhur Atelier Overview</p>
             <h1 className="mt-1 font-serif text-4xl font-normal text-ink-950">Dashboard</h1>
             <p className="mt-2 font-sans text-xs text-ink-600 sm:text-sm">
               Welcome, {session?.firstName ?? 'Atelier Director'}. Today is {formattedCurrentDate}.
@@ -206,7 +206,7 @@ export function AdminDashboardPage({ dashboard }: AdminDashboardPageProps) {
             <span className="font-medium text-ink-950">Revenue Rule:</span> Includes Pending, Processing, Dispatched & Delivered orders; Cancelled orders are excluded.
           </p>
           <span className="font-sans text-[11px] text-ink-500">
-            Aggregated from Maison database records ({bounds.timezone} calendar) · Refreshed{' '}
+            Aggregated from Benhur database records ({bounds.timezone} calendar) · Refreshed{' '}
             {referenceNow.toLocaleTimeString('en-IN', {
               hour: '2-digit',
               minute: '2-digit',
@@ -602,7 +602,7 @@ export function AdminDashboardPage({ dashboard }: AdminDashboardPageProps) {
                     <AlertTriangle
                       className={`mt-0.5 h-4 w-4 shrink-0 ${
                         alert.severity === 'out-of-stock'
-                          ? 'text-maison-burgundy'
+                          ? 'text-benhur-burgundy'
                           : 'text-gold-600'
                       }`}
                     />

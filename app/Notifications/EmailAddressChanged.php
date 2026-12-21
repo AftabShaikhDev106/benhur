@@ -24,7 +24,7 @@ class EmailAddressChanged extends Notification
 
     public function toMail(object $notifiable): MailMessage
     {
-        $brand = app(Catalogue::class)->settings()['brandName'] ?? 'Maison Benhur';
+        $brand = app(Catalogue::class)->settings()['brandName'] ?? 'Benhur';
         $concierge = app(Catalogue::class)->settings()['contactEmail'] ?? null;
 
         return (new MailMessage)
@@ -33,7 +33,7 @@ class EmailAddressChanged extends Notification
             ->line('If you made this change, no action is needed.')
             ->line($concierge
                 ? "If you did not, contact the concierge at {$concierge} immediately."
-                : 'If you did not, contact the Maison concierge immediately.');
+                : 'If you did not, contact the Benhur concierge immediately.');
     }
 
     /** "camille@example.com" → "c•••••e@example.com" (the notice must not reveal the full new address). */

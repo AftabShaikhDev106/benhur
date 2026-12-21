@@ -1,4 +1,4 @@
-# PROJECT STATUS — MAISON BENHUR
+# PROJECT STATUS — BENHUR
 
 _Last updated: 2026-12-20 (session 7 — pre-launch audit remediation, no-decision items — `claude/amazing-thompson-hf72yx`)_
 
@@ -46,6 +46,12 @@ _Last updated: 2026-12-20 (session 7 — pre-launch audit remediation, no-decisi
 3. **Password reset** (step 11A): forgot/reset pages, hashed expiring single-use tokens, throttling, no account enumeration, sessions revoked on reset (TD-033).
 4. **Order-confirmation email** (step 11B): queued after commit, at most once per order, branded template, honest unpaid wording (TD-034).
 5. **Phase 3 (started):** authorization sweep over all admin routes found and fixed an order-number existence oracle (TD-035); dependency audit recorded (TD-036). Remaining Phase 3 items listed in the roadmap's next priority.
+
+## Session 8 (2026-12-21/22) — brand rename, local Windows setup
+
+1. **Brand rename (owner request):** the old French prefix is removed from the brand everywhere — the brand is now just "BENHUR"/"Benhur"; copy that used the prefix alone now says "Benhur"; theme colour tokens are now `benhur-*` (same values); localStorage keys are now `benhur_v2_*` (browsers lose the old Phase 1 keys, which only fed the one-time import); seeded/demo emails are now `@benhur.example` (local admin is now `atelier-admin@benhur.example`).
+2. **Local Windows dev machine:** portable PostgreSQL 16.16 (EDB binaries; the winget installer download was refused with 403 and Docker Desktop would not start), `pdo_pgsql`, `pgsql` and `intl` enabled in `php.ini` (`intl` is required — order-confirmation mail uses `NumberFormatter`).
+3. **Deployment:** not done. Hostinger shared hosting offers MySQL only; a VPS is needed for PostgreSQL. Awaiting owner/partner access and authorisation.
 
 ## Session 7 (2026-12-20, from 04:01 IST) — audit remediation (no owner decision needed)
 
@@ -126,7 +132,7 @@ _Last updated: 2026-12-20 (session 7 — pre-launch audit remediation, no-decisi
 ### Pre-migration architecture (Phase 1 frontend)
 - Standalone Vite 6 SPA: React 18.3, TS 5.6 strict, Tailwind v4.3 (CSS-first `@theme`), React Router 6, Zustand 5, Framer Motion 11, RHF 7 + Zod 3, Recharts 2, Lucide.
 - ~15.8k LOC in `src/`: 29 pages, 10 home sections (typed section registry), admin dashboard + product/collection CRUD, customer account (profile, orders, addresses), cart/wishlist, search overlay + page, gallery/lightbox, quick-view.
-- Data layer: `src/services/*` synchronous services over `localStorage` (`maison_benhur_v2_*` keys), seeded from `src/data/mock*.ts`. Zustand stores wrap services. Admin analytics are pure functions.
+- Data layer: `src/services/*` synchronous services over `localStorage` (`benhur_v2_*` keys), seeded from `src/data/mock*.ts`. Zustand stores wrap services. Admin analytics are pure functions.
 - `npm run build` passed (single 1.14 MB JS chunk). **No automated tests existed.**
 
 ### Findings / technical debt

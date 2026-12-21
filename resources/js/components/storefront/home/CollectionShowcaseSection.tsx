@@ -20,7 +20,7 @@ export function CollectionShowcaseSection({ collections, products }: HomepageSec
         <div className="flex flex-col items-start justify-between gap-4 border-b border-sand-200 pb-8 sm:flex-row sm:items-end">
           <EditorialHeading
             align="left"
-            eyebrow="Les Univers de la Maison"
+            eyebrow="Les Univers de Benhur"
             title="Curated Collections"
           />
           <Link to="/collections" className="editorial-link">

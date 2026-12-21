@@ -60,7 +60,7 @@ export function AdminCollectionPreviewPage() {
               </>
             ) : (
               <>
-                <CheckCircle2 className="h-3.5 w-3.5 text-maison-emerald" />
+                <CheckCircle2 className="h-3.5 w-3.5 text-benhur-emerald" />
                 <span>
                   Live on storefront at /collections/{collection.slug}.
                 </span>

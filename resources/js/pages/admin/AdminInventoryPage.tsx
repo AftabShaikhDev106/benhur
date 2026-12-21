@@ -137,7 +137,7 @@ export function AdminInventoryPage({ variants, movements, variantFilter }: { var
                   </p>
                 </div>
                 <div className="text-right">
-                  <p className={m.delta > 0 ? 'text-maison-emerald' : 'text-maison-burgundy'}>{m.delta > 0 ? `+${m.delta}` : m.delta}</p>
+                  <p className={m.delta > 0 ? 'text-benhur-emerald' : 'text-benhur-burgundy'}>{m.delta > 0 ? `+${m.delta}` : m.delta}</p>
                   <p className="text-ink-500">→ {m.stockAfter}</p>
                 </div>
               </li>

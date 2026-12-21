@@ -46,14 +46,14 @@ export function ForgotPasswordPage() {
             description="Enter the email address of your account and we will send you a secure link to choose a new password."
           />
           {flash.message && flash.tone === 'success' ? (
-            <div className="mt-8 flex items-start gap-2 border border-maison-emerald/30 bg-maison-emerald/10 px-4 py-3 font-sans text-xs text-maison-emerald">
+            <div className="mt-8 flex items-start gap-2 border border-benhur-emerald/30 bg-benhur-emerald/10 px-4 py-3 font-sans text-xs text-benhur-emerald">
               <Check className="mt-0.5 h-4 w-4 shrink-0" />
               <span>{flash.message}</span>
             </div>
           ) : (
             <form onSubmit={handleSubmit(onSubmit)} className="mt-8 space-y-5" noValidate>
               <Input label="Email Address" type="email" autoComplete="email" error={errors.email?.message} {...register('email')} />
-              {formError && <p className="font-sans text-xs text-maison-burgundy">{formError}</p>}
+              {formError && <p className="font-sans text-xs text-benhur-burgundy">{formError}</p>}
               <Button type="submit" variant="primary" size="lg" fullWidth disabled={isSubmitting}>
                 {isSubmitting ? 'Sending…' : 'Send Reset Link'}
               </Button>

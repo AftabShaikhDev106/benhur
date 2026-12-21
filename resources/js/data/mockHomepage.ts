@@ -20,9 +20,9 @@ export const MOCK_HOMEPAGE_CONFIG: HomepageConfig = {
     mobileImage: '/images/hero-atelier.jpg',
   },
   brandIntro: {
-    eyebrow: 'LA MAISON BENHUR · DEPUIS 1924',
+    eyebrow: 'LA BENHUR · DEPUIS 1924',
     heading: 'Perfumery as Quiet Architecture',
-    body: 'For over a century, Maison Benhur has treated raw botanical essences as living sculpture. Every flacon is blended, rested in dark glass for twelve weeks, and hand-finished in our Grasse atelier.',
+    body: 'For over a century, Benhur has treated raw botanical essences as living sculpture. Every flacon is blended, rested in dark glass for twelve weeks, and hand-finished in our Grasse atelier.',
   },
   editorialCampaign: {
     eyebrow: 'NOCTURNAL EXTRAITS · WINTER EDITION',

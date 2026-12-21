@@ -7,7 +7,7 @@ const ok = (c, m) => { if (!c) throw new Error('ASSERT: ' + m); console.log('✓
   p.on('pageerror', e => errs.push(e.message)); p.on('console', m => m.type() === 'error' && errs.push(m.text()));
   // Legacy localStorage bag gets imported once
   await p.goto(B + '/');
-  await p.evaluate(() => { localStorage.setItem('maison_benhur_v2_wishlist', JSON.stringify(['prod-ambre-imperial','nope'])); });
+  await p.evaluate(() => { localStorage.setItem('benhur_v2_wishlist', JSON.stringify(['prod-ambre-imperial','nope'])); });
   await p.goto(B + '/fragrances/oud-celeste');
   await p.getByRole('button', { name: 'Add to Shopping Bag', exact: true }).click();
   await p.waitForTimeout(1200);
@@ -16,7 +16,7 @@ const ok = (c, m) => { if (!c) throw new Error('ASSERT: ' + m); console.log('✓
   
   ok(await p.locator('text=Oud Céleste').count() > 0, 'cart page shows server line');
   ok(await p.locator('text=Estimated Tax').count() === 0, 'no fake tax line');
-  const wl = await p.evaluate(() => localStorage.getItem('maison_benhur_v2_wishlist')); ok(wl === null, 'legacy wishlist key consumed');
+  const wl = await p.evaluate(() => localStorage.getItem('benhur_v2_wishlist')); ok(wl === null, 'legacy wishlist key consumed');
   // increase qty
   await p.getByRole('button', { name: /Increase quantity of Oud/ }).click(); await p.waitForTimeout(800);
   await p.reload(); ok((await p.locator('li span.min-w-\\[2\\.5rem\\]').first().textContent()).trim() === '2', 'quantity persisted server-side after reload');

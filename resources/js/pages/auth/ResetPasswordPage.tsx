@@ -52,7 +52,7 @@ export function ResetPasswordPage({ token, email }: { token: string; email: stri
             <Input label="New Password" type="password" autoComplete="new-password" error={errors.password?.message} {...register('password')} />
             <Input label="Confirm New Password" type="password" autoComplete="new-password" error={errors.password_confirmation?.message} {...register('password_confirmation')} />
             {formError && (
-              <p className="flex items-center gap-2 font-sans text-xs text-maison-burgundy"><AlertCircle className="h-4 w-4" />{formError}</p>
+              <p className="flex items-center gap-2 font-sans text-xs text-benhur-burgundy"><AlertCircle className="h-4 w-4" />{formError}</p>
             )}
             <Button type="submit" variant="primary" size="lg" fullWidth disabled={isSubmitting}>
               {isSubmitting ? 'Saving…' : 'Set New Password'}
